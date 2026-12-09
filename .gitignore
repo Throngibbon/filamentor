@@ -1,0 +1,7 @@
+.pio/
+__pycache__/
+data/
+webinstaller/firmware/*.bin
+firmware/test-sim/libs/
+firmware/test-sim/build/
+firmware/test-sim/shots/

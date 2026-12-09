@@ -1,0 +1,19 @@
+# Filamentor auf dem NAS (UGREEN UGOS Pro: Docker → Projekt → Erstellen)
+# Der Projektordner muss die Unterordner server/ und data/ enthalten.
+services:
+  filamentor:
+    image: python:3.12-alpine
+    container_name: filamentor
+    command: ["python", "-u", "/app/app.py"]
+    working_dir: /app
+    ports:
+      - "8077:8077"            # Weboberfläche: http://<NAS-IP>:8077
+    volumes:
+      - ./server:/app:ro       # Programm + Weboberfläche
+      - ./data:/data           # Datenbank (filamentor.db) – in die NAS-Sicherung aufnehmen
+    environment:
+      - TZ=Europe/Berlin
+      - DEVICE_TOKEN=bitte-aendern-langer-zufallswert   # gleichen Wert auf der Einrichtungsseite der Waage eintragen
+      - APP_PASSWORD=                                   # optional: Passwort für die Weboberfläche
+      - UPDATE_REPO=                                    # optional: dein GitHub-Repository für App-Updates, z. B. deinname/filamentor
+    restart: unless-stopped
