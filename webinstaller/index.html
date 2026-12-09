@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filamentor – Webinstaller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/esp-web-tools@10/dist/web/install-button.js"></script>
+<style>
+:root{--bg:#0d0e10;--card:#15171a;--ink:#ede9e1;--mute:#a7abb3;--line:#26292e;--soft:#1e2024;--acc:#ff4d1a;--warn:#ff8a5b;--ok:#3ddc84;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#16181b,var(--bg))}
+header .wrap{padding-top:44px;padding-bottom:34px}
+.kicker{color:var(--acc);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+h1{font:900 clamp(52px,11vw,96px)/.9 'Big Shoulders Display',Impact,sans-serif;letter-spacing:.02em;margin:10px 0 14px;text-transform:uppercase}
+h1 span{color:var(--acc)}
+.lead{color:var(--mute);max-width:600px;margin:0}
+h2{font:800 30px/1 'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;margin:0 0 14px}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#0d0e10;font-weight:800;margin-right:10px;font-size:15px;vertical-align:3px}
+.variants{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.variants{grid-template-columns:1fr}}
+.variant{position:relative;display:block;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px 18px 16px;cursor:pointer;transition:border-color .15s}
+.variant:hover{border-color:#3a3e45}
+.variant input{position:absolute;opacity:0}
+.variant:has(input:checked){border-color:var(--acc)}
+.variant:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:3px}
+.variant .t{font-weight:700;font-size:18px}
+.variant .d{color:var(--mute);font-size:14px;margin-top:4px}
+.variant .tag{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:var(--acc);border:1px solid #5a2a1a;background:#2a1710;border-radius:99px;padding:2px 10px}
+.variant .chk{position:absolute;top:16px;right:16px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+.variant:has(input:checked) .chk{border-color:var(--acc);background:radial-gradient(circle,var(--acc) 45%,transparent 50%)}
+.install{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 28px;border:0;border-radius:12px;background:var(--acc);color:#0d0e10;font:800 18px Inter,sans-serif;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ver{color:var(--mute);font-size:14px}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:12px;padding:14px 16px;margin-top:18px;font-size:15px}
+.note.ok{border-left-color:var(--ok)}
+.note b{color:var(--ink)}
+.hidden{display:none}
+esp-web-install-button:not(:defined) [slot=unsupported],esp-web-install-button:not(:defined) [slot=not-allowed]{display:none}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 46px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--mute);font-size:14px}
+ol.steps b{display:block}
+ol.steps span{color:var(--mute);font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+a{color:var(--acc)}
+code{background:var(--soft);border-radius:6px;padding:1px 6px;font-size:14px}
+footer{color:var(--mute);font-size:14px;padding:26px 0 50px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="kicker">Webinstaller</div>
+  <h1>Filamen<span>tor</span></h1>
+  <p class="lead">Firmware direkt aus dem Browser auf die Waage spielen – ohne Programmierumgebung. ESP32 per USB anstecken, Variante wählen, installieren. Das WLAN richtest du gleich danach hier ein.</p>
+</div></header>
+
+<main class="wrap">
+<section aria-labelledby="h-var">
+  <h2 id="h-var"><span class="num">1</span>Variante wählen</h2>
+  <div class="variants" role="radiogroup">
+    <label class="variant">
+      <input type="radio" name="variant" value="waage" checked>
+      <span class="chk" aria-hidden="true"></span>
+      <div class="t">Filamentor-Waage</div>
+      <div class="d">Die Waage meldet Gewicht und NFC-Tags an deinen Filamentor-Server auf dem NAS. Großes 2,8″-Display.</div>
+      <span class="tag">Empfohlen mit NAS</span>
+    </label>
+    <label class="variant">
+      <input type="radio" name="variant" value="komplett">
+      <span class="chk" aria-hidden="true"></span>
+      <div class="t">Komplettversion</div>
+      <div class="d">Alles auf dem ESP32: Weboberfläche und Spulen-Datenbank liegen direkt auf der Waage. Kein Server nötig.</div>
+      <span class="tag">Ohne NAS</span>
+    </label>
+  </div>
+
+  <h2 style="margin-top:34px"><span class="num">2</span>Installieren</h2>
+  <div class="install">
+    <esp-web-install-button id="installer" manifest="manifest-waage.json">
+      <button slot="activate" class="btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Mit Waage verbinden &amp; installieren
+      </button>
+      <div slot="unsupported" class="note"><b>Dieser Browser kann nicht per USB flashen.</b> Bitte Google Chrome oder Microsoft Edge am Computer (Windows, macOS, Linux) verwenden – Firefox, Safari und Handys unterstützen das nicht.</div>
+      <div slot="not-allowed" class="note"><b>Nur über eine sichere Adresse möglich.</b> Öffne den Installer über <code>https://…</code> oder lokal mit <code>python3 serve.py</code> (dann <code>http://localhost:8080</code>).</div>
+    </esp-web-install-button>
+    <span class="ver" id="ver"></span>
+  </div>
+  <div class="note hidden" id="offline"><b>Installer-Baustein konnte nicht geladen werden.</b> Der Webinstaller braucht beim Öffnen eine Internetverbindung (ESP Web Tools von cdn.jsdelivr.net). Werbeblocker oder Firmen-Firewall prüfen und die Seite neu laden.</div>
+  <div class="note hidden" id="missing"><b>Firmware-Datei fehlt noch.</b> Im Ordner <code>webinstaller/firmware/</code> liegt <code id="missingFile"></code> nicht. Einmal <code>./build.sh</code> ausführen – oder den Installer über GitHub Pages nutzen, dort baut GitHub die Firmware automatisch.</div>
+</section>
+
+<section aria-labelledby="h-next">
+  <h2 id="h-next"><span class="num">3</span>So geht's weiter</h2>
+  <ol class="steps" id="steps-waage">
+    <li><b>Port auswählen</b><span>Im Fenster des Browsers den ESP32 wählen (meist „CP2102“ oder „USB-SERIAL CH340“). Beim ersten Mal „Gerät löschen“ bestätigen.</span></li>
+    <li><b>WLAN eingeben</b><span>Nach dem Flashen fragt der Installer nach deinem WLAN. Die Waage verbindet sich und speichert es.</span></li>
+    <li><b>Einrichtungsseite öffnen</b><span>„Gerät besuchen“ öffnet die Seite der Waage. Dort Server-Adresse des NAS (z. B. <code>http://192.168.1.20:8077</code>) und den Geräte-Token aus der <code>docker-compose.yml</code> eintragen.</span></li>
+    <li><b>Kalibrieren</b><span>In der Filamentor-App unter „Waage“ tarieren und mit einem bekannten Gewicht kalibrieren – fertig.</span></li>
+  </ol>
+  <ol class="steps hidden" id="steps-komplett">
+    <li><b>Port auswählen</b><span>Im Fenster des Browsers den ESP32 wählen (meist „CP2102“ oder „USB-SERIAL CH340“). Beim ersten Mal „Gerät löschen“ bestätigen.</span></li>
+    <li><b>WLAN eingeben</b><span>Nach dem Flashen fragt der Installer nach deinem WLAN. Die Waage verbindet sich und speichert es.</span></li>
+    <li><b>Filamentor öffnen</b><span>„Gerät besuchen“ öffnet die Weboberfläche direkt auf der Waage – auch erreichbar unter <code>http://filamentor.local</code>.</span></li>
+    <li><b>Kalibrieren</b><span>Unter „Waage“ tarieren und mit einem bekannten Gewicht kalibrieren. Bestehende Daten kannst du per Import übernehmen.</span></li>
+  </ol>
+  <div class="note ok">Kein WLAN-Fenster erschienen? Die Waage öffnet dann einen Hotspot: <b>„Filamentor-Waage“</b> (offen) bzw. bei der Komplettversion <b>„Filamentor“</b> (Passwort <code>filamentor</code>). Damit verbinden und <code>http://192.168.4.1</code> aufrufen.</div>
+</section>
+
+<section aria-labelledby="h-help">
+  <h2 id="h-help">Wenn's hakt</h2>
+  <div class="grid2">
+    <div class="card"><h3>Kein Port in der Liste</h3><p>USB-Treiber installieren: <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">CP210x (Silicon Labs)</a> oder <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html" target="_blank" rel="noopener">CH340 (WCH)</a>. Und ein USB-Kabel mit Datenleitungen benutzen – reine Ladekabel gehen nicht.</p></div>
+    <div class="card"><h3>Verbindung bricht ab</h3><p>Taste <b>BOOT</b> am ESP32 gedrückt halten, auf „Installieren“ klicken und loslassen, sobald der Fortschritt startet. Serieller Monitor (Arduino/PlatformIO) vorher schließen.</p></div>
+    <div class="card"><h3>Update statt Neuinstallation</h3><p>Ist die Waage schon eingerichtet, beim Flashen „Gerät löschen“ <b>nicht</b> anhaken – dann bleiben WLAN, Kalibrierung und Einstellungen erhalten.</p></div>
+    <div class="card"><h3>Display bleibt dunkel</h3><p>Verkabelung prüfen (CS 5, DC 2, RST 4, SCK 18, MOSI 23). Steht das Bild auf dem Kopf, auf der Einrichtungsseite „Display drehen“ wählen.</p></div>
+    <div class="card"><h3>Touch tippt daneben</h3><p>Touch: T_CLK 18, T_DIN 23, T_DO 19, T_CS 13. Auf der Einrichtungsseite „Touch neu einrichten“ wählen oder 6 Sekunden aufs Display drücken und die drei Kreuze antippen.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">Filamentor · Flashen über <a href="https://esphome.github.io/esp-web-tools/" target="_blank" rel="noopener">ESP Web Tools</a> und Web Serial · Hardware: ESP32 WROOM, HX711, PN532 (I²C), ILI9341</footer>
+
+<script>
+const inst = document.getElementById('installer');
+const ver = document.getElementById('ver');
+const missing = document.getElementById('missing');
+async function choose(v) {
+  const man = `manifest-${v}.json`;
+  inst.manifest = man;
+  inst.setAttribute('manifest', man);
+  document.getElementById('steps-waage').classList.toggle('hidden', v !== 'waage');
+  document.getElementById('steps-komplett').classList.toggle('hidden', v !== 'komplett');
+  ver.textContent = ''; missing.classList.add('hidden');
+  try {
+    const m = await (await fetch(man, {cache: 'no-store'})).json();
+    ver.textContent = `Version ${m.version}`;
+    const part = m.builds[0].parts[0].path;
+    const r = await fetch(part, {method: 'HEAD', cache: 'no-store'});
+    if (!r.ok) { document.getElementById('missingFile').textContent = part.split('/').pop(); missing.classList.remove('hidden'); }
+  } catch (e) { /* Datei direkt geöffnet – Hinweis kommt über den Slot "not-allowed" */ }
+}
+document.querySelectorAll('input[name=variant]').forEach(r => r.addEventListener('change', () => choose(r.value)));
+choose(document.querySelector('input[name=variant]:checked').value);
+setTimeout(() => { if (!customElements.get('esp-web-install-button')) document.getElementById('offline').classList.remove('hidden'); }, 6000);
+</script>
+</body>
+</html>

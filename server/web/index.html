@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Filamentor</title>
+<script>
+(function(){var SK={hud:'https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap',
+ zauber:'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&display=swap'};
+ window.setSkin=function(k,save){if(!SK[k])k='';var h=document.documentElement;if(k)h.setAttribute('data-skin',k);else h.removeAttribute('data-skin');
+  if(k&&!document.getElementById('skinFont')){var l=document.createElement('link');l.id='skinFont';l.rel='stylesheet';l.href=SK[k];document.head.appendChild(l)}
+  else if(k){document.getElementById('skinFont').href=SK[k]}
+  var m=document.querySelector('meta[name=theme-color]');if(m)m.content=k==='hud'?'#02070d':k==='zauber'?'#1a110b':'#111214';
+  if(save){try{localStorage.setItem('filamentor.skin',k)}catch(e){}}};
+ var k='';try{k=localStorage.getItem('filamentor.skin')||''}catch(e){}setSkin(k);})();
+</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Filamentor">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111214">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#111214);--card:light-dark(#fff,#1b1c1f);--ink:light-dark(#16171a,#ececea);--mute:light-dark(#62656c,#9a9da3);--line:light-dark(#e1e1dc,#2c2e32);--soft:light-dark(#ecece8,#24262a);--acc:#ff5a1f;--warn:light-dark(#c2410c,#ff8a5b);--ok:light-dark(#15803d,#4ade80);--band:#1b1d21;--bandInk:#f2f2ee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+body{padding-bottom:env(safe-area-inset-bottom)}
+@media(display-mode:standalone){body{-webkit-user-select:none;user-select:none}input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}html{overscroll-behavior-y:none}}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand h1{font-size:24px}.brand small{display:block;color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px}
+.tabs button{border:0;background:none;padding:8px 14px;border-radius:9px;min-height:40px;font-weight:600;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+a.btn,label.btn{color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{background:none}.btn.danger{color:var(--warn)}
+.icon{width:44px;padding:0;font-size:20px}
+/* Waage */
+.scale{background:var(--band);color:var(--bandInk)}
+.scaleIn{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr);gap:20px 32px;padding-block:22px;align-items:center}
+.read{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.read b{font:700 clamp(44px,8vw,76px)/1 ui-rounded,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.read span{font-size:20px;opacity:.7}
+.stab{display:flex;align-items:center;gap:8px;font-size:14px;opacity:.85;margin-top:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:#666}.dot.on{background:#4ade80;box-shadow:0 0 10px #4ade80}
+.sbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sbtns .btn{background:#2a2d33;border-color:#3a3e45;color:var(--bandInk)}
+.sbtns .btn.pri{background:var(--acc);border-color:var(--acc)}
+.sbtns label{display:flex;align-items:center;gap:6px;font-size:14px;padding:0 6px;min-height:44px}
+.tag{background:#24272c;border:1px solid #33373e;border-radius:16px;padding:16px;display:flex;gap:16px;align-items:center;min-height:128px}
+.tag .k{font-size:13px;opacity:.65}
+.tag h2{font-size:22px;margin:2px 0 4px}
+.tag .big{font-size:18px;font-weight:600}
+.tag .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tag .btn{background:#33373e;border-color:#454a52;color:var(--bandInk)}
+.tag .btn.pri{background:var(--acc);border-color:var(--acc)}
+.msg{font-size:14px;color:#ffb38f;min-height:21px;margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.kpi{background:var(--card);padding:12px max(2vw,12px)}
+.kpi b{display:block;font:650 clamp(20px,3vw,26px)/1.1 system-ui,sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}.kpi.alert b{color:var(--warn)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:18px}
+.bar input[type=search],.bar select{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:16px}
+.bar input[type=search]{flex:1 1 220px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;min-height:36px;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label.tog{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:14px;padding-bottom:48px}
+.spool{display:flex;gap:14px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;transition:transform .15s,box-shadow .15s}
+.spool:hover{transform:translateY(-2px);box-shadow:0 6px 18px #0000001a}
+.spool.onscale{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.spool.empty{opacity:.55}.spool svg{flex:none}
+.spool .t{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spool .n{font-weight:600;line-height:1.25;margin:2px 0 4px}
+.spool .w{font-weight:700;font-size:20px;white-space:nowrap}
+.spool .w small{font-weight:500;font-size:13px;color:var(--mute)}
+.spool .loc{font-size:13px;color:var(--mute);margin-top:4px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn);margin-left:4px;vertical-align:2px}
+.badge.nfc{background:var(--soft);color:var(--mute)}
+.badge.inslot{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.badge.weigh{background:#7c3aed22;color:light-dark(#6d28d9,#c4b5fd)}
+.phead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:18px 0 12px}
+.phead h2{font-size:20px;margin-right:auto}
+.printer{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.ptop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
+.ptop h3{margin:0;font-size:18px}.ptop .note{margin-right:auto}
+.pbar{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin:-4px 0 12px}.pbar i{display:block;height:100%;background:var(--acc)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.slot{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.slot.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.slot .sw{display:flex;gap:8px;align-items:center;font-size:14px}
+.slot .sw i{width:22px;height:22px;border-radius:50%;border:1px solid #8886;flex:none}
+.slot .sw b{font-size:15px}.slot select{min-height:40px;font-size:14px;padding:6px 8px}
+.jobs li{flex-direction:column;align-items:stretch;gap:2px}
+.jobs .jh{display:flex;justify-content:space-between;gap:10px}.jobs .ju{font-size:13px;color:var(--mute)}
+.dotc{width:9px;height:9px;border-radius:50%;display:inline-block;background:#999;margin-right:6px}.dotc.on{background:var(--ok)}
+.emptyState{grid-column:1/-1;background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:40px 20px;text-align:center}
+.emptyState p{color:var(--mute);max-width:50ch;margin:10px auto 18px}
+.ov{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.on{display:flex}
+.sheet{background:var(--card);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px max(4vw,18px) calc(28px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.ov{align-items:center;padding:20px}.sheet{border-radius:20px}}
+.sheet h2{font-size:22px}
+.shHead{display:flex;gap:18px;align-items:center;margin-bottom:18px}
+.shHead .sub{color:var(--mute);font-size:14px}
+.x{margin-left:auto;align-self:flex-start;border:0;background:var(--soft);border-radius:99px;width:40px;height:40px;font-size:20px;line-height:1;flex:none}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.facts div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.facts b{display:block;font-weight:700;font-size:18px;white-space:nowrap}.facts span{font-size:12px;color:var(--mute)}
+.act{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:18px}
+.act form{background:var(--soft);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.act label{font-size:13px;font-weight:600}.act .hint{font-size:12px;color:var(--mute)}
+.in{display:flex;gap:6px}.in input{flex:1;width:100%}
+input.f,select.f,textarea.f,.in input{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 11px;min-height:44px;font-size:16px;width:100%}
+.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:14px;margin:0 0 18px}
+.meta dt{color:var(--mute)}.meta dd{margin:0;overflow-wrap:anywhere}
+.log{list-style:none;padding:0;margin:0 0 18px;font-size:14px}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.log li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.mbox{margin:0 0 22px}.mbox .log li{align-items:center}.mbox .log li span:last-child{display:flex;gap:6px}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px}
+.filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.mstate{font-size:13px;margin:8px 0 0;color:var(--mute)}.mstate.ok{color:var(--ok,#3ddc84)}.mstate.err{color:var(--warn)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:16px}
+[hidden]{display:none!important}
+.grid2 label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.grid2 .full{grid-column:1/-1}
+input[type=color].f{padding:4px}
+h3{font-size:15px;margin:0 0 8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;padding:18px 0 48px}
+.rows{display:flex;flex-direction:column;gap:10px}
+.r{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.r .tr{height:14px;background:var(--soft);border-radius:99px;overflow:hidden}
+.r .tr i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.r span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.r span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+textarea.f{min-height:120px;font:13px/1.4 ui-monospace,monospace}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0 0 16px;display:flex;flex-direction:column;gap:12px}
+.steps li{background:var(--soft);border-radius:12px;padding:12px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:30;font-size:14px;max-width:calc(100% - 32px)}
+.toast.on{display:flex}.toast button{background:none;border:0;color:var(--acc);font-weight:700;min-height:36px}
+.offline{background:var(--warn);color:#fff;text-align:center;font-size:14px;padding:6px;display:none}.offline.on{display:block}
+@media(max-width:760px){.scaleIn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.act,.grid2{grid-template-columns:minmax(0,1fr)}.shelf{grid-template-columns:minmax(0,1fr)}.brand h1{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.spool{transition:none}.spool:hover{transform:none}}
+
+
+/* ===== Filamentor-Design: Werkstatt bei Nacht ===== */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0d0e10;--card:#15171a;--ink:#ede9e1;--mute:#a7abb3;--line:#26292e;--soft:#1e2024;--acc:#ff4d1a;--warn:#ff8a5b;--ok:#3ddc84;--band:#0d0e10;--bandInk:#ede9e1;--disp:'Big Shoulders Display','Oswald','Bebas Neue',Impact,'Arial Narrow Bold','Arial Narrow',sans-serif}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+header{background:#111215;border-bottom-color:var(--line)}
+.brand h1{font:900 32px/1 var(--disp);letter-spacing:.04em;text-transform:uppercase}
+.brand small{color:var(--mute)}
+.tabs{background:#1a1c20}.tabs button{color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.btn{background:#17191c;border-color:#34373d;color:var(--ink)}
+.btn.pri,.sbtns .btn.pri,.tag .btn.pri{background:var(--acc);border-color:var(--acc);color:#0d0e10;font-weight:800}
+.btn.ghost{background:none}
+.scale{background:radial-gradient(120% 140% at 0% 0%,#1b1d22 0%,#0d0e10 62%);border-bottom:1px solid var(--line)}
+.scaleIn{padding-block:clamp(24px,4vw,44px)}
+.read b{font:900 clamp(64px,9vw,150px)/.82 var(--disp);letter-spacing:-.01em;font-stretch:condensed}
+.read span{font:800 clamp(30px,5vw,64px)/1 var(--disp);opacity:.6}
+.dot.on{background:var(--ok);box-shadow:0 0 12px var(--ok)}
+.sbtns .btn,.tag .btn{background:#17191c;border-color:#34373d;color:var(--ink)}
+.tag{background:#15171a;border-color:#2a2d32;border-radius:20px;padding:20px}
+.tag h2{font:800 clamp(26px,3vw,38px)/1 var(--disp)}
+.msg{color:#ffb08f}
+.kpis{background:var(--line);border-bottom-color:var(--line)}
+.kpi{background:var(--bg)}
+.kpi b{font:800 clamp(28px,4vw,44px)/1 var(--disp)}
+.kpi.alert b{color:var(--acc)}
+.chip{background:transparent;border-color:#2a2d32;color:#c9c5bd;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar input[type=search],.bar select,input.f,select.f,textarea.f,.in input{background:#15171a;border-color:#2a2d32;color:var(--ink)}
+.spool{background:var(--card);border-color:#24262b;border-radius:18px;padding:16px}
+.spool:hover{box-shadow:0 10px 28px #0008}
+.spool .n{font:800 24px/1.05 var(--disp);margin:3px 0 6px}
+.spool .w{font:900 32px/1 var(--disp)}
+.spool .w{white-space:normal}
+.spool .w small{display:block;margin-top:5px;font:500 13px Inter,system-ui,sans-serif}
+.badge{background:#3a1a10;color:#ff8a5b}
+.badge.nfc{background:#24262b;color:#c9c5bd}
+.badge.inslot{background:#3a1a10;color:var(--acc)}
+.badge.weigh{background:#2a1f4a;color:#c4b5fd}
+.phead h2{font:900 clamp(34px,5vw,48px)/.9 var(--disp);text-transform:uppercase}
+.printer,.panel,.emptyState{background:var(--card);border-color:#24262b;border-radius:18px}
+.ptop h3{font:800 28px/1 var(--disp);text-transform:uppercase}
+.panel h3{font:800 24px/1 var(--disp);text-transform:uppercase;margin-bottom:12px}
+.slot{background:#0f1012;border-color:#24262b}
+.slot .sw b{font:800 20px/1 var(--disp)}
+.emptyState h2,.sheet h2{font:800 clamp(28px,3.5vw,36px)/1 var(--disp)}
+.sheet{background:#15171a;border:1px solid #2a2d32}
+.ov{background:#000c}
+.x{background:#24262b;color:var(--ink)}
+.facts div,.act form,.steps li{background:#1e2024}
+.facts b{font:800 28px/1 var(--disp)}
+.r .tr{background:#24262b}.r .tr i{background:var(--ink)}
+.toast{background:var(--ink);color:var(--bg)}
+.offline{background:var(--acc);color:#0d0e10;font-weight:700}
+/* ===== Ende Filamentor-Design ===== */
+@media(min-width:1200px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+/* 1.3.0 */
+#dev{display:block;margin-top:4px}
+.conn{display:inline-flex;align-items:center;gap:7px;font:600 12.5px/1 Inter,system-ui,sans-serif;padding:5px 10px 5px 8px;border-radius:99px;white-space:nowrap}
+.conn i{width:9px;height:9px;border-radius:50%;flex:none}
+.conn.on{background:#12321f;color:#6ee7a0}.conn.on i{background:#22c55e;box-shadow:0 0 0 3px #22c55e33}
+.conn.off{background:#3a1414;color:#ff8a8a}.conn.off i{background:#ef4444;animation:connPulse 1.4s ease-in-out infinite}
+.conn.none{background:#24262b;color:#c9c5bd}.conn.none i{background:#7a7770}
+@keyframes connPulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.conn.off i,.scSteps li.run::before{animation:none}}
+.kpiBtn{all:unset;box-sizing:border-box;display:block;cursor:pointer;background:var(--bg);padding:12px max(2vw,12px);text-align:left}
+.kpiBtn:hover{background:#17191c}.kpiBtn:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.kpiBtn[aria-pressed=true]{background:#2a140c;box-shadow:inset 0 -3px 0 var(--acc)}
+.kpiBtn span{text-decoration:underline dotted 1px;text-underline-offset:3px}
+.lowBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#2a140c;border:1px solid #5a2a16;color:#ffb38f;border-radius:12px;padding:10px 14px;margin:0 0 14px;scroll-margin-top:80px}
+.lowBar b{color:var(--acc)}.lowBtns{display:flex;gap:8px;flex-wrap:wrap}
+.scl .conn{padding:3px 8px 3px 6px;font-size:11.5px;vertical-align:1px}.scl li{align-items:center}
+.scAdd{border:1px solid var(--line);border-radius:14px;padding:4px 14px 6px;margin-top:6px}
+.scAdd h4{margin:12px 0 4px;font-size:15px}
+.scWay{padding:10px 0;border-top:1px solid var(--line)}.scAdd h4+.scWay{border-top:0}
+.scWay .note{margin:4px 0 8px}
+.scWay form.in{display:flex;gap:8px;flex-wrap:wrap}.scWay form.in input{flex:1 1 140px;min-width:0}
+.scVals{margin:0}.scVals dd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.scVals code{font-size:12.5px;background:#15171a;border:1px solid #2a2d32;border-radius:6px;padding:3px 6px;word-break:break-all}
+.scSteps{list-style:none;padding:0;margin:10px 0 0;font-size:13.5px}.scSteps li{padding:3px 0 3px 22px;position:relative}
+.scSteps li::before{content:'';position:absolute;left:4px;top:8px;width:9px;height:9px;border-radius:50%;background:#7a7770}
+.scSteps li.ok::before{background:#22c55e}.scSteps li.err{color:#ff8a8a}.scSteps li.err::before{background:#ef4444}.scSteps li.run::before{background:var(--acc);animation:connPulse 1s infinite}
+#printArea{display:none}
+@media print{
+ @page{size:A4;margin:14mm}
+ :root{color-scheme:light!important}
+ html,body{background:#fff!important;color:#111!important}
+ body>*:not(#printArea){display:none!important}
+ #printArea{display:block!important;color:#111;background:#fff;font:10.5pt/1.4 Inter,system-ui,sans-serif}
+ .pa h1{font-size:17pt;margin:0 0 3px}.pa p{margin:0}
+ .paHead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #ff5a1f;padding-bottom:8px;margin-bottom:10px}
+ .paHead p{color:#555;font-size:9.5pt}.paLogo{font-weight:900;letter-spacing:.06em;color:#ff5a1f;font-size:12pt}
+ .paSum{margin:0 0 10px!important}
+ .pa table{width:100%;border-collapse:collapse;font-size:9.5pt}
+ .pa th{background:#fbe7d6!important;text-align:left;padding:5px 6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pa td{border-bottom:1px solid #ddd;padding:5px 6px;vertical-align:middle}
+ .pa .pr{text-align:right;white-space:nowrap}.pa .pc{width:18px;text-align:center}
+ .pa .box{display:inline-block;width:11px;height:11px;border:1.3px solid #333;border-radius:2px}
+ .pa .sw{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #0003;margin-right:6px;vertical-align:-1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pa tr{break-inside:avoid}.paFoot{margin-top:10px!important;color:#777;font-size:8.5pt}
+}
+
+/* 1.4.0 */
+.ofdOk{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#12321f;color:#6ee7a0;margin-right:4px}
+.ofdGrid label{display:flex;flex-direction:column;gap:4px}.ofdGrid .full{grid-column:1/-1}
+.ofdInfo{margin:4px 0 8px}
+.ofdSw{display:flex;flex-wrap:wrap;gap:6px;max-height:260px;overflow:auto;padding:2px}
+.ofdV{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 10px 5px 6px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer}
+.ofdV i{width:16px;height:16px;border-radius:50%;border:1px solid #0004;flex:none}
+.ofdV[aria-checked=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.ofdV.disc{opacity:.55}
+.ofdSize{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+dd .sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid #0004}
+.ofdSug .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid #0004}
+
+/* 1.4.1 */
+.tRow{display:grid;grid-template-columns:minmax(0,1fr) 90px auto auto auto;gap:8px;align-items:center;margin-bottom:8px}
+.tRow .tU{color:var(--mute);font-size:13px}
+@media(max-width:600px){.tRow{grid-template-columns:minmax(0,1fr) 70px auto auto}.tRow .tU{display:none}}
+
+/* 1.4.2 */
+@media(min-width:1200px){.kpis{grid-template-columns:repeat(7,minmax(0,1fr))}.kpis .kpi b{font-size:clamp(24px,2.3vw,34px);white-space:nowrap}}
+@media(max-width:600px){.kpis>:last-child{grid-column:1/-1}}
+.nfcBar{background:#0f2230;border-color:#1d4560;color:#9fd3f5}.nfcBar b{color:#5ec8ff}
+#nfcKpi[aria-pressed=true]{background:#0f2230;box-shadow:inset 0 -3px 0 #5ec8ff}
+
+/* 1.4.3: Platz für die Unterlänge des „g“ – sonst überdeckt es die Statuszeile */
+.read b{padding-bottom:.26em}
+.stab{margin-top:4px;position:relative}
+
+
+/* 1.5.0 Auswahl Darstellung */
+.skinPick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.skinPick .note{grid-column:1/-1}
+.skinOpt{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:3px;background:var(--soft)}
+.skinOpt i{display:block;height:46px;border-radius:8px;margin-bottom:6px}
+.skinOpt b{font-size:14px}.skinOpt span{font-size:12px;opacity:.75}
+.skinOpt[aria-checked=true]{outline:2px solid var(--acc);outline-offset:1px}
+.skinOpt:focus-visible{outline:2px solid var(--acc)}
+.sk-std i{background:linear-gradient(135deg,#0d0e10 0 55%,#ff4d1a 55% 70%,#15171a 70%)}
+.sk-hud i{background:radial-gradient(circle at 30% 50%,transparent 14px,#3fd8ff 15px 16px,transparent 17px),repeating-linear-gradient(0deg,rgba(63,216,255,.15) 0 1px,transparent 1px 8px),#02070d}
+.sk-zauber i{background:radial-gradient(circle at 70% 50%,#7d1d1d 8px,transparent 9px),linear-gradient(135deg,#efe1bf,#d9c08a);border:1px solid #8a6a33}
+@media(max-width:600px){.skinPick{grid-template-columns:minmax(0,1fr)}}
+html[data-skin=hud]{background:#02070d}html[data-skin=zauber]{background:#140d08}
+/* ===== Designs: HUD und Zauberbuch (1.5.0) ===== */
+html[data-skin=hud]:root{--bg:#02070d;--card:rgba(8,28,40,.55);--ink:#d6f5ff;--mute:#7fb4c7;--line:rgba(64,214,255,.22);--soft:rgba(64,214,255,.06);
+ --acc:#3fd8ff;--warn:#ffb547;--ok:#4dffb0;--disp:'Orbitron','Rajdhani',system-ui,sans-serif;--cy:#3fd8ff;--cyd:rgba(63,216,255,.45)}
+html[data-skin=hud] body{background:radial-gradient(1200px 700px at 30% -10%,rgba(30,140,200,.22),transparent 60%),radial-gradient(900px 600px at 100% 30%,rgba(20,90,140,.18),transparent 60%),
+ repeating-linear-gradient(0deg,rgba(63,216,255,.035) 0 1px,transparent 1px 42px),repeating-linear-gradient(90deg,rgba(63,216,255,.035) 0 1px,transparent 1px 42px),#02070d!important;
+ font-family:'Rajdhani',system-ui,sans-serif!important;font-size:16px;letter-spacing:.02em}
+html[data-skin=hud] body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+html[data-skin=hud] header{background:rgba(2,10,16,.85)!important;border-bottom:1px solid var(--line)!important;backdrop-filter:blur(6px);box-shadow:0 1px 0 rgba(63,216,255,.15),0 8px 30px rgba(0,0,0,.5)}
+html[data-skin=hud] .brand h1{font:700 26px/1 'Orbitron',sans-serif!important;letter-spacing:.28em!important;color:var(--cy);text-shadow:0 0 12px rgba(63,216,255,.7)}
+html[data-skin=hud] .brand svg{filter:drop-shadow(0 0 6px rgba(63,216,255,.8))}
+html[data-skin=hud] .tabs{background:transparent!important;border:1px solid var(--line);border-radius:4px!important}
+html[data-skin=hud] .tabs button{font:600 14px 'Orbitron',sans-serif!important;letter-spacing:.14em;text-transform:uppercase;border-radius:2px!important;color:var(--mute)!important}
+html[data-skin=hud] .tabs button[aria-selected=true]{background:rgba(63,216,255,.15)!important;color:var(--cy)!important;box-shadow:inset 0 -2px 0 var(--cy),0 0 14px rgba(63,216,255,.25)!important}
+html[data-skin=hud] .btn{background:rgba(63,216,255,.05)!important;border:1px solid var(--cyd)!important;color:var(--ink)!important;border-radius:3px!important;font-family:'Orbitron',sans-serif!important;font-weight:600!important;letter-spacing:.1em;text-transform:uppercase;font-size:12px!important;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+html[data-skin=hud] .btn:hover{background:rgba(63,216,255,.16)!important;box-shadow:0 0 16px rgba(63,216,255,.35)}
+html[data-skin=hud] .btn.pri,html[data-skin=hud] .sbtns .btn.pri,html[data-skin=hud] .tag .btn.pri{background:rgba(63,216,255,.22)!important;border-color:var(--cy)!important;color:#eafcff!important;text-shadow:0 0 8px var(--cy)}
+html[data-skin=hud] .scale{background:transparent!important;border-bottom:1px solid var(--line)!important;position:relative;overflow:hidden}
+html[data-skin=hud] .scaleIn{position:relative}
+html[data-skin=hud] .scaleIn::before,html[data-skin=hud] .scaleIn::after{content:'';position:absolute;left:clamp(-60px,-2vw,0px);top:50%;width:min(52vw,520px);aspect-ratio:1;translate:-8% -50%;border-radius:50%;pointer-events:none}
+html[data-skin=hud] .scaleIn::before{border:1px solid rgba(63,216,255,.28);box-shadow:inset 0 0 60px rgba(63,216,255,.08);background:conic-gradient(from 0deg,transparent 0 20deg,rgba(63,216,255,.55) 20deg 22deg,transparent 22deg 110deg,rgba(63,216,255,.55) 110deg 112deg,transparent 112deg 200deg,rgba(63,216,255,.55) 200deg 202deg,transparent 202deg 290deg,rgba(63,216,255,.55) 290deg 292deg,transparent 292deg);
+ -webkit-mask:radial-gradient(circle,transparent 63%,#000 63.5%,#000 66%,transparent 66.5%,transparent 70%,#000 70.5%,#000 71%,transparent 71.5%);mask:radial-gradient(circle,transparent 63%,#000 63.5%,#000 66%,transparent 66.5%,transparent 70%,#000 70.5%,#000 71%,transparent 71.5%);animation:hudspin 28s linear infinite}
+html[data-skin=hud] .scaleIn::after{width:min(40vw,400px);border:1px dashed rgba(63,216,255,.35);translate:6% -50%;animation:hudspin 60s linear infinite reverse}
+@keyframes hudspin{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){html[data-skin=hud] .scaleIn::before,html[data-skin=hud] .scaleIn::after{animation:none}}
+html[data-skin=hud] .scaleIn>*{position:relative;z-index:1}
+html[data-skin=hud] .read b{font:500 clamp(60px,8vw,128px)/.9 'Orbitron',sans-serif!important;letter-spacing:.02em!important;color:#c9f4ff;text-shadow:0 0 18px rgba(63,216,255,.85),0 0 48px rgba(63,216,255,.35);padding-bottom:.08em!important}
+html[data-skin=hud] .read span{font:500 20px 'Orbitron',sans-serif!important;color:var(--cy);opacity:.8}
+html[data-skin=hud] .stab{font:600 14px 'Rajdhani',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+html[data-skin=hud] .dot{background:#25414d!important}
+html[data-skin=hud] .dot.on{background:var(--ok)!important;box-shadow:0 0 12px var(--ok)!important}
+html[data-skin=hud] .spool,html[data-skin=hud] .panel,html[data-skin=hud] .printer,html[data-skin=hud] .tag,html[data-skin=hud] .emptyState,html[data-skin=hud] .mbox,html[data-skin=hud] .sheet,html[data-skin=hud] .kpi,html[data-skin=hud] .slot{--c:var(--cy);background:linear-gradient(var(--c),var(--c)) top left/16px 1.5px,linear-gradient(var(--c),var(--c)) top left/1.5px 16px,linear-gradient(var(--c),var(--c)) top right/16px 1.5px,linear-gradient(var(--c),var(--c)) top right/1.5px 16px,
+ linear-gradient(var(--c),var(--c)) bottom left/16px 1.5px,linear-gradient(var(--c),var(--c)) bottom left/1.5px 16px,linear-gradient(var(--c),var(--c)) bottom right/16px 1.5px,linear-gradient(var(--c),var(--c)) bottom right/1.5px 16px,rgba(6,24,36,.62)!important;
+ background-repeat:no-repeat!important;border:1px solid var(--line)!important;border-radius:2px!important;box-shadow:inset 0 0 30px rgba(63,216,255,.05)}
+html[data-skin=hud] .spool:hover{box-shadow:0 0 0 1px var(--cy),0 0 26px rgba(63,216,255,.3),inset 0 0 30px rgba(63,216,255,.08)!important;transform:translateY(-2px)}
+html[data-skin=hud] .spool .n{font:600 19px/1.1 'Orbitron',sans-serif!important;color:#e6fbff;letter-spacing:.03em}
+html[data-skin=hud] .spool .w{font:700 26px/1 'Orbitron',sans-serif!important;color:var(--cy);text-shadow:0 0 10px rgba(63,216,255,.6)}
+html[data-skin=hud] .spool .w small{font:500 14px 'Rajdhani',sans-serif!important;color:var(--mute);letter-spacing:.06em}
+html[data-skin=hud] .spool .t,html[data-skin=hud] .spool .loc{font-family:'Rajdhani',sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:12px;color:var(--mute)}
+html[data-skin=hud] .spool svg{filter:drop-shadow(0 0 6px rgba(63,216,255,.45))}
+html[data-skin=hud] .kpis{background:transparent!important;gap:10px!important;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)!important}
+html[data-skin=hud] .kpi b{font:600 clamp(22px,2.4vw,34px)/1 'Orbitron',sans-serif!important;color:#dff8ff;text-shadow:0 0 12px rgba(63,216,255,.55);white-space:nowrap}
+html[data-skin=hud] .kpi span{font:600 12px 'Rajdhani',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+html[data-skin=hud] .kpi.alert b{color:var(--warn)!important;text-shadow:0 0 12px rgba(255,181,71,.6)}
+html[data-skin=hud] .kpiBtn[aria-pressed=true]{background:rgba(63,216,255,.14)!important;box-shadow:inset 0 -2px 0 var(--cy),0 0 18px rgba(63,216,255,.3)!important}
+html[data-skin=hud] .lowBar,html[data-skin=hud] .nfcBar{background:rgba(63,216,255,.07)!important;border:1px solid var(--cyd)!important;color:#bfefff!important;border-radius:2px!important;font-family:'Rajdhani',sans-serif;letter-spacing:.04em}
+html[data-skin=hud] .lowBar b,html[data-skin=hud] .nfcBar b{color:var(--cy)!important;font-family:'Orbitron',sans-serif;font-weight:600;letter-spacing:.08em}
+html[data-skin=hud] .chip{border:1px solid var(--line)!important;color:var(--mute)!important;border-radius:2px!important;font:600 12px 'Orbitron',sans-serif!important;letter-spacing:.12em;text-transform:uppercase}
+html[data-skin=hud] .chip[aria-pressed=true]{background:rgba(63,216,255,.16)!important;color:var(--cy)!important;border-color:var(--cy)!important;box-shadow:0 0 12px rgba(63,216,255,.3)}
+html[data-skin=hud] .bar input[type=search],html[data-skin=hud] .bar select,html[data-skin=hud] input.f,html[data-skin=hud] select.f,html[data-skin=hud] textarea.f,html[data-skin=hud] .in input{background:rgba(2,14,22,.8)!important;border:1px solid var(--line)!important;color:var(--ink)!important;border-radius:2px!important;font-family:'Rajdhani',sans-serif!important;font-size:16px!important;letter-spacing:.04em}
+html[data-skin=hud] .bar input[type=search]:focus,html[data-skin=hud] input.f:focus,html[data-skin=hud] select.f:focus{outline:none;border-color:var(--cy)!important;box-shadow:0 0 12px rgba(63,216,255,.35)}
+html[data-skin=hud] .tag h2,html[data-skin=hud] .phead h2,html[data-skin=hud] .ptop h3,html[data-skin=hud] .panel h3,html[data-skin=hud] .emptyState h2,html[data-skin=hud] .sheet h2{font-family:'Orbitron',sans-serif!important;font-weight:600!important;letter-spacing:.12em!important;text-transform:uppercase;color:var(--cy)!important;text-shadow:0 0 12px rgba(63,216,255,.5)}
+html[data-skin=hud] .tag h2{font-size:clamp(20px,2.2vw,28px)!important}
+html[data-skin=hud] .badge{background:rgba(255,181,71,.12)!important;color:var(--warn)!important;border:1px solid rgba(255,181,71,.4);border-radius:2px!important;font-family:'Rajdhani',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+html[data-skin=hud] .badge.inslot{background:rgba(63,216,255,.1)!important;color:var(--cy)!important;border-color:var(--cyd)}
+html[data-skin=hud] .badge.weigh{background:rgba(180,140,255,.12)!important;color:#c9b6ff!important;border-color:rgba(180,140,255,.4)}
+html[data-skin=hud] .conn{border-radius:2px!important;font-family:'Orbitron',sans-serif!important;letter-spacing:.1em;text-transform:uppercase;font-size:10.5px!important;border:1px solid currentColor;background:transparent!important}
+html[data-skin=hud] .conn.none{color:var(--mute)!important}
+html[data-skin=hud] .r .tr{background:rgba(63,216,255,.12)!important}
+html[data-skin=hud] .r .tr i{background:var(--cy)!important;box-shadow:0 0 8px var(--cy)}
+html[data-skin=hud] .toast{background:rgba(4,22,32,.95)!important;color:var(--cy)!important;border:1px solid var(--cy);border-radius:2px!important;font-family:'Orbitron',sans-serif;letter-spacing:.06em;box-shadow:0 0 22px rgba(63,216,255,.35)}
+html[data-skin=hud] .ov{background:rgba(0,6,12,.8)!important;backdrop-filter:blur(3px)}
+html[data-skin=hud] .x{background:transparent!important;border:1px solid var(--cyd);color:var(--cy)!important;border-radius:2px!important}
+html[data-skin=hud] .facts div,html[data-skin=hud] .act form,html[data-skin=hud] .steps li{background:rgba(63,216,255,.05)!important;border:1px solid var(--line);border-radius:2px!important}
+html[data-skin=hud] .facts b{font-family:'Orbitron',sans-serif!important;color:var(--cy)}
+html[data-skin=hud] .msg{color:var(--warn)!important}
+html[data-skin=zauber]:root{color-scheme:light;--bg:#1a110b;--card:#efe1bf;--ink:#2a1b10;--mute:#6b5236;--line:#b8995f;--soft:#e4d2a8;
+ --acc:#7d1d1d;--warn:#9c2a12;--ok:#3f6b2a;--gold:#c9a24a;--gold2:#e8cf8a;--par:#efe1bf;--disp:'Cinzel',Georgia,serif}
+html[data-skin=zauber] body{background:radial-gradient(1200px 800px at 50% 20%,rgba(255,190,110,.12),transparent 60%),
+ repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 7px),linear-gradient(180deg,#24170e,#140d08)!important;
+ color:var(--par)!important;font-family:'IM Fell English',Georgia,serif!important;font-size:17px}
+html[data-skin=zauber] header{background:linear-gradient(180deg,#2b1a0f,#1d120a)!important;border-bottom:2px solid var(--gold)!important;box-shadow:0 2px 0 #5b3d1c,0 10px 30px rgba(0,0,0,.6)}
+html[data-skin=zauber] .brand h1{font:700 30px/1 'Cinzel Decorative','Cinzel',serif!important;letter-spacing:.08em!important;color:var(--gold2);text-shadow:0 1px 0 #5b3d1c,0 0 14px rgba(232,207,138,.35)}
+html[data-skin=zauber] .brand svg{filter:sepia(1) saturate(1.8) hue-rotate(-8deg) brightness(1.9) drop-shadow(0 0 6px rgba(232,207,138,.5))}
+html[data-skin=zauber] .tabs{background:transparent!important;border:1px solid #6b4a24;border-radius:6px!important}
+html[data-skin=zauber] .tabs button{font:700 14px 'Cinzel',serif!important;letter-spacing:.1em;color:#d9c08a!important}
+html[data-skin=zauber] .tabs button[aria-selected=true]{background:linear-gradient(180deg,#e9d6a6,#cfb172)!important;color:#2a1b10!important;box-shadow:inset 0 0 0 1px #8a6a33!important}
+html[data-skin=zauber] .btn{background:linear-gradient(180deg,#f3e7c9,#dcc797)!important;border:1px solid #8a6a33!important;color:#2a1b10!important;border-radius:4px!important;font:700 13px 'Cinzel',serif!important;letter-spacing:.06em;box-shadow:inset 0 1px 0 #fff8,0 2px 4px #0006}
+html[data-skin=zauber] .btn:hover{filter:brightness(1.06)}
+html[data-skin=zauber] .btn.pri,html[data-skin=zauber] .sbtns .btn.pri,html[data-skin=zauber] .tag .btn.pri{background:radial-gradient(circle at 35% 30%,#a8352c,#6e1717 70%)!important;border-color:#4a0f0f!important;color:var(--gold2)!important;text-shadow:0 1px 0 #2a0606;box-shadow:inset 0 0 0 2px rgba(232,207,138,.25),0 3px 6px #0008}
+html[data-skin=zauber] .scale{background:transparent!important;border-bottom:2px solid #5b3d1c!important}
+html[data-skin=zauber] .scaleIn{position:relative}
+html[data-skin=zauber] .scaleIn::before,html[data-skin=zauber] .scaleIn::after{content:'';position:absolute;left:0;top:50%;aspect-ratio:1;border-radius:50%;pointer-events:none;translate:-12% -50%}
+html[data-skin=zauber] .scaleIn::before{width:min(50vw,500px);border:1px solid rgba(201,162,74,.45);box-shadow:0 0 0 10px transparent,0 0 0 11px rgba(201,162,74,.25);
+ background:repeating-conic-gradient(rgba(201,162,74,.55) 0 .6deg,transparent .6deg 10deg);-webkit-mask:radial-gradient(circle,transparent 88%,#000 88.5%,#000 93%,transparent 93.5%);mask:radial-gradient(circle,transparent 88%,#000 88.5%,#000 93%,transparent 93.5%);animation:astro 90s linear infinite}
+html[data-skin=zauber] .scaleIn::after{width:min(36vw,360px);border:1px dashed rgba(201,162,74,.35);translate:4% -50%;animation:astro 140s linear infinite reverse}
+@keyframes astro{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){html[data-skin=zauber] .scaleIn::before,html[data-skin=zauber] .scaleIn::after{animation:none}}
+html[data-skin=zauber] .scaleIn>*{position:relative;z-index:1}
+html[data-skin=zauber] .read b{font:700 clamp(58px,8vw,124px)/.95 'Cinzel',serif!important;letter-spacing:.02em!important;color:var(--gold2);text-shadow:0 2px 0 #5b3d1c,0 0 26px rgba(255,190,110,.45);padding-bottom:.08em!important}
+html[data-skin=zauber] .read span{font:500 22px 'IM Fell English',serif!important;color:var(--gold);opacity:.9}
+html[data-skin=zauber] .stab{font-style:italic;color:#d9c08a}
+html[data-skin=zauber] .dot{background:#5b3d1c!important}
+html[data-skin=zauber] .dot.on{background:#e8cf8a!important;box-shadow:0 0 12px #ffcf6b!important}
+html[data-skin=zauber] .spool,html[data-skin=zauber] .panel,html[data-skin=zauber] .printer,html[data-skin=zauber] .tag,html[data-skin=zauber] .emptyState,html[data-skin=zauber] .mbox,html[data-skin=zauber] .sheet,html[data-skin=zauber] .slot,html[data-skin=zauber] .kpi{background:radial-gradient(120% 90% at 50% 40%,#f5ead0 0%,#e9d7ab 70%,#d9c08a 100%)!important;color:var(--ink)!important;
+ border:1px solid #8a6a33!important;border-radius:6px!important;box-shadow:inset 0 0 0 3px #f5ead0,inset 0 0 0 4px #b8995f,inset 0 0 40px rgba(120,80,30,.25),0 6px 18px rgba(0,0,0,.45)!important}
+html[data-skin=zauber] .spool:hover{transform:translateY(-2px) rotate(-.3deg);box-shadow:inset 0 0 0 3px #f5ead0,inset 0 0 0 4px #b8995f,inset 0 0 40px rgba(120,80,30,.25),0 10px 26px rgba(0,0,0,.6)!important}
+html[data-skin=zauber] .spool .n{font:700 20px/1.1 'Cinzel',serif!important;color:#2a1b10}
+html[data-skin=zauber] .spool .w{font:700 27px/1 'Cinzel',serif!important;color:#6e1717}
+html[data-skin=zauber] .spool .w small,html[data-skin=zauber] .spool .t,html[data-skin=zauber] .spool .loc,html[data-skin=zauber] .note,html[data-skin=zauber] .kpi span,html[data-skin=zauber] .tag p,html[data-skin=zauber] .tag .sub{color:var(--mute)!important;font-family:'IM Fell English',serif!important}
+html[data-skin=zauber] .spool .t{font-style:italic}
+html[data-skin=zauber] .kpis{background:transparent!important;gap:12px!important;padding:16px max(4vw,16px);border-bottom:2px solid #5b3d1c!important}
+html[data-skin=zauber] .kpi b{font:700 clamp(22px,2.4vw,34px)/1 'Cinzel',serif!important;color:#2a1b10!important;white-space:nowrap}
+html[data-skin=zauber] .kpi span{font-size:14px!important;font-style:italic}
+html[data-skin=zauber] .kpi.alert b{color:#7d1d1d!important}
+html[data-skin=zauber] .kpiBtn[aria-pressed=true]{box-shadow:inset 0 0 0 3px #f5ead0,inset 0 0 0 5px #7d1d1d,0 6px 18px rgba(0,0,0,.45)!important}
+html[data-skin=zauber] .lowBar,html[data-skin=zauber] .nfcBar{background:linear-gradient(180deg,#f3e7c9,#e2cc98)!important;border:1px solid #8a6a33!important;color:#2a1b10!important;border-radius:4px!important;font-family:'IM Fell English',serif}
+html[data-skin=zauber] .lowBar b,html[data-skin=zauber] .nfcBar b{color:#7d1d1d!important;font-family:'Cinzel',serif}
+html[data-skin=zauber] .chip{background:transparent!important;border:1px solid #8a6a33!important;color:#d9c08a!important;font:700 12px 'Cinzel',serif!important;letter-spacing:.08em;border-radius:4px!important}
+html[data-skin=zauber] .chip[aria-pressed=true]{background:linear-gradient(180deg,#e9d6a6,#cfb172)!important;color:#2a1b10!important}
+html[data-skin=zauber] .bar input[type=search],html[data-skin=zauber] .bar select,html[data-skin=zauber] input.f,html[data-skin=zauber] select.f,html[data-skin=zauber] textarea.f,html[data-skin=zauber] .in input{background:#f3e7c9!important;border:1px solid #8a6a33!important;color:#2a1b10!important;border-radius:4px!important;font-family:'IM Fell English',serif!important;font-size:16px!important}
+html[data-skin=zauber] .bar label{color:#d9c08a}
+html[data-skin=zauber] .tag h2,html[data-skin=zauber] .phead h2,html[data-skin=zauber] .ptop h3,html[data-skin=zauber] .panel h3,html[data-skin=zauber] .emptyState h2,html[data-skin=zauber] .sheet h2{font-family:'Cinzel',serif!important;font-weight:700!important;color:#4a1010!important;letter-spacing:.04em!important}
+html[data-skin=zauber] .phead h2{color:var(--gold2)!important;text-shadow:0 1px 0 #5b3d1c}
+html[data-skin=zauber] .panel h3::after,html[data-skin=zauber] .sheet h2::after{content:' ❦';color:#8a6a33;font-size:.7em}
+html[data-skin=zauber] .badge{background:#7d1d1d!important;color:#f3e2b6!important;border-radius:3px!important;font-family:'Cinzel',serif;font-size:10.5px!important;letter-spacing:.05em}
+html[data-skin=zauber] .badge.nfc{background:#3f6b2a!important}
+html[data-skin=zauber] .badge.inslot{background:#4a3520!important;color:#e8cf8a!important}
+html[data-skin=zauber] .badge.weigh{background:#4a2d5c!important}
+html[data-skin=zauber] .conn{font-family:'Cinzel',serif!important;font-size:11px!important;border:1px solid currentColor;background:rgba(0,0,0,.25)!important}
+html[data-skin=zauber] .conn.on{color:#e8cf8a!important}
+html[data-skin=zauber] .conn.none{color:#bfa678!important}
+html[data-skin=zauber] .r .tr{background:#d9c08a!important}
+html[data-skin=zauber] .r .tr i{background:#6e1717!important}
+html[data-skin=zauber] .toast{background:radial-gradient(circle at 30% 30%,#a8352c,#6e1717)!important;color:var(--gold2)!important;border:1px solid #4a0f0f;font-family:'Cinzel',serif;border-radius:6px!important}
+html[data-skin=zauber] .ov{background:rgba(10,6,3,.78)!important}
+html[data-skin=zauber] .x{background:#7d1d1d!important;color:var(--gold2)!important;border-radius:50%!important}
+html[data-skin=zauber] .facts div,html[data-skin=zauber] .act form,html[data-skin=zauber] .steps li{background:rgba(255,250,235,.5)!important;border:1px solid #b8995f;border-radius:4px!important}
+html[data-skin=zauber] .facts b{font-family:'Cinzel',serif!important;color:#6e1717}
+html[data-skin=zauber] .msg{color:#e8b07a!important;font-style:italic}
+html[data-skin=zauber] .meta dt{color:#6b5236}
+html[data-skin=zauber] .meta dd{color:#2a1b10}
+html[data-skin=zauber] a{color:#7d1d1d}
+
+/* Protokoll */
+.evPanel{margin:0 0 16px;cursor:pointer;padding:14px 18px;transition:border-color .15s}
+.evPanel:hover{border-color:var(--acc)}
+.evHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.evHead h3{margin:0!important;font-size:20px!important}
+.evHead .note{white-space:nowrap}
+.evList{list-style:none;margin:0;padding:0}
+.evList li{display:grid;grid-template-columns:86px 14px 1fr auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.evList li:first-child{border-top:0}
+.evList .tm{color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+.evList .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evList .nm small{color:var(--mute)}
+.evSw{width:12px;height:12px;border-radius:50%;border:1px solid #8888;display:inline-block}
+.evD{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.evD.minus{color:var(--warn)}.evD.plus{color:var(--ok)}
+.evK{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mute);white-space:nowrap}
+@media(max-width:620px){.evList li{grid-template-columns:62px 12px 1fr auto}.evList li .evK{display:none}}
+.sheet.wide{width:min(1080px,100%)}
+.evSum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.evSum div{background:var(--soft);border-radius:12px;padding:10px 12px}.evSum b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.evSum span{font-size:12px;color:var(--mute)}
+@media(max-width:620px){.evSum{grid-template-columns:repeat(2,1fr)}}
+.evFil{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.evFil .f{width:auto;flex:1 1 140px}
+.evTbl{width:100%;border-collapse:collapse;font-size:14px}
+.evTbl th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);position:sticky;top:-22px;background:var(--card)}
+.evTbl td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.evTbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.evTbl tr.day td{background:var(--soft);font-weight:700;font-size:13px;padding:5px 8px}
+.evTbl .sub2{color:var(--mute);font-size:12px}
+@media(max-width:700px){.evTbl .hideS{display:none}}
+.jbook{display:flex;gap:8px;margin:4px 0 8px;flex-wrap:wrap}.jbook .f{flex:1 1 220px;width:auto;padding:6px 10px;font-size:14px}
+.evFoot{margin-top:12px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="offline" id="offline">Server nicht erreichbar – versuche erneut …</div>
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="#24262b" stroke-width="7"/><circle cx="22" cy="22" r="18" fill="none" stroke="var(--acc)" stroke-width="7" stroke-dasharray="90 113" transform="rotate(-90 22 22)"/><circle cx="22" cy="22" r="7" fill="var(--ink)"/></svg>
+      <div><h1>Filamentor</h1><small id="dev">Verbinde …</small></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabShelf" aria-selected="true">Lager</button>
+      <button role="tab" id="tabPrinters" aria-selected="false">Drucker</button>
+      <button role="tab" id="tabStats" aria-selected="false">Übersicht</button>
+    </div>
+    <button class="btn icon" id="setBtn" aria-label="Einstellungen" title="Einstellungen">⚙</button>
+    <button class="btn pri" id="addBtn">+ Spule</button>
+  </div>
+</header>
+
+<section class="scale" aria-label="Waage">
+  <div class="wrap scaleIn">
+    <div>
+      <div class="read"><b id="wVal">– g</b><span id="wSub"></span></div>
+      <div class="stab"><i class="dot" id="wDot"></i><span id="wStab">Warte auf Waage …</span></div>
+      <div class="sbtns">
+        <button class="btn" id="tareBtn">Tara</button>
+        <button class="btn" id="calBtn">Kalibrieren</button>
+        <button class="btn pri" id="bookBtn" disabled>Jetzt buchen</button>
+        <label><input type="checkbox" id="autoChk"> Automatisch buchen</label>
+        <select class="f" id="devSel" hidden aria-label="Waage wählen" style="width:auto;background:#2a2d33;color:var(--bandInk);border-color:#3a3e45"></select>
+      </div>
+    </div>
+    <div>
+      <div class="tag" id="tagBox"></div>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+  </div>
+</section>
+<div class="kpis" id="kpis"></div>
+
+<main class="wrap">
+  <section id="vShelf">
+    <div class="panel evPanel" id="evPanel" role="button" tabindex="0" aria-label="Protokoll öffnen"><div class="evHead"><h3>Protokoll</h3><span class="note" id="evCount">Alle Ereignisse anzeigen →</span></div><ul class="evList" id="evList"><li><span class="note">Wird geladen …</span></li></ul></div>
+    <div class="bar">
+      <input type="search" id="q" placeholder="Suchen: Hersteller, Farbe, Ort, NFC …" aria-label="Suchen">
+      <select id="fLoc" aria-label="Lagerort"></select>
+      <select id="sort" aria-label="Sortierung">
+        <option value="rest">Restmenge ↑</option><option value="restd">Restmenge ↓</option>
+        <option value="upd">Zuletzt geändert</option><option value="brand">Hersteller</option><option value="mat">Material</option>
+      </select>
+      <label class="tog"><input type="checkbox" id="hideEmpty" checked> Leere ausblenden</label>
+    </div>
+    <div class="chips" id="matChips"></div>
+    <div class="lowBar" id="lowBar" hidden></div>
+    <div class="lowBar nfcBar" id="nfcBar" hidden></div>
+    <div class="shelf" id="shelf"></div>
+  </section>
+
+  <section id="vPrinters" hidden>
+    <div class="phead"><h2>Drucker</h2><button class="btn" id="addPrinter">+ Drucker</button></div>
+    <p class="note" style="margin:0 0 14px">Ordne jedem Slot bzw. Druckkopf eine Spule zu. Nach jedem Druck zieht Filamentor den Verbrauch automatisch ab. RFID-Spulen von Bambu, Creality und Snapmaker werden nach der ersten Zuordnung von selbst wiedererkannt.</p>
+    <div id="printerList"></div>
+    <div class="panel" style="margin:18px 0 48px"><h3>Letzte Drucke</h3><ul class="log jobs" id="jobList"></ul></div>
+  </section>
+  <section id="vStats" hidden>
+    <div class="stats">
+      <div class="panel"><h3>Bestand nach Material</h3><div class="rows" id="byMat"></div></div>
+      <div class="panel"><h3>Bestand nach Lagerort</h3><div class="rows" id="byLoc"></div></div>
+      <div class="panel"><h3>Fast leer (unter 15 %)</h3><div class="rows" id="low"></div></div>
+      <div class="panel"><h3>Verbrauch letzte 30 Tage</h3><div class="rows" id="use30"></div></div>
+      <div class="panel">
+        <h3>Datenbank exportieren</h3>
+        <p class="note">Alle Spulen mit Verlauf. JSON lässt sich hier wieder einlesen, CSV öffnet direkt in Excel, die SQLite-Datei ist eine vollständige Kopie der Datenbank.</p>
+        <div class="btns" style="margin-top:10px">
+          <a class="btn" href="/api/export" download>JSON</a>
+          <a class="btn" href="/api/export.csv" download>CSV (Excel)</a>
+          <a class="btn" href="/api/export.db" download>SQLite-Datenbank</a>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Importieren</h3>
+        <p class="note">Erkennt das Format selbst: FilaMan-Inventar oder -Backup (.jsonl/.json), Spoolman-JSON (auch FilaMans Spoolman-Plugin und die alte FilaMan-Waage) und Filamentor-JSON. Vor dem Import siehst du eine Vorschau.</p>
+        <div class="btns" style="margin:10px 0">
+          <label class="btn pri">Datei wählen …<input type="file" id="impFile" accept=".json,.jsonl,application/json" hidden></label>
+        </div>
+        <details><summary class="note" style="cursor:pointer">JSON als Text einfügen</summary>
+          <textarea class="f" id="io" aria-label="JSON zum Importieren" placeholder="JSON hier einfügen" style="margin-top:8px"></textarea>
+          <div class="btns" style="margin-top:10px"><button class="btn" id="impBtn">Text prüfen</button></div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="printArea" aria-hidden="true"></div>
+<div class="toast" id="toast"><span id="toastT"></span><button id="toastU" hidden>Rückgängig</button></div>
+<datalist id="dlBrand"></datalist><datalist id="dlLoc"></datalist>
+
+<script>
+{
+const MATS={PLA:1.24,'PLA+':1.24,PETG:1.27,ABS:1.04,ASA:1.07,TPU:1.21,PA:1.14,PC:1.20,PVA:1.23,HIPS:1.04,Andere:1.24};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(v,d=0)=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:d};
+const fmt=(n,d=0)=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
+const hexOk=h=>/^#[0-9a-f]{6}$/i.test(h)?h:'#888888';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pct=s=>s.net>0?Math.max(0,Math.min(1,s.remaining/s.net)):0;
+const metres=s=>{const d=(s.density>0.5&&s.density<3?s.density:MATS[s.material])||1.24,r=num(s.diameter,1.75)/20;return s.remaining/d/(Math.PI*r*r)/100};
+const COLOR_WORDS=[['Schwarz','#000000'],['Anthrazit','#383e42'],['Dunkelgrau','#5a5a5a'],['Grau','#8e8e8e'],['Hellgrau','#c8c8c8'],['Silber','#b4b8bc'],['Weiß','#ffffff'],['Elfenbein','#f2ead8'],['Beige','#d8c3a0'],['Sand','#c9b28a'],['Hellbraun','#a87a4e'],['Braun','#6e4630'],['Braun','#7d6556'],['Dunkelbraun','#3e2a1e'],['Bordeaux','#6e1424'],['Dunkelrot','#9b1c1c'],['Rot','#d42a2a'],['Koralle','#f46e5a'],['Orange','#f5821f'],['Gold','#c9a227'],['Gelb','#f5d50a'],['Gelb','#e2b850'],['Hellgelb','#f8ea7a'],['Oliv','#6f7a2a'],['Limette','#a3d334'],['Hellgrün','#7cd27c'],['Grün','#2e9e44'],['Dunkelgrün','#1d5232'],['Mint','#9ee6c8'],['Türkis','#1fb5ad'],['Petrol','#14636e'],['Hellblau','#8cc4ee'],['Himmelblau','#3a9ae0'],['Blau','#1f5fbf'],['Blau','#0000ff'],['Blau','#2a3cf0'],['Dunkelblau','#16306e'],['Marineblau','#1a2440'],['Violett','#6a3cb4'],['Lila','#9a5cc8'],['Flieder','#c3a6e2'],['Magenta','#c8288c'],['Pink','#f05aa0'],['Rosa','#f4b6c8']];
+const toLab=h=>{const v=[1,3,5].map(i=>{const c=parseInt(h.slice(i,i+2),16)/255;return c>.04045?((c+.055)/1.055)**2.4:c/12.92});const x=(v[0]*.4124+v[1]*.3576+v[2]*.1805)/.95047,y=v[0]*.2126+v[1]*.7152+v[2]*.0722,z=(v[0]*.0193+v[1]*.1192+v[2]*.9505)/1.08883,f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;return[116*f(y)-16,500*(f(x)-f(y)),200*(f(y)-f(z))]};
+const COLOR_LAB=COLOR_WORDS.map(([n,h])=>[n,toLab(h)]);
+const colorWord=h=>{const[L,a,b]=toLab(hexOk(h)),C=Math.hypot(a,b);let best='',d=1e9;for(const[n,[L2,a2,b2]]of COLOR_LAB){const C2=Math.hypot(a2,b2),dC=C-C2,dH2=Math.max(0,(a-a2)**2+(b-b2)**2-dC**2),e=(L-L2)**2+(dC/(1+.045*C))**2+dH2/(1+.015*C)**2;if(e<d){d=e;best=n}}return best};
+const colorLabel=s=>{const c=String(s.colorName||'').trim(),m=c.match(/^#?([0-9a-f]{6})([0-9a-f]{2})?$/i);return m?colorWord('#'+m[1]):(c||colorWord(s.hex))};
+const nameOf=s=>`${s.brand||''} ${s.material||''} ${colorLabel(s)}`.trim();
+
+const dq=()=>st.device?'?device='+encodeURIComponent(st.device):'';
+let selDev='',spools=[],filterMat='',undoFn=null,toastTm,rev=-1,st={},curId=null,sheetMode='',tagKey='';
+
+async function api(p,body){
+  const r=await fetch(p,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const t=await r.text();let j={};try{j=t?JSON.parse(t):{}}catch(e){j={error:t}}
+  if(!r.ok)throw new Error(j.error||j.msg||('HTTP '+r.status));return j;
+}
+async function load(){try{spools=await api('/api/spools');render();loadEvents();if(sheetMode==='detail'&&curId)openDetail(curId)}catch(e){}}
+async function save(s){
+  s.updated=Date.now();
+  try{const r=await api('/api/spools',s);const i=spools.findIndex(x=>x.id===r.id);if(i<0)spools.push(r);else spools[i]=r;render();return r}
+  catch(e){toast('Speichern fehlgeschlagen: '+e.message);throw e}
+}
+async function remove(id){await api('/api/spools/delete',{id});spools=spools.filter(x=>x.id!==id);render()}
+
+/* ---------- Waage-Live ---------- */
+async function poll(){
+  try{
+    st=await api('/api/scale'+(selDev?'?device='+encodeURIComponent(selDev):''));$('#offline').classList.remove('on');
+    if(st.rev!==rev){rev=st.rev;await load()}
+    renderScale();
+  }catch(e){$('#offline').classList.add('on')}
+  setTimeout(poll,700);
+}
+function renderScale(){
+  const devs=st.devices||[];
+  $('#devSel').hidden=devs.length<2;
+  if(devs.length>1&&$('#devSel').dataset.k!==devs.join('|')){$('#devSel').dataset.k=devs.join('|');$('#devSel').innerHTML=devs.map(d=>`<option ${d===st.device?'selected':''}>${esc(d)}</option>`).join('')}
+  {const k=!st.device?'none':st.online?'on':'off';const t={on:'Waage verbunden',off:'Waage nicht verbunden',none:'Keine Waage'}[k];
+   if($('#dev').dataset.k!==k+st.device){$('#dev').dataset.k=k+st.device;$('#dev').innerHTML=`<span class="conn ${k}" role="status" title="${st.device?'Waage „'+esc(st.device)+'“':'Noch keine Waage gemeldet'}"><i aria-hidden="true"></i>${t}</span>`}}
+  ['#tareBtn','#calBtn'].forEach(b=>$(b).disabled=!st.online);
+  if(document.activeElement!==$('#autoChk'))$('#autoChk').checked=!!st.auto;
+  if(!st.online){
+    $('#wVal').textContent='– g';$('#wDot').classList.remove('on');
+    $('#wStab').textContent=st.device?'Waage offline – zuletzt '+new Date(st.lastSeen).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'Noch keine Waage hat sich gemeldet – Firmware-Einstellungen prüfen';
+    $('#bookBtn').disabled=true;$('#msg').textContent='';
+    if(tagKey!=='offline'){tagKey='offline';$('#tagBox').innerHTML='<div><div class="k">Waage</div><h2>Nicht verbunden</h2><div class="k">Die Datenbank funktioniert trotzdem: Spulen anlegen, Verbrauch buchen und manuell gewogene Werte eintragen geht jederzeit.</div></div>'}
+    return;
+  }
+  $('#wVal').textContent=st.cal?fmt(st.w,1)+' g':'nicht kalibriert';
+  $('#wSub').textContent='';
+  $('#wDot').classList.toggle('on',!!st.stable);
+  $('#wStab').textContent=!st.cal?'Bitte einmal kalibrieren':st.stable?'Stabil':'Messung läuft …';
+  if(document.activeElement!==$('#autoChk'))$('#autoChk').checked=!!st.auto;
+  const s=spools.find(x=>x.id===st.spool);
+  $('#bookBtn').disabled=!(s&&st.cal&&st.w>30);
+  $('#msg').textContent=st.msg||'';
+  const key=[st.uid,st.spool,st.pending,st.nfc,s?s.remaining:'',st.booked].join('|');
+  if(key!==tagKey){tagKey=key;renderTag(s)}
+  const live=$('#tagLive');if(live&&s)live.textContent=st.cal&&st.w>30?`Auf der Waage: ${fmt(Math.max(0,st.w-num(s.tare)))} g Filament`:'Spule auf die Waage legen';
+  document.querySelectorAll('.spool').forEach(b=>b.classList.toggle('onscale',b.dataset.id===st.spool));
+}
+function renderTag(s){
+  const box=$('#tagBox');
+  if(!st.nfc){box.innerHTML='<div><div class="k">NFC</div><h2>Kein NFC-Leser gefunden</h2><div class="k">Verkabelung und I2C-Modus des PN532 prüfen, dann neu starten.</div></div>';return}
+  if(st.pending){const p=spools.find(x=>x.id===st.pending);box.innerHTML=`<div><div class="k">Tag beschreiben</div><h2>Jetzt Tag auflegen</h2><div class="k">${esc(p?nameOf(p):'')}</div><div class="row"><button class="btn" data-t="cancel">Abbrechen</button></div></div>`;return}
+  if(!st.uid){box.innerHTML='<div><div class="k">NFC</div><h2>Kein Tag erkannt</h2><div class="k">Spule mit dem NFC-Tag kurz ans NFC-Feld rechts vorne halten, dann auflegen. Bekannte Spulen werden automatisch gebucht, sobald das Gewicht stabil ist.</div></div>';return}
+  if(s){box.innerHTML=`${ring(s,88)}<div><div class="k">Tag ${esc(st.uid)}${st.booked?' · gebucht':''}</div><h2>${esc(nameOf(s))}</h2><div class="big">Gespeichert: ${fmt(s.remaining)} g</div><div class="k" id="tagLive"></div><div class="row"><button class="btn" data-t="open">Details</button></div></div>`;return}
+  box.innerHTML=`<div style="flex:1"><div class="k">Unbekannter Tag ${esc(st.uid)}${st.payload?' · ID '+esc(st.payload):''}</div><h2>Welche Spule ist das?</h2>
+   <div class="row"><select class="f" id="assignSel" style="max-width:280px">${spools.filter(x=>x.remaining>0).sort((a,b)=>nameOf(a).localeCompare(nameOf(b))).map(x=>`<option value="${esc(x.id)}">${esc(nameOf(x))}${x.nfc?' (hat Tag)':''}</option>`).join('')||'<option value="">Noch keine Spulen</option>'}</select>
+   <button class="btn" data-t="assign">Zuweisen</button><button class="btn pri" data-t="new">Neue Spule</button></div></div>`;
+}
+$('#tagBox').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-t]');if(!b)return;
+  try{
+    if(b.dataset.t==='cancel')await api('/api/nfc/cancel'+dq(),{});
+    if(b.dataset.t==='open')openDetail(st.spool);
+    if(b.dataset.t==='assign'){const id=$('#assignSel').value;if(!id)return;await api('/api/nfc/assign'+dq(),{id});toast('Tag zugewiesen');}
+    if(b.dataset.t==='new'){const s=blank();s.nfc=st.uid;openForm(s,true,true)}
+    tagKey='';
+  }catch(err){toast(err.message)}
+});
+$('#tareBtn').addEventListener('click',async()=>{$('#tareBtn').disabled=true;try{await api('/api/tare'+dq(),{});toast('Tara wird gesetzt …')}catch(e){toast(e.message)}$('#tareBtn').disabled=false});
+$('#bookBtn').addEventListener('click',async()=>{try{const r=await api('/api/book'+dq(),{id:st.spool});toast(r.msg)}catch(e){toast(e.message)}});
+$('#devSel').addEventListener('change',e=>{selDev=e.target.value;tagKey=''});
+$('#autoChk').addEventListener('change',async e=>{try{await api('/api/settings',{autoBook:e.target.checked})}catch(err){toast(err.message)}});
+$('#calBtn').addEventListener('click',()=>{sheetMode='cal';openOv(`<div class="shHead"><h2>Waage kalibrieren</h2><button class="x" data-a="close" aria-label="Schließen">×</button></div>
+  <ol class="steps"><li><b>1. Waage leeren</b><br><span class="note">Nichts auf der Waage, dann Tara drücken.</span><div class="btns" style="margin-top:8px"><button class="btn" data-a="tare">Tara</button></div></li>
+  <li><b>2. Referenzgewicht auflegen</b><br><span class="note">Etwas mit genau bekanntem Gewicht, z. B. eine volle 1-kg-Packung Zucker oder ein Prüfgewicht. Mindestens 100 g für gute Genauigkeit.</span>
+  <form id="fCal" class="in" style="margin-top:8px"><input id="calG" inputmode="decimal" placeholder="Gewicht in g" required><button class="btn pri">Kalibrieren</button></form></li>
+  <li><b>3. Prüfen</b><br><span class="note">Gewicht abnehmen und erneut auflegen – die Anzeige oben sollte nun stimmen.</span></li></ol>`)});
+$('#setBtn').addEventListener('click',async()=>{
+  let s={};try{s=await api('/api/settings')}catch(e){return toast(e.message)}
+  sheetMode='set';openOv(`<div class="shHead"><h2>Einstellungen</h2><button class="x" data-a="close" aria-label="Schließen">×</button></div>
+  <form id="fSet"><div class="grid2">
+   <label class="full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="autoBook" ${s.autoBook?'checked':''}> Automatisch buchen, wenn bekannte Spule stabil auf der Waage liegt</label>
+   <label>Mindeständerung zum Buchen (g)<input class="f" type="number" name="minDelta" min="0" max="100" value="${esc(s.minDelta)}"></label>
+  </div><div class="btns" style="margin-bottom:22px"><button class="btn pri">Speichern</button></div></form>
+  <h3>Darstellung</h3><div class="mbox skinPick" role="radiogroup" aria-label="Darstellung">${[['','Standard','Dunkel mit Orange'],['hud','HUD','Hologramm in Cyan'],['zauber','Zauberbuch','Pergament und Gold']].map(([k,n,d])=>`<button type="button" class="skinOpt sk-${k||'std'}" role="radio" aria-checked="${(document.documentElement.dataset.skin||'')===k}" data-skin-pick="${k}"><i aria-hidden="true"></i><b>${n}</b><span>${d}</span></button>`).join('')}<p class="note" style="margin:10px 0 0">Gilt für dieses Gerät bzw. diesen Browser.</p></div>
+  <h3>Waagen</h3><div class="mbox" id="scBox">${scalesHtml(s)}</div>
+  <h3>Leerspulen für Refills</h3><div class="mbox" id="tareBox">${tareBox(s.tarePresets||[])}</div>
+  <h3>Open Filament Database</h3><div class="mbox" id="ofdBox"><p class="note">Lade …</p></div>
+  <h3>Backups</h3><div class="mbox" id="bkBox"><p class="note">Lade …</p></div>
+  <h3>Waagen-Firmware</h3><div class="mbox" id="fwBox"><p class="note">Lade …</p></div>
+  <h3>App-Update</h3><div class="mbox" id="upBox"><p class="note">Lade …</p></div>
+  <h3>Server</h3><dl class="meta"><dt>Version</dt><dd>${esc(s.version||'–')}</dd><dt>Spulen</dt><dd>${esc(s.spools)}</dd><dt>Geräte-Token</dt><dd>${s.token?'gesetzt':'nicht gesetzt – jedes Gerät im Netz darf Waagendaten senden'}</dd>
+  <dt>Passwort</dt><dd>${s.password?'aktiv':'aus (APP_PASSWORD in docker-compose.yml)'}</dd></dl>`);
+  loadBackups();loadFw();loadUpd();loadOfd();
+});
+
+/* ---------- Wartung: Backups, Waagen-Firmware, App-Update ---------- */
+let bkAll=false,fwPoll=null;
+const kindTxt={auto:'',manuell:'manuell','vor-wiederherstellung':'vor Wiederherstellung','vor-update':'vor Update'};
+function mstate(id,t,cls){const e=$(id);if(e){e.textContent=t;e.className='mstate'+(cls?' '+cls:'')}}
+async function rawPost(p,file){
+  const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file});
+  const t=await r.text();let j={};try{j=t?JSON.parse(t):{}}catch(e){j={error:t}}
+  if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;
+}
+async function loadBackups(){
+  const box=$('#bkBox');if(!box)return;let b;
+  try{b=await api('/api/backups')}catch(e){box.innerHTML=`<p class="note">${esc(e.message)}</p>`;return}
+  const l=b.backups||[],shown=bkAll?l:l.slice(0,8);
+  box.innerHTML=`<p class="note">Die Datenbank wird automatisch gesichert, sobald sich Spulen geändert haben (kurz nach der letzten Änderung). Die letzten ${esc(b.keep)} automatischen Backups bleiben erhalten – im Ordner <b>data/backups</b> auf dem NAS.${b.pending?' Änderung erkannt – Backup folgt gleich.':''}</p>
+  ${b.error?`<p class="mstate err">Letztes Backup fehlgeschlagen: ${esc(b.error)}</p>`:''}
+  ${l.length?`<ul class="log">${shown.map(x=>`<li><span><b>${esc(x.time.slice(8,10)+'.'+x.time.slice(5,7)+'.'+x.time.slice(0,4)+' '+x.time.slice(11,16))}</b> · ${x.spools==null?'?':esc(x.spools)} Spulen${kindTxt[x.kind]?' · '+esc(kindTxt[x.kind]):''}</span>
+   <span><a class="btn sm" href="/api/backups/file?name=${encodeURIComponent(x.name)}" download>Laden</a><button class="btn sm" data-bk="restore" data-n="${esc(x.name)}">Wiederherstellen</button></span></li>`).join('')}</ul>`:'<p class="note">Noch kein Backup – das erste entsteht nach der nächsten Änderung.</p>'}
+  <div class="btns">${l.length>shown.length?`<button class="btn" data-bk="all">Alle ${esc(l.length)} anzeigen</button>`:''}<button class="btn" data-bk="now">Jetzt sichern</button></div><p class="mstate" id="bkState" role="status"></p>`;
+}
+async function loadFw(){
+  const box=$('#fwBox');if(!box)return;let r;
+  try{r=await api('/api/firmware')}catch(e){box.innerHTML=`<p class="note">${esc(e.message)}</p>`;return}
+  const fw=r.firmware,devs=r.devices||[];
+  box.innerHTML=`${fw?`<p style="margin:0 0 8px">Bereit zum Installieren: <b>Version ${esc(fw.version)}</b> <span class="note">(${esc(fmt(fw.size/1024))} KB, hochgeladen ${esc(fw.uploaded)})</span></p>`:'<p class="note">Noch keine Firmware hochgeladen. Die Datei heißt <b>filamentor-waage.bin</b> (Webinstaller bzw. GitHub Actions) oder firmware.bin (PlatformIO).</p>'}
+  ${devs.length?`<ul class="log">${devs.map(d=>{const same=fw&&d.fw===fw.version;return `<li><span><b>${esc(d.name)}</b> · ${d.fw?'Version '+esc(d.fw):'ältere Firmware'} · ${d.online?'online':'offline'}${d.ota?`<br><span class="note">${esc(d.ota)}</span>`:''}</span>
+   <span>${fw&&d.fw&&d.online?`<button class="btn sm${same?'':' pri'}" data-fw="install" data-d="${esc(d.name)}">${same?'Erneut installieren':'Auf '+esc(fw.version)+' aktualisieren'}</button>`:''}</span></li>`}).join('')}</ul>`:'<p class="note">Noch keine Waage verbunden.</p>'}
+  ${devs.some(d=>!d.fw)?'<p class="note">Waagen mit älterer Firmware einmal per Webinstaller (USB) auf 1.2.0 bringen – danach gehen Updates per WLAN.</p>':''}
+  <div class="btns"><label class="btn filebtn">${fw?'Andere Firmware hochladen':'Firmware hochladen (.bin)'}<input type="file" id="fwFile" accept=".bin"></label></div><p class="mstate" id="fwState" role="status"></p>`;
+  $('#fwFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;mstate('#fwState','Lade hoch …');
+    try{const m=await rawPost('/api/firmware/upload',f);await loadFw();mstate('#fwState',`Version ${m.version} bereit – jetzt bei der Waage auf „Aktualisieren“ tippen.`,'ok')}catch(err){mstate('#fwState',err.message,'err')}});
+}
+async function loadUpd(){
+  const box=$('#upBox');if(!box)return;let u;
+  try{u=await api('/api/update')}catch(e){box.innerHTML=`<p class="note">${esc(e.message)}</p>`;return}
+  box.innerHTML=`<p style="margin:0 0 8px">Installiert: <b>Version ${esc(u.version)}</b>${u.runningUpdate?' <span class="note">(per Update eingespielt)</span>':''}</p>
+  ${u.failed?`<p class="mstate err">Ein Update ließ sich nicht starten und wurde automatisch zurückgenommen (data/${esc(u.failed)}).</p>`:''}
+  ${u.online?`<p class="note">Update-Quelle: ${esc(u.source)}</p>`:'<p class="note">Für Updates per Knopfdruck in der docker-compose.yml <b>UPDATE_REPO=deinname/filamentor</b> (dein GitHub-Repository) eintragen und den Container neu erstellen.</p>'}
+  <div class="btns">${u.online?'<button class="btn pri" data-up="check">Nach Updates suchen</button>':''}
+  ${u.password?'<label class="btn filebtn">Update-Datei (.zip) einspielen<input type="file" id="upFile" accept=".zip"></label>':''}
+  ${u.runningUpdate?'<button class="btn" data-up="reset">Zurück zur Version aus dem Projektordner</button>':''}</div>
+  ${u.password?'':'<p class="note">Updates per ZIP-Datei sind nur mit Passwortschutz möglich (APP_PASSWORD in docker-compose.yml).</p>'}
+  <p class="mstate" id="upState" role="status"></p>`;
+  const f=$('#upFile');if(f)f.addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;mstate('#upState','Prüfe und installiere …');
+    try{const r=await rawPost('/api/update/upload',file);waitRestart(r.installed)}catch(err){mstate('#upState',err.message,'err')}});
+}
+function waitRestart(ver){
+  mstate('#upState',ver?`Version ${ver} installiert – Filamentor startet neu …`:'Filamentor startet neu …','ok');
+  const t0=Date.now();
+  const tick=async()=>{try{const s=await api('/api/settings');if(!ver||s.version===ver){location.reload();return}}catch(e){}
+    if(Date.now()-t0<90000)setTimeout(tick,2000);else mstate('#upState','Neustart dauert ungewöhnlich lange – Seite in einer Minute neu laden. Klappt der Start nicht, nimmt Filamentor das Update automatisch zurück.','err')};
+  setTimeout(tick,2500);
+}
+$('#sheet').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-bk],[data-fw],[data-up]');if(!b)return;
+  try{
+    if(b.dataset.bk==='all'){bkAll=true;loadBackups()}
+    else if(b.dataset.bk==='now'){b.disabled=true;const r=await api('/api/backups/now',{});await loadBackups();mstate('#bkState','Backup erstellt: '+r.name,'ok')}
+    else if(b.dataset.bk==='restore'){
+      if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Sicher? Nochmal tippen';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Wiederherstellen';b.classList.remove('danger')}},5000);return}
+      b.disabled=true;const r=await api('/api/backups/restore',{name:b.dataset.n});await load();await loadBackups();
+      mstate('#bkState',`${r.restored} Spulen wiederhergestellt. Der vorherige Stand liegt als Backup „vor Wiederherstellung“ bereit.`,'ok')}
+    else if(b.dataset.fw==='install'){b.disabled=true;await api('/api/firmware/install',{device:b.dataset.d});mstate('#fwState','Update angefordert – die Waage lädt die Firmware und startet neu (ca. 1 Minute).','ok');
+      clearInterval(fwPoll);const t0=Date.now();fwPoll=setInterval(()=>{if(!$('#fwBox')||Date.now()-t0>120000){clearInterval(fwPoll);return}loadFw()},3000)}
+    else if(b.dataset.up==='check'){b.disabled=true;mstate('#upState','Suche …');const r=await api('/api/update/check');b.disabled=false;
+      if(r.available){mstate('#upState',`Version ${r.latest} ist verfügbar (installiert: ${r.current}).`,'ok');b.outerHTML='<button class="btn pri" data-up="install">Version '+esc(r.latest)+' installieren</button>'}
+      else mstate('#upState',`Du hast die neueste Version (${r.current}).`)}
+    else if(b.dataset.up==='install'){b.disabled=true;mstate('#upState','Lade und installiere … (vorher wird die Datenbank gesichert)');const r=await api('/api/update/install',{});waitRestart(r.installed)}
+    else if(b.dataset.up==='reset'){b.disabled=true;await api('/api/update/reset',{});waitRestart('')}
+  }catch(err){b.disabled=false;const id=b.dataset.bk?'#bkState':b.dataset.fw?'#fwState':'#upState';mstate(id,err.message,'err')}
+});
+
+/* ---------- Regal ---------- */
+function ring(s,size){
+  const r=size*0.4,c=2*Math.PI*r,p=pct(s),h=hexOk(s.hex),sw=size*0.17,m=size/2;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
+  <circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="#8884" stroke-width="${sw}"/>
+  <circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="${h}" stroke-width="${sw}" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 ${m} ${m})" stroke-linecap="${p>0.02?'round':'butt'}"/>
+  <circle cx="${m}" cy="${m}" r="${r+sw/2}" fill="none" stroke="#8887" stroke-width="1"/><circle cx="${m}" cy="${m}" r="${r-sw/2}" fill="none" stroke="#8885" stroke-width="1"/>
+  <circle cx="${m}" cy="${m}" r="${size*0.13}" fill="var(--card)" stroke="#8886"/><circle cx="${m}" cy="${m}" r="${size*0.05}" fill="${h}"/></svg>`;
+}
+let lowOnly=false,nfcOnly=false;
+function visible(){
+  const q=$('#q').value.trim().toLowerCase(),loc=$('#fLoc').value,he=$('#hideEmpty').checked;
+  const l=spools.filter(s=>(!lowOnly||(s.remaining>0&&pct(s)<=0.15))&&(!nfcOnly||(s.remaining>0&&!s.nfc))&&(!filterMat||s.material===filterMat)&&(!loc||s.location===loc)&&(!he||s.remaining>0)&&
+    (!q||[s.brand,s.material,s.colorName,colorLabel(s),s.location,s.nfc,s.notes].join(' ').toLowerCase().includes(q)));
+  const cmp={rest:(a,b)=>pct(a)-pct(b),restd:(a,b)=>pct(b)-pct(a),upd:(a,b)=>(b.updated||0)-(a.updated||0),
+    brand:(a,b)=>(a.brand||'').localeCompare(b.brand||''),mat:(a,b)=>(a.material||'').localeCompare(b.material||'')}[$('#sort').value];
+  return l.sort(cmp);
+}
+function render(){
+  const act=spools.filter(s=>s.remaining>0),kg=act.reduce((a,s)=>a+s.remaining,0)/1000;
+  const val=act.reduce((a,s)=>a+(s.net>0?num(s.price)*s.remaining/s.net:0),0),low=act.filter(s=>pct(s)<=0.15).length;
+  const all=spools.length,total=spools.reduce((a,s)=>a+num(s.price),0),noPrice=spools.filter(s=>!(num(s.price)>0)).length;
+  const noNfc=spools.filter(s=>s.remaining>0&&!s.nfc).length;
+  $('#kpis').innerHTML=`<div class="kpi"><b>${all}</b><span>Spulen gesamt</span></div><div class="kpi"><b>${act.length}</b><span>Spulen mit Rest</span></div><div class="kpi"><b>${fmt(kg,2)} kg</b><span>auf Lager</span></div><div class="kpi"><b>${fmt(total,2)} €</b><span>Gesamtwert (Einkauf)${noPrice?` · ${noPrice} ohne Preis`:''}</span></div><div class="kpi"><b>${fmt(val,2)} €</b><span>Restwert</span></div><button class="kpi kpiBtn ${low?'alert':''}" id="lowKpi" aria-pressed="${lowOnly}" title="Spulen mit 15 % oder weniger anzeigen"><b>${low}</b><span>fast leer${lowOnly?' · angezeigt':' · anzeigen'}</span></button><button class="kpi kpiBtn" id="nfcKpi" aria-pressed="${nfcOnly}" title="Spulen ohne NFC-Tag anzeigen"><b>${noNfc}</b><span>ohne NFC-Tag${nfcOnly?' · angezeigt':' · anzeigen'}</span></button>`;
+  $('#nfcBar').hidden=!nfcOnly;if(nfcOnly)$('#nfcBar').innerHTML=`<span><b>Ohne NFC-Tag</b> – ${noNfc} ${noNfc===1?'Spule':'Spulen'} noch ohne Tag. Spule öffnen → „Auf NFC-Tag schreiben“ und Tag ans NFC-Feld der Waage halten.</span><span class="lowBtns"><button class="btn sm pri" id="nfcPdf">Liste als PDF</button><button class="btn sm" id="nfcOff">Alle Spulen zeigen</button></span>`;
+  $('#lowBar').hidden=!lowOnly;if(lowOnly)$('#lowBar').innerHTML=`<span><b>Fast leer</b> – ${low} ${low===1?'Spule':'Spulen'} mit 15 % oder weniger Rest</span><span class="lowBtns"><button class="btn sm pri" id="lowPdf">Materialliste als PDF</button><button class="btn sm" id="lowOff">Alle Spulen zeigen</button></span>`;
+  const mats=[...new Set(spools.map(s=>s.material))].sort();
+  $('#matChips').innerHTML=['',...mats].map(m=>`<button class="chip" data-m="${esc(m)}" aria-pressed="${filterMat===m}">${m?esc(m):'Alle'}</button>`).join('');
+  const locs=[...new Set(spools.map(s=>s.location).filter(Boolean))].sort(),cur=$('#fLoc').value;
+  $('#fLoc').innerHTML='<option value="">Alle Lagerorte</option>'+locs.map(l=>`<option ${l===cur?'selected':''}>${esc(l)}</option>`).join('');
+  $('#dlLoc').innerHTML=locs.map(l=>`<option value="${esc(l)}">`).join('');
+  $('#dlBrand').innerHTML=[...new Set(['Bambu Lab','Prusament','Polymaker','eSun','Sunlu','Elegoo','Extrudr','Das Filament','Recycling Fabrik',...spools.map(s=>s.brand)])].filter(Boolean).map(b=>`<option value="${esc(b)}">`).join('');
+  const v=visible();
+  $('#shelf').innerHTML=v.length?v.map(s=>`<button class="spool ${s.remaining<=0?'empty':''} ${s.id===st.spool?'onscale':''}" data-id="${esc(s.id)}">
+    ${ring(s,38)}<div style="flex:1"><div class="t">${esc(s.brand)} · ${esc(s.material)} · ${esc(s.diameter)} mm</div>
+    <div class="n">${esc(colorLabel(s))}${pct(s)<=0.15&&s.remaining>0?'<span class="badge">fast leer</span>':''}${s.nfc?'<span class="badge nfc">NFC</span>':''}${slotOf(s.id)?`<span class="badge inslot">${esc(slotOf(s.id))}</span>`:''}${s.weighPending?'<span class="badge weigh">bitte wiegen</span>':''}</div>
+    <div class="w">${fmt(s.remaining)} g <small>${fmt(pct(s)*100)} % · ${fmt(metres(s))} m</small></div>
+    <div class="loc">${esc(s.location||'Kein Lagerort')}</div></div></button>`).join('')
+   :spools.length?'<div class="emptyState"><h2>Nichts gefunden</h2><p>Kein Treffer für diese Filter.</p></div>'
+   :'<div class="emptyState"><h2>Dein Regal ist leer</h2><p>Leg eine Spule mit NFC-Tag auf die Waage und tippe oben auf „Neue Spule“ – oder lege sie hier ohne Tag an.</p><button class="btn pri" data-a="add">+ Erste Spule</button></div>';
+  if(!$('#vStats').hidden)renderStats();
+  tagKey='';
+}
+function rows(el,data,unit,dec){
+  const max=Math.max(1,...data.map(d=>d[1]));
+  el.innerHTML=data.length?data.map(([k,v,c])=>`<div class="r"><span title="${esc(k)}">${esc(k)}</span><div class="tr"><i style="width:${v/max*100}%;${c?'background:'+hexOk(c):''}"></i></div><span>${fmt(v,dec)} ${unit}</span></div>`).join(''):'<p class="note">Noch keine Daten.</p>';
+}
+function group(key){const m={};spools.forEach(s=>{if(s.remaining>0){const k=s[key]||'—';m[k]=(m[k]||0)+s.remaining/1000}});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function renderStats(){
+  rows($('#byMat'),group('material'),'kg',2);rows($('#byLoc'),group('location'),'kg',2);
+  rows($('#low'),spools.filter(s=>s.remaining>0&&pct(s)<=0.15).sort((a,b)=>pct(a)-pct(b)).map(s=>[`${s.brand} ${colorLabel(s)}`,s.remaining,s.hex]),'g',0);
+  const since=Date.now()-30*864e5,u={};
+  spools.forEach(s=>(s.log||[]).forEach(e=>{if(e.t>=since&&e.d<0)u[s.material]=(u[s.material]||0)-e.d}));
+  rows($('#use30'),Object.entries(u).sort((a,b)=>b[1]-a[1]),'g',0);
+}
+
+/* ---------- Dialoge ---------- */
+function openOv(html){$('#sheet').classList.remove('wide');$('#sheet').innerHTML=html;$('#ov').classList.add('on');document.body.style.overflow='hidden'}
+function closeOv(){$('#ov').classList.remove('on');$('#sheet').classList.remove('wide');document.body.style.overflow='';curId=null;sheetMode=''}
+function logEntry(s,d,k){s.log=[...(s.log||[]),{t:Date.now(),d:Math.round(d),k}].slice(-15)}
+const kinds={druck:'Druck',import:'Import',filaman:'FilaMan',wiegen:'Gewogen',waage:'Waage',verbrauch:'Verbrauch',korrektur:'Korrektur',neu:'Angelegt'};
+function openDetail(id){
+  const s=spools.find(x=>x.id===id);if(!s)return closeOv();
+  if(sheetMode==='detail'&&curId===id&&$('#sheet').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  curId=id;sheetMode='detail';
+  const log=[...(s.log||[])].sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,8);
+  openOv(`<div class="shHead">${ring(s,96)}<div><div class="sub">${esc(s.brand)} · ${esc(s.material)} · ${esc(s.diameter)} mm</div><h2>${esc(colorLabel(s))}</h2><div class="sub">${esc(s.location||'Kein Lagerort')}</div></div><button class="x" data-a="close" aria-label="Schließen">×</button></div>
+  <div class="facts"><div><b>${fmt(s.remaining)} g</b><span>Rest von ${fmt(s.net)} g</span></div><div><b>${fmt(metres(s))} m</b><span>Restlänge</span></div><div><b>${fmt(pct(s)*100)} %</b><span>Füllstand</span></div></div>
+  <div class="btns" style="margin-bottom:14px"><button class="btn pri" data-a="scalebook">Gewicht von Waage buchen</button><button class="btn" data-a="assign">Aufgelegten Tag zuweisen</button><button class="btn" data-a="write">Auf NFC-Tag schreiben</button></div>
+  <div class="act">
+    <form id="fWeigh"><label for="gross">Manuell gewogen</label><div class="in"><input id="gross" inputmode="decimal" placeholder="Brutto g" required><button class="btn">OK</button></div><span class="hint">Abzüglich Leerspule ${fmt(s.tare)} g</span></form>
+    <form id="fUse"><label for="used">Verbrauch buchen</label><div class="in"><input id="used" inputmode="decimal" placeholder="g aus Slicer" required><button class="btn">−</button></div><span class="hint">Druckauftrag abziehen</span></form>
+  </div>
+  <dl class="meta">${s.temp?`<dt>Drucktemperatur</dt><dd>${esc(s.temp)}</dd>`:''}
+   ${s.price?`<dt>Preis</dt><dd>${fmt(num(s.price),2)} € · ${fmt(s.net>0?num(s.price)/s.net*1000:0,2)} €/kg</dd>`:''}
+   ${s.bought?`<dt>Gekauft</dt><dd>${esc(new Date(s.bought).toLocaleDateString('de-DE'))}</dd>`:''}
+   ${slotOf(s.id)?`<dt>Steckt in</dt><dd>${esc(slotOf(s.id,true))}</dd>`:''}${s.weighPending?'<dt>Hinweis</dt><dd>Verbrauch des letzten Drucks unbekannt – bitte wiegen</dd>':''}<dt>NFC-Tag</dt><dd>${esc(s.nfc||'keiner')}</dd><dt>Katalog</dt><dd>${ofdLine(s)}</dd>${s.notes?`<dt>Notizen</dt><dd>${esc(s.notes)}</dd>`:''}<dt>Farbe</dt><dd><span class="sw" style="background:${esc(hexOk(s.hex))}"></span>${esc(colorWord(s.hex))}</dd></dl>
+  ${log.length?`<h3>Verlauf</h3><ul class="log">${log.map(e=>`<li><span>${esc(kinds[e.k]||e.k)} · ${e.t?esc(new Date(e.t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})):'ohne Zeit'}</span><span>${e.d>0?'+':''}${fmt(e.d)} g</span></li>`).join('')}</ul>`:''}
+  <div class="btns"><button class="btn" data-a="edit">Bearbeiten</button><button class="btn" data-a="dup">Duplizieren</button><button class="btn ghost danger" data-a="del">Löschen</button></div>`);
+}
+function openForm(s,isNew,fromScale){
+  sheetMode='form';curId=s.id;s={...s,price:num(s.price)>0?String(num(s.price)):''};
+  const f=(k,l,t='text',x='')=>`<label>${l}<input class="f" name="${k}" type="${t}" value="${esc(s[k]??'')}" ${x}></label>`;
+  openOv(`<div class="shHead"><h2>${isNew?'Neue Spule':'Spule bearbeiten'}</h2><button class="x" data-a="${isNew?'close':'back'}" aria-label="Schließen">×</button></div>
+  <form id="fEdit"><div class="grid2">
+    ${f('brand','Hersteller','text','list="dlBrand" required')}
+    <label>Material<select class="f" name="material">${Object.keys(MATS).map(m=>`<option ${m===s.material?'selected':''}>${m}</option>`).join('')}</select></label>
+    ${f('colorName','Farbname','text','placeholder="z. B. Galaxy Black"')}
+    <label>Farbe<input class="f" type="color" name="hex" value="${esc(hexOk(s.hex))}"></label>
+    <label>Durchmesser<select class="f" name="diameter">${['1.75','2.85'].map(d=>`<option value="${d}" ${String(s.diameter)===d?'selected':''}>${d} mm</option>`).join('')}</select></label>
+    ${f('net','Nettogewicht (g)','number','min="1" step="1" required')}
+    <label>Leerspule<select class="f" id="tarePre" aria-label="Leerspule auswählen"><option value="">Eigene Angabe</option></select></label>
+    ${f('tare','Leerspule (g)','number','min="0" step="1"')}<input type="hidden" name="tareSrc" value="${esc(s.tareSrc||'')}">
+    ${fromScale?'<label>Restgewicht<span class="note" style="font-weight:400;padding-top:10px">wird von der Waage übernommen</span></label>':f('remaining','Restgewicht (g)','number','min="0" step="1"')}
+    ${f('location','Lagerort','text','list="dlLoc" placeholder="z. B. AMS Slot 2, Trockenbox A"')}
+    ${f('temp','Drucktemperatur','text','placeholder="z. B. 200–220 °C"')}
+    ${f('price','Preis (€)','number','min="0" step="0.01"')}
+    ${f('bought','Kaufdatum','date')}
+    ${f('nfc','NFC-Tag-UID','text','placeholder="wird beim Zuweisen gesetzt"')}
+    <label class="full">Notizen<textarea class="f" name="notes" style="min-height:70px;font:inherit">${esc(s.notes||'')}</textarea></label>
+  </div><div class="btns"><button class="btn pri">${isNew?'Anlegen':'Speichern'}</button><button type="button" class="btn ghost" data-a="${isNew?'close':'back'}">Abbrechen</button></div></form>`);
+  $('#fEdit').dataset.isNew=isNew?'1':'';$('#fEdit').dataset.fromScale=fromScale?'1':'';
+}
+const blank=()=>({id:uid(),brand:'',material:'PLA',colorName:'',hex:'#3a7bd5',diameter:'1.75',net:1000,tare:200,remaining:1000,location:'',temp:'',price:'',bought:new Date().toISOString().slice(0,10),nfc:'',notes:'',log:[]});
+
+function toast(t,undo){$('#toastT').textContent=t;undoFn=undo||null;$('#toastU').hidden=!undo;$('#toast').classList.add('on');clearTimeout(toastTm);toastTm=setTimeout(()=>{$('#toast').classList.remove('on');undoFn=null},5000)}
+$('#toastU').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on')});
+
+/* ---------- Ereignisse ---------- */
+$('#addBtn').addEventListener('click',()=>openForm(blank(),true,false));
+['#q','#fLoc','#sort','#hideEmpty'].forEach(s=>$(s).addEventListener('input',render));
+$('#matChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){filterMat=b.dataset.m;render()}});
+$('#shelf').addEventListener('click',e=>{const b=e.target.closest('.spool');if(b)return openDetail(b.dataset.id);if(e.target.closest('[data-a=add]'))openForm(blank(),true,false)});
+function tab(v){const m={shelf:'#vShelf',printers:'#vPrinters',stats:'#vStats'};for(const[k,sel]of Object.entries(m)){$(sel).hidden=k!==v;$('#tab'+k[0].toUpperCase()+k.slice(1)).setAttribute('aria-selected',k===v)}if(v==='stats')renderStats();if(v==='printers'){renderPrinters();loadJobs()}}
+$('#tabShelf').addEventListener('click',()=>tab('shelf'));$('#tabStats').addEventListener('click',()=>tab('stats'));$('#tabPrinters').addEventListener('click',()=>tab('printers'));
+$('#ov').addEventListener('click',e=>{if(e.target===$('#ov'))closeOv()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeOv()});
+$('#sheet').addEventListener('click',async e=>{
+  const a=e.target.closest('[data-a]');if(!a||a.tagName==='FORM')return;const s=spools.find(x=>x.id===curId);
+  try{switch(a.dataset.a){
+    case 'close':closeOv();break;
+    case 'back':openDetail(curId);break;
+    case 'tare':await api('/api/tare'+dq(),{});toast('Tara gesetzt');break;
+    case 'edit':openForm({...s},false,false);break;
+    case 'dup':{const c={...JSON.parse(JSON.stringify(s)),id:uid(),remaining:s.net,nfc:'',log:[]};logEntry(c,c.net,'neu');await save(c);openDetail(c.id);toast('Neue volle Spule angelegt');break}
+    case 'scalebook':{const r=await api('/api/book'+dq(),{id:s.id});toast(r.msg);break}
+    case 'assign':await api('/api/nfc/assign'+dq(),{id:s.id});toast('Tag zugewiesen');break;
+    case 'write':await api('/api/nfc/write'+dq(),{id:s.id});closeOv();toast('Tag jetzt auf den Leser legen …');break;
+    case 'del':{const bak=JSON.parse(JSON.stringify(s));closeOv();await remove(s.id);toast('Spule gelöscht',()=>save(bak));break}
+  }}catch(err){toast(err.message)}
+});
+$('#sheet').addEventListener('submit',async e=>{
+  e.preventDefault();const s=spools.find(x=>x.id===curId);
+  try{
+  if(e.target.id==='fWeigh'){const g=num($('#gross').value,NaN);if(!isFinite(g))return;const nr=Math.max(0,Math.round(g-num(s.tare)));const c={...s};logEntry(c,nr-s.remaining,'wiegen');c.remaining=nr;c.weighPending=false;await save(c);openDetail(c.id);toast(`Restgewicht: ${fmt(nr)} g`)}
+  if(e.target.id==='fUse'){const g=num($('#used').value,NaN);if(!isFinite(g)||g<=0)return;const c={...s};const nr=Math.max(0,Math.round(s.remaining-g));logEntry(c,nr-s.remaining,'verbrauch');c.remaining=nr;await save(c);openDetail(c.id);toast(`${fmt(g)} g abgebucht`)}
+  if(e.target.id==='fCal'){const g=num($('#calG').value,NaN);if(!isFinite(g))return;await api('/api/calibrate'+dq(),{grams:g});toast('Wird kalibriert …');closeOv()}
+  if(e.target.id==='fSet'){const fd=new FormData(e.target);await api('/api/settings',{autoBook:fd.has('autoBook'),minDelta:Math.round(num(fd.get('minDelta'),2))});toast('Gespeichert');closeOv()}
+  if(e.target.id==='fEdit'){
+    const fd=Object.fromEntries(new FormData(e.target)),isNew=!!e.target.dataset.isNew,fromScale=!!e.target.dataset.fromScale;
+    const base=isNew?blank():{...s};
+    const o={...base,...fd,id:base.id,net:num(fd.net,1000),tare:num(fd.tare,0),hex:hexOk(fd.hex),nfc:(fd.nfc||'').trim().toUpperCase()};
+    o.remaining=Math.max(0,num(fd.remaining,fromScale?o.net:base.remaining));
+    if(isNew){logEntry(o,o.remaining,'neu');const r=await save(o);closeOv();
+      if(fromScale&&st.cal&&st.w>30){try{const b=await api('/api/book'+dq(),{id:r.id});toast(b.msg)}catch(err){toast('Angelegt – Buchen: '+err.message)}}else toast('Spule angelegt')}
+    else{if(o.remaining!==s.remaining)logEntry(o,o.remaining-s.remaining,'korrektur');await save(o);openDetail(o.id);toast('Gespeichert')}
+  }}catch(err){toast(err.message)}
+});
+/* ---------- Import mit Vorschau ---------- */
+let impBlob=null,impName='';
+async function importPost(dry,archived){
+  const r=await fetch(`/api/import/file?dry=${dry?1:0}&archived=${archived?1:0}`,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:impBlob});
+  const t=await r.text();let j={};try{j=JSON.parse(t)}catch(e){j={error:t}}
+  if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;
+}
+async function previewImport(archived){
+  sheetMode='imp';
+  openOv(`<div class="shHead"><h2>Import prüfen</h2><button class="x" data-a="close" aria-label="Schließen">×</button></div><p class="note">Lese ${esc(impName)} …</p>`);
+  let r;try{r=await importPost(true,archived)}catch(e){openOv(`<div class="shHead"><h2>Import nicht möglich</h2><button class="x" data-a="close" aria-label="Schließen">×</button></div><p>${esc(e.message)}</p>`);return}
+  openOv(`<div class="shHead"><div><div class="sub">${esc(impName)}</div><h2>${esc(r.count)} Spulen aus ${esc(r.format)}</h2></div><button class="x" data-a="close" aria-label="Schließen">×</button></div>
+  <div class="facts"><div><b>${esc(r.new)}</b><span>neu</span></div><div><b>${esc(r.updated)}</b><span>werden aktualisiert</span></div><div><b>${esc(r.skipped)}</b><span>archiviert, übersprungen</span></div></div>
+  ${r.sample.length?`<h3>Vorschau</h3><ul class="log">${r.sample.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}${r.count>r.sample.length?`<li><span class="note">… und ${esc(r.count-r.sample.length)} weitere</span></li>`:''}</ul>`:''}
+  <label class="tog" style="margin-bottom:14px"><input type="checkbox" id="impArch" ${archived?'checked':''}> Archivierte Spulen mit importieren</label>
+  <p class="note" style="margin:0 0 14px">Bei erneutem Import werden dieselben Spulen aktualisiert statt doppelt angelegt. Prüfe nach einem FilaMan-Import kurz Netto- und Leerspulengewicht einer Spule.</p>
+  <div class="btns"><button class="btn pri" data-a="impgo" ${r.count?'':'disabled'}>${esc(r.count)} Spulen importieren</button><button class="btn ghost" data-a="close">Abbrechen</button></div>`);
+  $('#impArch').addEventListener('change',e=>previewImport(e.target.checked));
+}
+$('#sheet').addEventListener('click',async e=>{
+  if(!e.target.closest('[data-a=impgo]'))return;
+  const arch=!!($('#impArch')&&$('#impArch').checked);
+  try{const r=await importPost(false,arch);closeOv();toast(`${r.count} Spulen importiert (${r.new} neu, ${r.updated} aktualisiert)`);await load()}catch(err){toast(err.message)}
+});
+$('#impBtn').addEventListener('click',()=>{const t=$('#io').value.trim();if(!t)return toast('Kein Text eingefügt');impBlob=new Blob([t],{type:'application/json'});impName='Eingefügter Text';previewImport(false)});
+$('#impFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;impBlob=f;impName=f.name;previewImport(false)});
+/* ---------- Drucker ---------- */
+let printers=[],jobs=[];
+function slotOf(id,long){for(const p of printers)for(const[k,v]of Object.entries(p.assign||{}))if(v===id){const sl=(p.status.slots||[]).find(x=>x.key===k);const lab=sl?sl.label:k;return long?`${p.name} · ${lab}`:(printers.length>1?p.name+' '+lab:lab)}return ''}
+async function pollPrinters(){try{const n=await api('/api/printers');const ch=JSON.stringify(n)!==JSON.stringify(printers);printers=n;if(ch){if(!$('#vPrinters').hidden&&!$('#printerList').contains(document.activeElement))renderPrinters();render()}}catch(e){}setTimeout(pollPrinters,4000)}
+async function loadJobs(){try{jobs=await api('/api/jobs');renderJobs()}catch(e){}}
+const stTxt={IDLE:'Bereit',PREPARE:'Vorbereitung',RUNNING:'Druckt',PAUSE:'Pausiert',FINISH:'Fertig',FAILED:'Abgebrochen',SLICING:'Slicen'};
+function renderPrinters(){
+  const el=$('#printerList');
+  if(!printers.length){el.innerHTML='<div class="emptyState"><h2>Noch kein Drucker</h2><p>Füge deinen Bambu Lab, Creality K1/K2 oder Snapmaker U1 hinzu. Filamentor verbindet sich im Heimnetz und zieht den Verbrauch nach jedem Druck automatisch ab.</p><button class="btn pri" data-p="add">+ Drucker hinzufügen</button></div>';return}
+  const opts=sel=>'<option value="">– keine Spule –</option>'+spools.filter(s=>s.remaining>0||s.id===sel).sort((a,b)=>nameOf(a).localeCompare(nameOf(b))).map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(nameOf(s))} · ${fmt(s.remaining)} g</option>`).join('');
+  el.innerHTML=printers.map(p=>{const st=p.status||{};const run=['RUNNING','PREPARE','PAUSE','Druckt','Pausiert'].includes(st.state);
+    return `<div class="printer"><div class="ptop"><h3><span class="dotc ${st.connected?'on':''}"></span>${esc(p.name)}</h3>
+    <span class="note">${esc({bambu:'Bambu Lab',creality:'Creality',snapmaker:'Snapmaker U1'}[p.type]||p.type)}${st.note&&p.type==='creality'?' '+esc(st.note):''} · ${esc(p.host)} · ${st.connected?esc(stTxt[st.state]||st.state||'verbunden'):'<b>nicht verbunden</b>'+(st.error?' – '+esc(st.error):'')}${run&&st.job?' · '+esc(st.job):''}${run&&st.progress!=null?' · '+esc(Math.round(st.progress))+' %':''}</span>
+    <button class="btn" data-p="edit" data-id="${esc(p.id)}">Bearbeiten</button></div>
+    ${run&&st.progress!=null?`<div class="pbar"><i style="width:${Math.max(0,Math.min(100,+st.progress||0))}%"></i></div>`:''}
+    <div class="slots">${(st.slots||[]).length?(st.slots||[]).map(sl=>`<div class="slot ${(st.active||[]).includes(sl.key)?'on':''}">
+      <div class="sw"><i style="background:${esc(sl.color||'transparent')}"></i><div><b>${esc(sl.label)}</b><div class="note">${esc(sl.loaded?[sl.type,sl.brand].filter(Boolean).join(' · '):'leer')}${sl.remain!=null?' · '+esc(sl.remain)+' %':''}${sl.tag?' · RFID':''}</div></div></div>
+      <select class="f" data-slot="${esc(sl.key)}" data-printer="${esc(p.id)}" aria-label="Spule für ${esc(sl.label)}">${opts((p.assign||{})[sl.key])}</select></div>`).join(''):`<p class="note">${st.connected?'Warte auf Slot-Daten vom Drucker …':'Slots erscheinen, sobald der Drucker verbunden ist.'}</p>`}</div></div>`}).join('');
+}
+function jobOpts(u){
+  const mk=m=>String(m||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/BASIC|MATTE|SILK|HYPER|TOUGH/g,'');
+  const rgb=h=>[1,3,5].map(i=>parseInt(hexOk(h).slice(i,i+2),16)),cd=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
+  const l=spools.filter(s=>s.remaining>0).map(s=>({s,m:u.type&&mk(s.material)===mk(u.type)?0:1,c:u.color?cd(u.color,s.hex):0})).sort((a,b)=>a.m-b.m||a.c-b.c);
+  return l.map(({s,m},i)=>`<option value="${esc(s.id)}" ${i===0&&m===0?'selected':''}>${esc(s.brand)} ${esc(s.material)} ${esc(colorLabel(s))} · ${fmt(s.remaining)} g</option>`).join('');
+}
+function renderJobs(){
+  $('#jobList').innerHTML=jobs.length?jobs.map((j,ji)=>`<li><div class="jh"><span><b>${esc(j.name)}</b> · ${esc(j.printer)}</span><span>${esc(new Date(j.end).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))}</span></div>
+   <div class="ju">${esc(stTxt[j.state]||j.state)} · ${esc(j.method||'')}${(j.notes||[]).length?' · '+esc(j.notes.join(', ')):''}</div>
+   ${(j.usage||[]).map((u,i)=>{if(!u.weigh&&!(u.g>=0.05))return '';
+     const open=!u.spool&&!u.weigh&&u.g>0&&!u.booked;
+     const sw=u.color?`<i class="evSw" style="background:${esc(hexOk(u.color))}"></i> `:'';
+     return `<div class="ju">${sw}${esc(u.slot)}${u.type?' ('+esc(u.type)+')':''}: ${u.spool?esc(u.name||u.spool):'<b>keine Spule zugeordnet</b>'} · ${u.weigh?'bitte wiegen':'−'+esc(fmt(u.g,1))+' g'}${u.weigh&&!u.spool?' – Slot unter „Drucker“ einer Spule zuordnen':''}</div>${open?`<div class="jbook"><select class="f" data-jb="${ji}:${i}" aria-label="Spule für ${esc(u.slot)}"><option value="">Spule wählen …</option>${jobOpts(u)}</select><button class="btn sm pri" type="button" data-jbook="${ji}:${i}">−${esc(fmt(u.g,1))} g buchen</button></div>`:''}`}).join('')}</li>`).join(''):'<li><span class="note">Noch keine Drucke erfasst.</span></li>';
+}
+$('#jobList').addEventListener('click',async e=>{const b=e.target.closest('[data-jbook]');if(!b)return;
+  const [ji,i]=b.dataset.jbook.split(':').map(Number),j=jobs[ji],sel=$(`select[data-jb="${ji}:${i}"]`);if(!sel||!sel.value)return toast('Bitte zuerst eine Spule wählen');
+  b.disabled=true;try{const r=await api('/api/jobs/book',{printer:j.printer,start:j.start,idx:i,spool:sel.value});toast(`${fmt(r.g,1)} g gebucht – Rest ${fmt(r.remaining)} g`);await load();loadJobs();try{printers=await api('/api/printers');renderPrinters()}catch(_){}}catch(err){toast(err.message);b.disabled=false}});
+$('#printerList').addEventListener('change',async e=>{const s=e.target.closest('select[data-slot]');if(!s)return;
+  try{await api('/api/printers/assign',{printer:s.dataset.printer,slot:s.dataset.slot,spool:s.value});const p=printers.find(x=>x.id===s.dataset.printer);if(p){p.assign=p.assign||{};if(s.value)p.assign[s.dataset.slot]=s.value;else delete p.assign[s.dataset.slot]}toast('Zuordnung gespeichert');render()}catch(err){toast(err.message)}});
+$('#printerList').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;if(b.dataset.p==='add')printerForm({});if(b.dataset.p==='edit')printerForm(printers.find(p=>p.id===b.dataset.id)||{})});
+$('#addPrinter').addEventListener('click',()=>printerForm({}));
+function printerForm(p){
+  sheetMode='printer';const isNew=!p.id,t=p.type||'bambu';
+  openOv(`<div class="shHead"><h2>${isNew?'Drucker hinzufügen':'Drucker bearbeiten'}</h2><button class="x" data-a="close" aria-label="Schließen">×</button></div>
+  <form id="fPrinter"><input type="hidden" name="id" value="${esc(p.id||'')}"><div class="grid2">
+   <label>Hersteller<select class="f" name="type" id="pType"><option value="bambu" ${t==='bambu'?'selected':''}>Bambu Lab (AMS)</option><option value="creality" ${t==='creality'?'selected':''}>Creality K1 / K1C / K1 Max / K1 SE, K2, Hi</option><option value="snapmaker" ${t==='snapmaker'?'selected':''}>Snapmaker U1</option></select></label>
+   <label>Name<input class="f" name="name" value="${esc(p.name||'')}" placeholder="z. B. X2D Werkstatt"></label>
+   <label>IP-Adresse<input class="f" name="host" value="${esc(p.host||'')}" placeholder="192.168.1.50" required></label>
+   <label class="bam">Seriennummer<input class="f" name="serial" value="${esc(p.serial||'')}" placeholder="Einstellungen → Gerät"></label>
+   <label class="bam">Zugangscode (LAN)<input class="f" name="code" type="password" autocomplete="off" placeholder="${p.hasCode?'gespeichert – leer lassen':'8 Zeichen, Einstellungen → WLAN'}"></label>
+   <label class="snm">API-Schlüssel (meist leer)<input class="f" name="code" type="password" autocomplete="off" placeholder="${p.hasCode?'gespeichert – leer lassen':'nur nötig, wenn Moonraker einen verlangt'}"></label>
+   <label class="full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="enabled" ${p.enabled===false?'':'checked'}> Verbindung aktiv</label>
+  </div>
+  <p class="note bam">Für den genauen Verbrauch pro Slot holt Filamentor die Druckdatei per FTP vom Drucker. Das klappt sicher im LAN-only-Modus mit eingeschaltetem Entwicklermodus. Ohne ihn wird – soweit möglich – über den AMS-Restanteil gerechnet, sonst werden die Spulen zum Wiegen markiert.</p>
+  <p class="note cre">Für K1, K1C, K1 Max, K1 SE, K2 und Hi: Filamentor liest die verbrauchte Filamentlänge und den aktiven CFS-Slot direkt vom Drucker (Port 9999, ohne Root). Ohne CFS zählt der Verbrauch für den Spulenhalter.</p>
+  <p class="note snm">Filamentor verbindet sich über Moonraker (Port 7125 oder 80, wie Fluidd). Der Verbrauch wird dem gerade aktiven Werkzeugkopf zugerechnet; nach einem fertigen Druck nimmt Filamentor die genauen Gewichte aus der Druckdatei. Snapmaker-RFID-Spulen werden nach der ersten Zuordnung wiedererkannt.</p>
+  <div class="btns" style="margin-top:14px"><button class="btn pri">Speichern</button>${isNew?'':'<button type="button" class="btn ghost danger" data-a="pdel">Drucker entfernen</button>'}</div></form>`);
+  const upd=()=>{const v=$('#pType').value;for(const[c,t]of[['bam','bambu'],['cre','creality'],['snm','snapmaker']])document.querySelectorAll('#sheet .'+c).forEach(x=>{x.hidden=v!==t;x.querySelectorAll('input').forEach(i=>i.disabled=v!==t)})};
+  $('#pType').addEventListener('change',upd);upd();
+}
+$('#sheet').addEventListener('submit',async e=>{if(e.target.getAttribute('id')!=='fPrinter')return;e.preventDefault();e.stopImmediatePropagation();
+  const fd=Object.fromEntries(new FormData(e.target));fd.enabled=!!fd.enabled;
+  try{await api('/api/printers',fd);closeOv();toast('Drucker gespeichert – verbinde …');printers=await api('/api/printers');renderPrinters()}catch(err){toast(err.message)}},true);
+$('#sheet').addEventListener('click',async e=>{if(!e.target.closest('[data-a=pdel]'))return;const id=$('#fPrinter [name=id]').value;
+  try{await api('/api/printers/delete',{id});closeOv();toast('Drucker entfernt');printers=await api('/api/printers');renderPrinters()}catch(err){toast(err.message)}});
+setInterval(()=>{if(!$('#vPrinters').hidden)loadJobs()},15000);
+render();load();poll();pollPrinters();
+
+/* ---- 1.3.0: fast leer, Materialliste, Waagen einbinden ---- */
+$('#kpis').addEventListener('click',e=>{
+  if(e.target.closest('#lowKpi')){lowOnly=!lowOnly;nfcOnly=false;render();if(lowOnly)$('#lowBar').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(e.target.closest('#nfcKpi')){nfcOnly=!nfcOnly;lowOnly=false;render();if(nfcOnly)$('#nfcBar').scrollIntoView({behavior:'smooth',block:'start'})}});
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#lowOff')){lowOnly=false;render()}
+  if(e.target.closest('#lowPdf'))lowPdf();
+  if(e.target.closest('#nfcOff')){nfcOnly=false;render()}
+  if(e.target.closest('#nfcPdf'))nfcPdf();
+  const b=e.target.closest('[data-sc]');if(!b)return;e.preventDefault();
+  if(b.dataset.sc==='show'){const t=$('#scTok');if(!t.textContent.startsWith('•')){t.textContent='••••••••••••';b.textContent='Anzeigen';return}
+    try{const r=await api('/api/devices/token');t.textContent=r.token||'(kein Token gesetzt)';b.textContent='Verbergen'}catch(err){toast(err.message)}}
+  if(b.dataset.sc==='copy'){let v=b.dataset.v;if(v==='token'){try{v=(await api('/api/devices/token')).token}catch(err){return toast(err.message)}}
+    try{await navigator.clipboard.writeText(v);toast('Kopiert')}catch(_){toast('Kopieren geht hier nicht – Wert anzeigen, markieren und kopieren')}}
+});
+function scalesHtml(s){
+  const devs=s.devices||[],srv=location.origin;
+  const list=devs.length?`<ul class="log scl">${devs.map(d=>`<li><span><span class="conn ${d.online?'on':'off'}"><i aria-hidden="true"></i>${d.online?'verbunden':'nicht verbunden'}</span> <b>${esc(d.name)}</b> · ${esc(d.ip)}<br><span class="note">NFC ${d.nfc?'ok':'fehlt'} · ${d.cal?'kalibriert':'nicht kalibriert'}${d.fw?' · Firmware '+esc(d.fw):''}</span></span>
+    <span><a class="btn sm" href="http://${esc(d.ip)}/" target="_blank" rel="noopener">Einrichtungsseite</a></span></li>`).join('')}</ul>`
+    :'<p class="note">Noch keine Waage verbunden.</p>';
+  return list+`<div class="scAdd"><h4>Waage hinzufügen</h4>
+   <div class="scWay"><b>1 · Automatisch über die IP der Waage</b><p class="note">Die IP steht im Router (Gerät „esp32-…“ bzw. der Name der Waage). Filamentor trägt Server-Adresse und Token auf der Waage ein, sie startet neu und meldet sich. Das WLAN der Waage bleibt unverändert.</p>
+    <form id="fScAdd" class="in"><input id="scIp" inputmode="decimal" placeholder="z. B. 192.168.178.60" aria-label="IP-Adresse der Waage" required><input id="scName" placeholder="Name (optional)" aria-label="Name der Waage" maxlength="32"><button class="btn pri">Verbinden</button></form>
+    <ol class="scSteps" id="scSteps" hidden></ol></div>
+   <div class="scWay"><b>2 · Von Hand auf der Einrichtungsseite der Waage</b><p class="note">Diese zwei Werte auf <b>http://&lt;IP-der-Waage&gt;/</b> eintragen, ohne WLAN unter <b>http://192.168.4.1</b> (Hotspot „Filamentor-Waage“).</p>
+    <dl class="meta scVals"><dt>Server-Adresse</dt><dd><code>${esc(srv)}</code> <button class="btn sm" data-sc="copy" data-v="${esc(srv)}">Kopieren</button></dd>
+    <dt>Geräte-Token</dt><dd>${s.token?`<code id="scTok">••••••••••••</code> <button class="btn sm" data-sc="show">Anzeigen</button> <button class="btn sm" data-sc="copy" data-v="token">Kopieren</button>`:'<span class="note">nicht gesetzt – Feld auf der Waage leer lassen</span>'}</dd></dl></div>
+   <div class="scWay"><b>3 · Neue Waage ohne Firmware</b><p class="note">Erst per Webinstaller flashen (Chrome oder Edge am PC, USB-Kabel), WLAN eingeben – dann Weg 1 oder 2.</p></div></div>`;
+}
+document.addEventListener('submit',async e=>{
+  if(e.target.getAttribute('id')!=='fScAdd')return;e.preventDefault();e.stopImmediatePropagation();
+  const ip=$('#scIp').value.trim(),name=$('#scName').value.trim();
+  if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip))return toast('Bitte eine IP-Adresse wie 192.168.178.60 eingeben');
+  const ol=$('#scSteps'),btn=e.target.querySelector('button');ol.hidden=false;ol.innerHTML='';btn.disabled=true;
+  const step=(t,c)=>{const li=document.createElement('li');li.className=c;li.textContent=t;ol.appendChild(li);return li};
+  const before=new Set(((await api('/api/settings').catch(()=>({}))).devices||[]).filter(d=>d.online).map(d=>d.name+'|'+d.ip));
+  let li=step('Verbinde mit '+ip+' und übertrage Server-Adresse und Token …','run');
+  try{const r=await api('/api/devices/link',{ip,name,server:location.origin});li.className='ok';li.textContent='Waage gefunden'+(r.fw?' (Firmware '+r.fw+')':'')+' – Einstellungen übertragen'}
+  catch(err){li.className='err';li.textContent=err.message;btn.disabled=false;return}
+  li=step('Waage startet neu und meldet sich …','run');
+  for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,1500));
+    const d=((await api('/api/settings').catch(()=>({}))).devices||[]).find(d=>d.online&&d.ip===ip&&!before.has(d.name+'|'+d.ip)||d.online&&d.ip===ip&&(!name||d.name===name)&&i>3);
+    if(d){li.className='ok';li.textContent='„'+d.name+'“ ist verbunden';btn.disabled=false;toast('Waage „'+d.name+'“ verbunden – jetzt tarieren und kalibrieren');
+      const box=$('#scBox');if(box)box.innerHTML=scalesHtml(await api('/api/settings'));return}}
+  li.className='err';li.textContent='Die Waage hat sich nach 30 Sekunden noch nicht gemeldet. Läuft sie? Steht oben im Display „online“? Sonst Weg 2 nutzen.';btn.disabled=false;
+},true);
+function nfcPdf(){
+  const l=spools.filter(s=>s.remaining>0&&!s.nfc).sort((a,b)=>(a.brand||'').localeCompare(b.brand||'')||(a.material||'').localeCompare(b.material||'')||colorLabel(a).localeCompare(colorLabel(b)));
+  if(!l.length)return toast('Alle Spulen haben einen NFC-Tag');
+  const d=new Date();
+  $('#printArea').innerHTML=`<div class="pa">
+   <div class="paHead"><div><h1>Spulen ohne NFC-Tag</h1><p>Noch zu beschreiben · Stand ${d.toLocaleString('de-DE',{dateStyle:'long',timeStyle:'short'})}</p></div><div class="paLogo">FILAMENTOR</div></div>
+   <p class="paSum"><b>${l.length}</b> ${l.length===1?'Spule':'Spulen'} ohne Tag · Spule öffnen → „Auf NFC-Tag schreiben“, Tag ans NFC-Feld der Waage halten, Aufkleber auf die Spule kleben.</p>
+   <table><thead><tr><th class="pc">✓</th><th>Hersteller</th><th>Material</th><th>Farbe</th><th class="pr">Rest</th><th>Ort / Slot</th><th>Notiz</th></tr></thead><tbody>
+   ${l.map(s=>`<tr><td class="pc"><span class="box"></span></td><td><b>${esc(s.brand)}</b></td><td>${esc(s.material)}</td>
+     <td><span class="sw" style="background:${esc(hexOk(s.hex))}"></span>${esc(colorLabel(s))}</td>
+     <td class="pr">${fmt(s.remaining)} g</td><td>${esc(slotOf(s.id)||s.location||'–')}</td><td></td></tr>`).join('')}
+   </tbody></table><p class="paFoot">Abhaken, sobald der Tag beschrieben und aufgeklebt ist · erstellt mit Filamentor</p></div>`;
+  try{window.print()}catch(_){toast('Drucken wird hier nicht unterstützt')}
+}
+function lowPdf(){
+  const l=spools.filter(s=>s.remaining>0&&pct(s)<=0.15).sort((a,b)=>(a.material||'').localeCompare(b.material||'')||pct(a)-pct(b));
+  if(!l.length)return toast('Keine Spule mit 15 % oder weniger');
+  const d=new Date(),mats=[...new Set(l.map(s=>s.material))],sum=l.reduce((a,s)=>a+num(s.price),0);
+  $('#printArea').innerHTML=`<div class="pa">
+   <div class="paHead"><div><h1>Materialliste – fast leere Filamente</h1><p>Spulen mit 15 % oder weniger Restmenge · Stand ${d.toLocaleString('de-DE',{dateStyle:'long',timeStyle:'short'})}</p></div><div class="paLogo">FILAMENTOR</div></div>
+   <p class="paSum"><b>${l.length}</b> ${l.length===1?'Spule':'Spulen'} · ${mats.length} ${mats.length===1?'Material':'Materialien'} (${mats.map(esc).join(', ')})${sum>0?` · Nachkauf zum letzten Preis ca. <b>${fmt(sum,2)} €</b>`:''}</p>
+   <table><thead><tr><th class="pc">✓</th><th>Material</th><th>Hersteller</th><th>Farbe</th><th>Ø</th><th class="pr">Rest</th><th class="pr">%</th><th>Ort / Slot</th><th class="pr">Preis</th></tr></thead><tbody>
+   ${l.map(s=>`<tr><td class="pc"><span class="box"></span></td><td><b>${esc(s.material)}</b></td><td>${esc(s.brand)}</td>
+     <td><span class="sw" style="background:${esc(hexOk(s.hex))}"></span>${esc(colorLabel(s))}</td><td>${esc(s.diameter)} mm</td>
+     <td class="pr">${fmt(s.remaining)} g</td><td class="pr">${fmt(pct(s)*100)} %</td><td>${esc(slotOf(s.id)||s.location||'–')}</td><td class="pr">${num(s.price)>0?fmt(num(s.price),2)+' €':'–'}</td></tr>`).join('')}
+   </tbody></table><p class="paFoot">Abhaken beim Nachkaufen · erstellt mit Filamentor</p></div>`;
+  try{window.print()}catch(_){toast('Drucken wird hier nicht unterstützt')}
+}
+
+/* ---- 1.4.0: Open Filament Database ---- */
+function ofdLine(s){
+  const o=s.ofd;
+  if(o&&o.v)return `<span class="ofdOk">verknüpft</span> ${esc(o.name||'')}${o.synced?` · abgeglichen ${esc(new Date(o.synced*1000).toLocaleDateString('de-DE'))}`:''}<br><span class="btns" style="margin-top:6px"><button class="btn sm" data-o="pick">Ändern</button><button class="btn sm" data-o="resync">Jetzt abgleichen</button><button class="btn sm ghost" data-o="unlink">Lösen</button></span>`;
+  return `<span class="note">nicht verknüpft</span> <button class="btn sm" data-o="pick">Im Katalog suchen</button>`;
+}
+const OFD={brands:null};
+const opt=(v,l,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(l)}</option>`;
+async function ofdPick(id){
+  const s=spools.find(x=>x.id===id);if(!s)return;
+  sheetMode='ofd';curId=id;
+  openOv(`<div class="shHead"><div><div class="sub">Open Filament Database</div><h2>Filament im Katalog wählen</h2></div><button class="x" data-o="back" aria-label="Zurück">×</button></div>
+   <p class="note" style="margin:0 0 12px">Hersteller, Material, Farbe, Dichte, Temperatur, Spulengewicht und Leerspule kommen aus dem Katalog und werden bei jedem Abgleich aktualisiert. Das Restgewicht bleibt, wie es ist.</p>
+   <div class="grid2 ofdGrid"><label>Hersteller<input class="f" id="oB" list="oBl" placeholder="Lade Hersteller …" autocomplete="off"><datalist id="oBl"></datalist></label>
+   <label>Material<select class="f" id="oM" disabled></select></label>
+   <label class="full">Filament<select class="f" id="oF" disabled></select></label></div>
+   <div id="oV" class="ofdVars"></div><div id="oS"></div>
+   <div class="btns" style="margin-top:14px"><button class="btn pri" data-o="save" id="oSave" disabled>Verknüpfen &amp; übernehmen</button><button class="btn" data-o="back">Abbrechen</button></div>`);
+  try{OFD.brands=OFD.brands||await api('/api/ofd/brands')}catch(e){return $('#oV').innerHTML=`<p class="note">${esc(e.message)}</p>`}
+  $('#oBl').innerHTML=OFD.brands.map(b=>`<option value="${esc(b.name)}">`).join('');$('#oB').placeholder='z. B. Bambu Lab';
+  const pre=s.ofd&&s.ofd.v?s.ofd:null;
+  const nb=(s.brand||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const b=pre?OFD.brands.find(x=>x.slug===pre.b):OFD.brands.find(x=>x.name.toLowerCase().replace(/[^a-z0-9]/g,'')===nb);
+  if(b){$('#oB').value=b.name;await ofdBrand(b.slug,pre?pre.m:s.material,pre)}
+}
+async function ofdBrand(slug,mat,pre){
+  OFD.b=slug;$('#oM').disabled=true;$('#oF').disabled=true;$('#oV').innerHTML='';$('#oS').innerHTML='';$('#oSave').disabled=true;
+  const d=await api('/api/ofd/materials?b='+encodeURIComponent(slug)).catch(e=>{toast(e.message);return{materials:[]}});
+  const m=d.materials.find(x=>x.slug===mat)||d.materials.find(x=>(x.name||'').toUpperCase()===String(mat||'').toUpperCase());
+  $('#oM').innerHTML='<option value="">– wählen –</option>'+d.materials.map(x=>opt(x.slug,`${x.name} (${x.count})`,m&&x.slug===m.slug)).join('');$('#oM').disabled=false;
+  if(m)await ofdMat(m.slug,pre);
+}
+async function ofdMat(m,pre){
+  OFD.m=m;$('#oF').disabled=true;$('#oV').innerHTML='';$('#oS').innerHTML='';$('#oSave').disabled=true;
+  const l=await api(`/api/ofd/filaments?b=${encodeURIComponent(OFD.b)}&m=${encodeURIComponent(m)}`).catch(e=>{toast(e.message);return[]});
+  $('#oF').innerHTML='<option value="">– wählen –</option>'+l.map(x=>opt(x.slug,`${x.name} (${x.variants} Farben)`,pre&&x.slug===pre.f)).join('');$('#oF').disabled=false;
+  if(pre&&pre.f)await ofdFil(pre.f,pre);
+}
+async function ofdFil(f,pre){
+  OFD.f=f;$('#oS').innerHTML='';$('#oSave').disabled=true;$('#oV').innerHTML='<p class="note">Lade Farben …</p>';
+  const d=await api(`/api/ofd/filament?b=${encodeURIComponent(OFD.b)}&m=${encodeURIComponent(OFD.m)}&f=${encodeURIComponent(f)}`).catch(e=>{toast(e.message);return{variants:[]}});
+  const s=spools.find(x=>x.id===curId)||{};
+  $('#oV').innerHTML=`<div class="ofdInfo note">${d.density?`Dichte ${fmt(d.density,2)} g/cm³ · `:''}${d.min_print_temperature?`${d.min_print_temperature}–${d.max_print_temperature} °C`:''}${d.discontinued?' · nicht mehr erhältlich':''}</div>
+   <div class="ofdSw" role="radiogroup" aria-label="Farbe">${d.variants.map(v=>`<button type="button" class="ofdV ${v.discontinued?'disc':''}" role="radio" aria-checked="false" data-o="var" data-v="${esc(v.slug)}" title="${esc(v.name)}"><i style="background:${esc(/^#[0-9a-f]{6}$/i.test(v.hex)?v.hex:'#888')}"></i>${esc(v.name)}</button>`).join('')||'<p class="note">Keine Farben im Katalog.</p>'}</div>`;
+  const want=pre&&pre.v?pre.v:(d.variants.find(v=>(v.name||'').toLowerCase()===(s.colorName||'').toLowerCase())||d.variants.find(v=>(v.hex||'').toLowerCase()===(s.hex||'').toLowerCase())||{}).slug;
+  if(want)await ofdVar(want,pre);
+}
+async function ofdVar(v,pre){
+  OFD.v=v;document.querySelectorAll('.ofdV').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===v));
+  const d=await api(`/api/ofd/variant?b=${encodeURIComponent(OFD.b)}&m=${encodeURIComponent(OFD.m)}&f=${encodeURIComponent(OFD.f)}&v=${encodeURIComponent(v)}`).catch(e=>{toast(e.message);return{sizes:[]}});
+  const sz=d.sizes.filter(x=>x.weight);
+  $('#oS').innerHTML=sz.length?`<label class="ofdSize">Spulengröße<select class="f" id="oZ">${sz.map(x=>opt(x.id,`${fmt(x.weight)} g · ${x.diameter||1.75} mm${x.refill?' · Refill':''}${x.empty?` · Leerspule ${fmt(x.empty)} g`:''}`,pre&&pre.size===x.id)).join('')}</select></label>`:'<p class="note">Keine Größenangaben – Gewicht bleibt wie eingetragen.</p>';
+  $('#oSave').disabled=false;
+}
+document.addEventListener('change',e=>{
+  if(e.target.id==='oB'){const b=(OFD.brands||[]).find(x=>x.name===e.target.value);if(b)ofdBrand(b.slug)}
+  if(e.target.id==='oM'&&e.target.value)ofdMat(e.target.value);
+  if(e.target.id==='oF'&&e.target.value)ofdFil(e.target.value);
+  if(e.target.id==='ofdAuto')api('/api/ofd/auto',{on:e.target.checked}).catch(err=>toast(err.message));
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-o]');if(!b)return;e.preventDefault();const a=b.dataset.o;
+  if(a==='pick')return ofdPick(curId);
+  if(a==='back')return openDetail(curId);
+  if(a==='var')return ofdVar(b.dataset.v);
+  if(a==='save'){b.disabled=true;try{const r=await api('/api/ofd/link',{id:curId,b:OFD.b,m:OFD.m,f:OFD.f,v:OFD.v,size:$('#oZ')?$('#oZ').value:''});
+      toast(r.changed.length?'Verknüpft – übernommen: '+r.changed.map(k=>FIELDS[k]||k).join(', '):'Verknüpft – Daten waren schon aktuell');await load();openDetail(curId)}catch(err){b.disabled=false;toast(err.message)}}
+  if(a==='unlink'){await api('/api/ofd/unlink',{id:curId}).catch(err=>toast(err.message));await load();toast('Verknüpfung gelöst')}
+  if(a==='resync'||a==='syncall'){b.disabled=true;try{const r=await api('/api/ofd/sync',{});toast(`${r.checked} geprüft · ${r.changed.length} aktualisiert${r.errors.length?' · '+r.errors.length+' Fehler':''}`);await load();if(a==='syncall')loadOfd(r)}catch(err){toast(err.message)}b.disabled=false}
+  if(a==='suggest'){b.disabled=true;b.textContent='Suche im Katalog …';try{OFD.sug=await api('/api/ofd/suggest');loadOfd(null,OFD.sug)}catch(err){toast(err.message);b.disabled=false;b.textContent='Vorschläge suchen'}}
+  if(a==='linksel'){const sel=[...document.querySelectorAll('.ofdSug input:checked')].map(i=>OFD.sug[+i.value]);b.disabled=true;let n=0;
+    for(const sg of sel){try{await api('/api/ofd/link',Object.assign({id:sg.id},sg.link));n++}catch(err){toast(sg.name+': '+err.message)}}
+    toast(n+' Spulen verknüpft');await load();OFD.sug=null;loadOfd()}
+});
+const FIELDS={brand:'Hersteller',material:'Material',colorName:'Farbname',hex:'Farbe',density:'Dichte',temp:'Temperatur',net:'Spulengewicht',diameter:'Durchmesser',tare:'Leerspule'};
+async function loadOfd(rep,sug){
+  const box=$('#ofdBox');if(!box)return;
+  let st;try{st=await api('/api/ofd/status')}catch(e){return box.innerHTML=`<p class="note">${esc(e.message)}</p>`}
+  const last=st.last?`Letzter Abgleich ${esc(new Date(st.last.t*1000).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))} · ${st.last.changed} aktualisiert${st.last.errors?` · ${st.last.errors} Fehler`:''}`:'Noch nicht abgeglichen';
+  box.innerHTML=`<p class="note" style="margin-top:0">Offener Filament-Katalog (MIT-Lizenz). Verknüpfte Spulen übernehmen Hersteller, Material, Farbe, Dichte, Temperatur und Spulengewichte und bleiben aktuell. Das Restgewicht ändert sich nie.</p>
+   <dl class="meta"><dt>Verknüpft</dt><dd>${st.linked} von ${st.spools} Spulen</dd><dt>Abgleich</dt><dd>${last}</dd></dl>
+   <label style="display:flex;gap:8px;align-items:center;margin:0 0 10px"><input type="checkbox" id="ofdAuto" ${st.auto?'checked':''}> Automatisch abgleichen, sobald sich der Katalog ändert (stündlich geprüft)</label>
+   <div class="btns"><button class="btn" data-o="syncall" ${st.linked?'':'disabled'}>Jetzt abgleichen</button><button class="btn" data-o="suggest">Vorschläge suchen</button></div>
+   ${rep&&rep.changed.length?`<ul class="log">${rep.changed.map(c=>`<li><span>${esc(c.name)}</span><span>${c.fields.map(k=>esc(FIELDS[k]||k)).join(', ')}</span></li>`).join('')}</ul>`:''}
+   ${rep&&rep.errors.length?`<ul class="log">${rep.errors.map(c=>`<li><span>${esc(c.name)}</span><span class="note">${esc(c.error)}</span></li>`).join('')}</ul>`:''}
+   ${sug?(sug.length?`<h4 style="margin:14px 0 6px">Vorschläge für ${sug.length} nicht verknüpfte Spulen</h4><ul class="log ofdSug">${sug.map((g,i)=>`<li><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" value="${i}" ${g.sure?'checked':''}><span><b>${esc(g.name)}</b><br><span class="note"><i class="sw" style="background:${esc(g.hex||'#888')}"></i>${esc(g.label)}${g.sure?'':' · unsicher'}</span></span></label></li>`).join('')}</ul><div class="btns"><button class="btn pri" data-o="linksel">Ausgewählte verknüpfen</button></div>`:'<p class="note">Keine passenden Einträge gefunden – Spulen einzeln über „Im Katalog suchen“ verknüpfen.</p>'):''}`;
+}
+
+/* ---- 1.4.1: Leerspulen-Vorlagen ---- */
+let tarePresets=null;
+async function fillTarePre(){
+  const sel=$('#tarePre');if(!sel)return;
+  if(!tarePresets){try{tarePresets=(await api('/api/settings')).tarePresets||[]}catch(e){tarePresets=[]}}
+  const cur=num($('#fEdit [name=tare]').value,-1),src=$('#fEdit [name=tareSrc]').value;
+  sel.innerHTML='<option value="">Eigene Angabe</option>'+tarePresets.map((p,i)=>`<option value="${i}" ${src==='preset'&&p.g===cur?'selected':''}>${esc(p.name)} – ${fmt(p.g)} g</option>`).join('');
+}
+new MutationObserver(()=>{if($('#tarePre')&&!$('#tarePre').dataset.f){$('#tarePre').dataset.f=1;fillTarePre()}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('change',e=>{
+  if(e.target.id==='tarePre'){const p=tarePresets&&tarePresets[+e.target.value];if(e.target.value!==''&&p){$('#fEdit [name=tare]').value=p.g;$('#fEdit [name=tareSrc]').value='preset'}}
+});
+document.addEventListener('input',e=>{
+  if(e.target.matches&&e.target.matches('#fEdit [name=tare]')){$('#fEdit [name=tareSrc]').value='manual';if($('#tarePre'))$('#tarePre').value=''}
+});
+function tareRows(l){return l.map((p,i)=>`<div class="tRow"><input class="f" data-tn="${i}" value="${esc(p.name)}" aria-label="Name" placeholder="z. B. Eigene Mehrwegspule"><input class="f" data-tg="${i}" type="number" min="0" step="1" value="${p.g}" aria-label="Gewicht in g"><span class="tU">g</span><button class="btn sm" data-t="weigh" data-i="${i}" title="Leere Spule auf die Waage legen">Wiegen</button><button class="btn sm ghost" data-t="del" data-i="${i}" aria-label="Entfernen">×</button></div>`).join('')}
+function tareBox(l){return `<p class="note" style="margin-top:0">Für Refills auf eigener Mehrwegspule. Im Menü „Neue Spule“ wählbar; Leerspulen aus dieser Liste überschreibt der Katalog-Abgleich nie. Die Werte sind Schätzwerte – am besten die leere Spule einmal mit „Wiegen“ übernehmen.</p>
+  <div id="tRows">${tareRows(l)}</div><div class="btns"><button class="btn sm" data-t="add">+ Leerspule</button><button class="btn sm pri" data-t="save">Speichern</button></div>`}
+function tareRead(){return [...document.querySelectorAll('[data-tn]')].map(x=>({name:x.value,g:num(document.querySelector(`[data-tg="${x.dataset.tn}"]`).value,0)}))}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-t]');if(!b)return;e.preventDefault();let l=tareRead();
+  if(b.dataset.t==='add'){l.push({name:'',g:0});$('#tRows').innerHTML=tareRows(l);document.querySelector(`[data-tn="${l.length-1}"]`).focus()}
+  if(b.dataset.t==='del'){l.splice(+b.dataset.i,1);$('#tRows').innerHTML=tareRows(l)}
+  if(b.dataset.t==='weigh'){if(!st.online)return toast('Waage ist nicht verbunden');if(!st.stable)return toast('Gewicht noch nicht stabil – kurz warten');
+    document.querySelector(`[data-tg="${b.dataset.i}"]`).value=Math.round(st.w);toast('Leerspule gewogen: '+fmt(st.w)+' g – jetzt speichern')}
+  if(b.dataset.t==='save'){try{await api('/api/settings',{tarePresets:l});tarePresets=null;toast('Leerspulen gespeichert')}catch(err){toast(err.message)}}
+});
+
+/* ---- 1.5.0: Darstellung ---- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-skin-pick]');if(!b)return;e.preventDefault();
+  setSkin(b.dataset.skinPick,true);document.querySelectorAll('[data-skin-pick]').forEach(x=>x.setAttribute('aria-checked',x===b));
+  toast('Darstellung: '+b.querySelector('b').textContent)});
+
+// ---------- Protokoll (data/protokoll.db, älteste Einträge fallen erst bei 100 GB weg) ----------
+let events=[],evTotal=0,evF={days:'30',dir:'',src:'',q:''},evRes=null,evMore=[],evQt;
+const EVK={neu:'Angelegt',druck:'Druck',waage:'Gewogen',wiegen:'Gewogen',verbrauch:'Verbrauch',korrektur:'Korrektur',nachgefuellt:'Nachgefüllt',import:'Import',filaman:'Import',geloescht:'Gelöscht'};
+const evTime=t=>{const d=new Date(t),n=new Date(),y=new Date(n-864e5),hm=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  if(d.toDateString()===n.toDateString())return 'Heute '+hm;if(d.toDateString()===y.toDateString())return 'Gestern '+hm;return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+hm};
+const evDelta=d=>`<span class="evD ${d<0?'minus':'plus'}">${d>0?'+':d<0?'−':''}${fmt(Math.abs(d),Math.abs(d)%1?1:0)} g</span>`;
+const evName=e=>{const s=spools.find(x=>x.id===e.spool);return s?`${s.brand} ${s.material} ${colorLabel(s)}`:e.name||'Spule'};
+const evHex=e=>{const s=spools.find(x=>x.id===e.spool);return hexOk((s&&s.hex)||e.hex)};
+const evWhat=e=>[e.src,e.j?'„'+e.j+'“':'',e.note].filter(Boolean).join(' · ');
+const evQs=()=>Object.entries(evF).filter(([,v])=>v).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+const fmtBytes=b=>b>=1024**3?fmt(b/1024**3,b%1024**3?2:0)+' GB':b>=1024**2?fmt(b/1024**2,1)+' MB':fmt(Math.max(1,b/1024),0)+' KB';
+async function loadEvents(){try{const r=await api('/api/events?limit=6');events=r.events||[];evTotal=r.all||0;renderEvPanel();if(sheetMode==='events')evQuery()}catch(e){}}
+function renderEvPanel(){
+  $('#evCount').textContent=evTotal?`${fmt(evTotal)} Ereignisse · alle anzeigen →`:'';
+  $('#evList').innerHTML=events.length?events.map(e=>`<li><span class="tm">${esc(evTime(e.t))}</span><i class="evSw" style="background:${esc(evHex(e))}"></i><span class="nm">${esc(evName(e))} <small>· ${esc(evWhat(e))}</small></span><span class="evK">${esc(EVK[e.k]||e.k)}</span>${evDelta(e.d)}</li>`).join(''):'<li><span class="note">Noch keine Ereignisse – jede Buchung, jedes Wiegen und jeder Druck erscheint hier.</span></li>';
+}
+async function evQuery(){try{const r=await api('/api/events?limit=200&'+evQs());evRes=r;evMore=[];renderEvents()}catch(e){if($('#evBody'))$('#evBody').innerHTML=`<p class="note">${esc(e.message)}</p>`}}
+async function evNext(){const l=[...evRes.events,...evMore];try{const r=await api(`/api/events?limit=200&before=${l[l.length-1].id}&`+evQs());evMore.push(...r.events);evRes.more=r.more;renderEvents()}catch(e){toast(e.message)}}
+function openEvents(){sheetMode='events';openOv(`<div class="shHead"><div><h2>Protokoll</h2><div class="sub">Jede Bestandsänderung aller Spulen – neueste zuerst</div></div><button class="x" data-a="close" aria-label="Schließen">×</button></div>
+  <div class="evSum" id="evSum"></div>
+  <div class="evFil">
+    <select class="f" id="evDays" aria-label="Zeitraum"><option value="1">Heute</option><option value="7">7 Tage</option><option value="30">30 Tage</option><option value="90">90 Tage</option><option value="365">12 Monate</option><option value="">Alles</option></select>
+    <select class="f" id="evDir" aria-label="Richtung"><option value="">Entnahmen und Zugaben</option><option value="minus">Nur Entnahmen</option><option value="plus">Nur Zugaben</option></select>
+    <select class="f" id="evSrc" aria-label="Quelle"><option value="">Alle Quellen</option><option value="printer">Drucker</option><option value="scale">Waage</option><option value="manual">Von Hand</option><option value="other">Angelegt / Import / Gelöscht</option></select>
+    <input class="f" id="evQ" type="search" placeholder="Spule, Druckauftrag …" aria-label="Suchen">
+    <button class="btn sm" id="evCsv" type="button">CSV</button>
+  </div>
+  <div id="evBody"><p class="note">Wird geladen …</p></div><div class="evFoot" id="evFoot"></div>`);
+  $('#sheet').classList.add('wide');
+  $('#evDays').value=evF.days;$('#evDir').value=evF.dir;$('#evSrc').value=evF.src;$('#evQ').value=evF.q;
+  evQuery();
+}
+function renderEvents(){
+  if(!$('#evBody')||!evRes)return;
+  const r=evRes,l=[...r.events,...evMore],sm=r.sum||{};
+  $('#evSum').innerHTML=`<div><b>${fmt((sm.out||0)/1000,2)} kg</b><span>entnommen</span></div><div><b>${fmt((sm.in||0)/1000,2)} kg</b><span>hinzugefügt</span></div><div><b>${fmt((sm.printed||0)/1000,2)} kg</b><span>davon gedruckt</span></div><div><b>${fmt(r.total||0)}</b><span>Ereignisse</span></div>`;
+  let day='';
+  $('#evBody').innerHTML=l.length?`<table class="evTbl"><thead><tr><th>Zeit</th><th>Spule</th><th>Art</th><th class="num">Änderung</th><th class="num hideS">Bestand danach</th><th class="hideS">Quelle / Details</th></tr></thead><tbody>${l.map(e=>{
+    const d=new Date(e.t).toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}),head=d!==day?`<tr class="day"><td colspan="6">${esc(d)}</td></tr>`:'';day=d;
+    return head+`<tr><td>${esc(new Date(e.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}))}</td><td><i class="evSw" style="background:${esc(evHex(e))}"></i> ${esc(evName(e))}</td><td><span class="evK">${esc(EVK[e.k]||e.k)}</span></td><td class="num">${evDelta(e.d)}</td><td class="num hideS">${e.after!=null?fmt(e.after)+' g':'–'}</td><td class="hideS">${esc(evWhat(e))}</td></tr>`}).join('')}</tbody></table>${r.more?'<div class="btns" style="margin-top:10px"><button class="btn sm" id="evNext" type="button">Ältere laden</button></div>':''}`:'<p class="note">Keine Ereignisse für diese Auswahl.</p>';
+  $('#evFoot').innerHTML=`<span>Belegt: ${fmtBytes(r.bytes||0)} von ${fmtBytes(r.maxBytes||0)} – erst danach werden die ältesten Einträge gelöscht${r.pruned?` (bisher ${fmt(r.pruned)})`:''}.</span><span>${r.oldest?'Ältester Eintrag: '+esc(new Date(r.oldest).toLocaleDateString('de-DE')):''}</span>`;
+}
+async function evCsv(){try{const r=await fetch('/api/events.csv?'+evQs());if(!r.ok)throw new Error('HTTP '+r.status);const b=await r.blob();
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`filamentor-protokoll-${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Export fehlgeschlagen: '+e.message)}}
+$('#evPanel').addEventListener('click',openEvents);
+$('#evPanel').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openEvents()}});
+document.addEventListener('input',e=>{if(!['evDays','evDir','evSrc','evQ'].includes(e.target.id))return;evF={days:$('#evDays').value,dir:$('#evDir').value,src:$('#evSrc').value,q:$('#evQ').value};clearTimeout(evQt);evQt=setTimeout(evQuery,e.target.id==='evQ'?250:0)});
+document.addEventListener('click',e=>{if(e.target.closest('#evCsv'))evCsv();if(e.target.closest('#evNext'))evNext()});
+
+}
+</script>
+</body>
+</html>

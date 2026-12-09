@@ -1,0 +1,332 @@
+#!/usr/bin/env python3
+"""Filamentor-Waage – parametrisches Gehäuse.
+
+Erzeugt druckfertige 3MF-Dateien (Millimeter, bereits in Druckrichtung):
+  Filamentor_Unterteil.3mf        Grundgehäuse mit Lastzellen-Sockel und Platinen-Abstandshaltern
+  Filamentor_Deckel.3mf           Deckel mit 2,8″-Display-Fenster und App-Logo links und NFC-Lese-Feld rechts; Einleger (Rahmen, Logo, Schriftzug, NFC-Symbol)
+                                  als eigenes Teil → im Slicer andere Farbe zuweisen
+  Filamentor_Teller.3mf           Wiegeteller Ø150
+  Filamentor_Saeule_Kleinteile.3mf Säule zur Lastzelle + 2 Display-Klemmen
+  Filamentor_Passprobe_Display.3mf Kleiner Ausschnitt des Deckels zum Testen der Display-Passung
+
+Alle Maße stehen unten in PARAMETER – anpassen und neu erzeugen:  python3 model.py
+"""
+import math
+import os
+
+import geo
+from geo import arc_band, box, circle, cyl, extrude, rect, rrect, stadium, tube
+
+# =========================================================== PARAMETER
+W, D, R = 200.0, 252.0, 14.0        # Grundfläche (Breite x Tiefe) und Eckradius
+H = 42.0                            # Höhe Unterteil
+WALL, FLOOR = 3.0, 4.0              # Wand- und Bodenstärke
+LID = 3.0                           # Deckelstärke (davon 1 mm Einleger-Ebene)
+INLAY = 1.0                         # Tiefe der farbigen Einleger
+
+PC = (100.0, 177.0)                 # Mitte des Wiegetellers (hinten, damit die Spule das Display nicht verdeckt)
+COLUMN_OFFSET = 0.0                 # Säule unter der Tellermitte
+CC = (PC[0], PC[1] - COLUMN_OFFSET)  # Mitte der Säule = freies Lastzellen-Ende
+
+# Lastzelle (Biegebalken 80 x 12,7 x 12,7 mm, 5 kg oder 10 kg)
+CELL_L, CELL_W = 80.0, 12.7
+CELL_HOLE_FROM_END, CELL_HOLE_PITCH = 5.0, 15.0      # Löcher je Ende: 5 mm vom Ende, 15 mm Abstand
+SCREW_SLOT_W = 5.4                  # Langloch für M4 oder M5
+PEDESTAL_H = 8.0
+
+# 2,8″-TFT (ILI9341, 320x240, SPI) – Modul mit roter Platine 86 x 50 mm
+PCB_L, PCB_W = 86.0, 50.0
+GLASS_T = 2.4                       # Glas + Rahmen über der Platine
+PCB_T = 1.6
+VIEW_W, VIEW_H = 58.5, 44.0         # sichtbare Fläche (aktiv 57,6 x 43,2)
+VIEW_DX = 3.5                       # Versatz der sichtbaren Fläche zur Platinenmitte (weg von der Stiftleiste)
+DISP_C = (96.0, 48.0)               # Platinenmitte im Deckel (vor der Spule)
+BEZEL = 5.0                         # Breite des farbigen Display-Rahmens
+
+EMBLEM_C = (33.0, 48.0)            # App-Logo links neben dem Display
+NFC_C = (167.0, 48.0)               # NFC-Symbol rechts = Lese-Feld (PN532 sitzt direkt darunter)
+
+# Platine 50 x 70 mm (Lochraster) für ESP32 + HX711
+PERF_C = (157.0, 140.0)
+PERF_PITCH = (46.0, 66.0)           # Lochabstand der Befestigungslöcher
+
+# Teller
+DISC_R = 75.0                       # Ø150 – Spulen (Ø200) stehen mit dem Flansch sicher darauf
+DISC_T = 4.0
+DISC_BOTTOM = H + LID + 11.0        # Unterkante Tellerplatte über Boden (Abstand zum Deckel)
+PN532 = (42.7, 40.4)                # PN532-Modul (rote Platine)
+
+BED = (256.0, 256.0)                # Druckbett (Bambu X1/P1/X2D/A1; K2 Plus größer)
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "3mf")
+
+# =========================================================== Hilfen
+CELL_FREE_END = CC[0] + CELL_HOLE_FROM_END + CELL_HOLE_PITCH / 2      # rechtes Ende der Zelle
+CELL_FIXED_END = CELL_FREE_END - CELL_L
+FIXED_HOLES = [CELL_FIXED_END + CELL_HOLE_FROM_END, CELL_FIXED_END + CELL_HOLE_FROM_END + CELL_HOLE_PITCH]
+FREE_HOLES = [CC[0] - CELL_HOLE_PITCH / 2, CC[0] + CELL_HOLE_PITCH / 2]
+COL = 30.0                          # Säulenquerschnitt (quadratisch – der Teller kann sich nicht verdrehen)
+CELL_BOTTOM = FLOOR + PEDESTAL_H
+CELL_TOP = CELL_BOTTOM + CELL_W
+CORNER_POSTS = [(9.0, 9.0), (W - 9.0, 9.0), (9.0, D - 9.0), (W - 9.0, D - 9.0)]
+
+
+def rot_rect(cx, cy, l, w, ang):
+    ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    return [(cx + x * ca - y * sa, cy + x * sa + y * ca) for x, y in ((-l / 2, -w / 2), (l / 2, -w / 2), (l / 2, w / 2), (-l / 2, w / 2))]
+
+
+def mesh_of(*bodies):
+    m = geo.Mesh()
+    for b in bodies:
+        m.add(b)
+    return m
+
+
+# Blockschrift (Schablonenraster 6 x 10, Strichstärke 2) – jedes Zeichen: (Kontur, [Innenflächen])
+GLYPHS = {
+    "F": ([(0, 0), (2, 0), (2, 4), (5, 4), (5, 6), (2, 6), (2, 8), (6, 8), (6, 10), (0, 10)], []),
+    "I": ([(0, 0), (2, 0), (2, 10), (0, 10)], []),
+    "L": ([(0, 0), (6, 0), (6, 2), (2, 2), (2, 10), (0, 10)], []),
+    "A": ([(0, 0), (2, 0), (2, 4), (4, 4), (4, 0), (6, 0), (6, 10), (0, 10)], [[(2, 6), (4, 6), (4, 8), (2, 8)]]),
+    "M": ([(0, 0), (2, 0), (2, 6), (3, 4.2), (4, 6), (4, 0), (6, 0), (6, 10), (4, 10), (3, 8), (2, 10), (0, 10)], []),
+    "E": ([(0, 0), (6, 0), (6, 2), (2, 2), (2, 4), (5, 4), (5, 6), (2, 6), (2, 8), (6, 8), (6, 10), (0, 10)], []),
+    "N": ([(0, 0), (2, 0), (2, 6), (4, 0), (6, 0), (6, 10), (4, 10), (4, 4), (2, 10), (0, 10)], []),
+    "T": ([(2, 0), (4, 0), (4, 8), (6, 8), (6, 10), (0, 10), (0, 8), (2, 8)], []),
+    "O": ([(0, 0), (6, 0), (6, 10), (0, 10)], [[(2, 2), (4, 2), (4, 8), (2, 8)]]),
+    "C": ([(0, 0), (6, 0), (6, 2), (2, 2), (2, 8), (6, 8), (6, 10), (0, 10)], []),
+    "R": ([(0, 0), (2, 0), (2, 4), (3, 4), (4, 0), (6, 0), (4.9, 4.4), (6, 5.2), (6, 10), (0, 10)], [[(2, 6.4), (4, 6.4), (4, 8), (2, 8)]]),
+}
+GLYPH_W = {k: max(x for x, _ in v[0]) for k, v in GLYPHS.items()}
+
+
+def wordmark(text, x0, y0, unit, gap=1.4):
+    """Liefert [(Kontur, [Innenflächen])] in Weltkoordinaten."""
+    out, x = [], x0
+    for ch in text:
+        o, hs = GLYPHS[ch]
+        out.append(([(x + px * unit, y0 + py * unit) for px, py in o], [[(x + px * unit, y0 + py * unit) for px, py in h] for h in hs]))
+        x += (GLYPH_W[ch] + gap) * unit
+    return out
+
+
+def wordmark_width(text, unit, gap=1.4):
+    return (sum(GLYPH_W[c] for c in text) + gap * (len(text) - 1)) * unit
+
+
+# =========================================================== Unterteil
+def unterteil():
+    b = []
+    slots = [stadium(x, CC[1], 9, SCREW_SLOT_W) for x in FIXED_HOLES]
+    b.append(extrude(rrect(0, 0, W, D, R), slots, 0, FLOOR))
+    # Wände aus Geraden + Eckbögen; hinten Kabelkerbe (oben offen)
+    z0, z1 = FLOOR, H
+    notch_x0, notch_x1, notch_d = W / 2 - 6, W / 2 + 6, 9.0
+    b.append(box(R, 0, W - R, WALL, z0, z1))
+    b.append(box(R, D - WALL, notch_x0, D, z0, z1))
+    b.append(box(notch_x1, D - WALL, W - R, D, z0, z1))
+    b.append(box(notch_x0, D - WALL, notch_x1, D, z0, z1 - notch_d))
+    b.append(box(0, R, WALL, D - R, z0, z1))
+    b.append(box(W - WALL, R, W, D - R, z0, z1))
+    for cx, cy, a in ((R, R, 180), (W - R, R, 270), (W - R, D - R, 0), (R, D - R, 90)):
+        b.append(extrude(arc_band(cx, cy, R - WALL, R, a, a + 90, 14), [], z0, z1))
+    # Schraubdome für den Deckel (M3 selbstschneidend)
+    for x, y in CORNER_POSTS:
+        b.append(tube(x, y, 4.5, 1.35, z0, z1, 32))
+    # Lastzellen-Sockel (festes Ende)
+    ped = rrect(CELL_FIXED_END - 2.5, CC[1] - 12, CELL_FIXED_END + 27.5, CC[1] + 12, 3)
+    b.append(extrude(ped, slots, FLOOR, FLOOR + PEDESTAL_H))
+    # Abstandshalter für Lochrasterplatine 50 x 70 (M2,5 selbstschneidend)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            b.append(tube(PERF_C[0] + sx * PERF_PITCH[0] / 2, PERF_C[1] + sy * PERF_PITCH[1] / 2, 3.2, 1.1, FLOOR, FLOOR + 6, 24))
+    # Kabelführung Display → Platine: zwei kleine Bügel auf dem Boden
+    for y in (86.0, 98.0):
+        b.append(box(150, y, 152, y + 6, FLOOR, FLOOR + 8))
+        b.append(box(160, y, 162, y + 6, FLOOR, FLOOR + 8))
+    return mesh_of(*b)
+
+
+# =========================================================== Deckel
+def deckel_parts(crop=None):
+    """Liefert (Deckelkörper, Einleger) in Druckrichtung (Oberseite unten)."""
+    window = rect(DISP_C[0] + VIEW_DX - VIEW_W / 2, DISP_C[1] - VIEW_H / 2, DISP_C[0] + VIEW_DX + VIEW_W / 2, DISP_C[1] + VIEW_H / 2)
+    bx0, by0 = DISP_C[0] + VIEW_DX - VIEW_W / 2 - BEZEL, DISP_C[1] - VIEW_H / 2 - BEZEL
+    bx1, by1 = DISP_C[0] + VIEW_DX + VIEW_W / 2 + BEZEL, DISP_C[1] + VIEW_H / 2 + BEZEL
+    bezel_outer = rrect(bx0, by0, bx1, by1, 4)
+    ex, ey = EMBLEM_C
+    emblem_hole = circle(ex, ey, 20, 72)
+    unit = 1.1
+    text = "FILAMENTOR"
+    tw = wordmark_width(text, unit)
+    glyphs = wordmark(text, (bx0 + bx1) / 2 - tw / 2, 6.0, unit)
+    # NFC-Symbol (Funkwellen + „NFC“) rechts – genau über dem Leser
+    nx, ny = NFC_C
+    nfc_marks = [arc_band(nx - 8.6, ny + 6.8, r0, r0 + 1.8, -45, 45, 18) for r0 in (2.0, 6.0, 10.0, 14.0)]
+    nfc_glyphs = wordmark("NFC", nx - wordmark_width("NFC", unit) / 2, ny - 18.0, unit)
+    nfc_area = rect(nx - PN532[0] / 2, ny - PN532[1] / 2, nx + PN532[0] / 2, ny + PN532[1] / 2)
+    corner_holes = [circle(x, y, 1.7, 24) for x, y in CORNER_POSTS]
+    plat_hole = rrect(CC[0] - COL / 2 - 5.5, CC[1] - COL / 2 - 5.5, CC[0] + COL / 2 + 5.5, CC[1] + COL / 2 + 5.5, 8)
+
+    if crop:
+        outer = rect(*crop)
+        inside = lambda poly: all(crop[0] + 1 <= x <= crop[2] - 1 and crop[1] + 1 <= y <= crop[3] - 1 for x, y in poly)
+    else:
+        outer = rrect(0, 0, W, D, R)
+        inside = lambda poly: True
+
+    body, inlay = [], []
+    holes_a = [h for h in [window, plat_hole] + corner_holes if inside(h)]
+    body.append(extrude(outer, holes_a, 0, LID - INLAY))
+    # obere Ebene (Einleger-Ebene): Löcher für alle Einleger
+    holes_b = [h for h in [bezel_outer, emblem_hole, plat_hole] + corner_holes if inside(h)]
+    holes_b += [g[0] for g in glyphs + nfc_glyphs if inside(g[0])]
+    holes_b += [m for m in nfc_marks if inside(m)]
+    body.append(extrude(outer, holes_b, LID - INLAY, LID))
+    zb0, zb1 = LID - INLAY, LID
+    if inside(bezel_outer):
+        inlay.append(extrude(bezel_outer, [window], zb0, zb1))
+    if inside(emblem_hole):
+        # wie das App-Logo: Ring im Uhrzeigersinn von oben, 80 % orange, Lücke oben links (ohne Strich)
+        inlay.append(extrude(arc_band(ex, ey, 13.5, 20, -198, 90, 58), [], zb0, zb1))   # Ring (Akzent)
+        body.append(extrude(arc_band(ex, ey, 13.5, 20, 90, 162, 16), [], zb0, zb1))     # Lücke in Deckelfarbe
+        body.append(extrude(circle(ex, ey, 13.5, 48), [circle(ex, ey, 6.5, 32)], zb0, zb1))
+        inlay.append(extrude(circle(ex, ey, 6.5, 32), [], zb0, zb1))
+    for m in nfc_marks:
+        if inside(m):
+            inlay.append(extrude(m, [], zb0, zb1))
+    for o, hs in glyphs + nfc_glyphs:
+        if inside(o):
+            inlay.append(extrude(o, hs, zb0, zb1))
+            for h in hs:
+                body.append(extrude(h, [], zb0, zb1))
+    # Unterseite (z < 0): Zentrierlippe, Display-Tasche, Klemmdome
+    lip0, lip1, lip_d = WALL + 0.4, WALL + 2.0, 4.0
+    if not crop:
+        body.append(box(R + 8, lip0, W - R - 8, lip1, -lip_d, 0))
+        body.append(box(R + 8, D - lip1, W - R - 8, D - lip0, -lip_d, 0))
+        body.append(box(lip0, R + 8, lip1, D - R - 8, -lip_d, 0))
+        body.append(box(W - lip1, R + 8, W - lip0, D - R - 8, -lip_d, 0))
+    fr_h = GLASS_T + PCB_T
+    px0, py0 = DISP_C[0] - PCB_L / 2 - 0.3, DISP_C[1] - PCB_W / 2 - 0.3
+    px1, py1 = DISP_C[0] + PCB_L / 2 + 0.3, DISP_C[1] + PCB_W / 2 + 0.3
+    body.append(extrude(rrect(px0 - 2, py0 - 2, px1 + 2, py1 + 2, 2), [rect(px0, py0, px1, py1)], -fr_h, 0))
+    for yb in (py0 - 2 - 4.0, py1 + 2 + 4.0):
+        body.append(tube(DISP_C[0], yb, 3.8, 1.25, -fr_h, 0, 28))
+        body.append(box(DISP_C[0] - 3.8, min(yb, py0 - 2) if yb < py0 else py1 + 2, DISP_C[0] + 3.8,
+                        py0 - 2 if yb < py0 else max(yb, py1 + 2), -fr_h, 0))
+    # NFC-Leser (PN532) direkt unter dem NFC-Symbol: Rahmen, Stiftleiste zeigt zum Display
+    ex, ey = NFC_C
+    if inside(nfc_area):
+        qx, qy = PN532[0] / 2 + 0.4, PN532[1] / 2 + 0.4
+        fh = PCB_T + 2.4                       # Platine + Platz für Kleber/Klemme
+        body.append(box(ex - qx - 2, ey - qy - 2, ex + qx + 2, ey - qy, -fh, 0))
+        body.append(box(ex - qx - 2, ey + qy, ex + qx + 2, ey + qy + 2, -fh, 0))
+        body.append(box(ex + qx, ey - qy, ex + qx + 2, ey + qy, -fh, 0))
+        body.append(box(ex - qx - 2, ey - qy, ex - qx, ey - 8, -fh, 0))     # linke Seite offen für das Kabel
+        body.append(box(ex - qx - 2, ey + 8, ex - qx, ey + qy, -fh, 0))
+    # Drehen: Oberseite aufs Druckbett
+    flip = lambda bodies: mesh_of(*bodies).rotated_x(LID, D)     # drehen, nicht spiegeln – sonst steht die Schrift verkehrt
+    return flip(body), flip(inlay)
+
+
+# =========================================================== Säule
+def saeule():
+    """Quadratische Hohlsäule: unten Platte mit Langlöchern, oben/unten Kabeldurchlass zur Tellermitte (+y)."""
+    h = DISC_BOTTOM - CELL_TOP
+    half, wall = COL / 2, 3.0
+    b = [extrude(rrect(-half, -half, half, half, 3), [stadium(x - CC[0], 0, 8, SCREW_SLOT_W) for x in FREE_HOLES], 0, 4)]
+    # Wände; +y-Wand mit Kabelschlitz oben (zum NFC-Leser) und unten (ins Gehäuse)
+    b.append(box(-half, -half, half, -half + wall, 4, h))
+    b.append(box(-half, -half + wall, -half + wall, half - wall, 4, h))
+    b.append(box(half - wall, -half + wall, half, half - wall, 4, h))
+    slot = 5.0
+    b.append(box(-half, half - wall, -slot, half, 4, h))
+    b.append(box(slot, half - wall, half, half, 4, h))
+    b.append(box(-slot, half - wall, slot, half, 14, h - 10))      # Steg zwischen den beiden Schlitzen
+    return mesh_of(*b), h
+
+
+def klemme():
+    return extrude(rrect(0, 0, 12, 18, 2), [circle(6, 4.5, 1.7, 24)], 0, 2.2)
+
+
+# =========================================================== Teller
+def teller_parts():
+    """Liefert (Teller, Akzentring) in Druckrichtung (Oberseite unten)."""
+    body, inlay = [], []
+    body.append(extrude(circle(0, 0, DISC_R, 180), [], 0, DISC_T - INLAY))
+    ring_o, ring_i = DISC_R - 4, DISC_R - 7          # dünner Akzentring am Rand
+    body.append(extrude(circle(0, 0, DISC_R, 180), [circle(0, 0, ring_o, 180)], DISC_T - INLAY, DISC_T))
+    body.append(extrude(circle(0, 0, ring_i, 180), [], DISC_T - INLAY, DISC_T))
+    inlay.append(extrude(circle(0, 0, ring_o, 180), [circle(0, 0, ring_i, 180)], DISC_T - INLAY, DISC_T))
+    # Aufnahme für die quadratische Säule
+    i, w = COL / 2 + 0.3, 3.0
+    body.append(extrude(rrect(-i - w, -i - w, i + w, i + w, 4), [rect(-i, -i, i, i)], -10, 0))
+    for k in range(6):
+        a = 30 + 60 * k
+        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+        r0, r1 = i + w - 1.0, DISC_R - 9
+        c = ((r0 + r1) / 2 * ca, (r0 + r1) / 2 * sa)
+        body.append(extrude(rot_rect(c[0], c[1], r1 - r0, 3.0, a), [], -6, 0))
+    flip = lambda bodies: mesh_of(*bodies).rotated_x(DISC_T)
+    return flip(body), flip(inlay)
+
+
+# =========================================================== Ausgabe
+def center_on_bed(meshes):
+    (x0, y0, z0), (x1, y1, _) = mesh_of(*meshes).bounds()
+    dx, dy = BED[0] / 2 - (x0 + x1) / 2, BED[1] / 2 - (y0 + y1) / 2
+    return [m.moved(dx, dy, -z0) for m in meshes]
+
+
+def report(name, meshes):
+    for m in meshes:
+        bad, vol = geo.check(m)
+        if bad:
+            raise SystemExit(f"{name}: {bad} offene Kanten")
+    (x0, y0, z0), (x1, y1, z1) = mesh_of(*meshes).bounds()
+    vol = sum(geo.check(m)[1] for m in meshes)
+    print(f"  {name:34s} {x1 - x0:6.1f} x {y1 - y0:6.1f} x {z1 - z0:5.1f} mm   ~{vol / 1000 * 1.24:5.0f} g PLA (massiv)")
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    print("Erzeuge 3MF-Dateien:")
+
+    base = center_on_bed([unterteil()])
+    report("Unterteil", base)
+    geo.write_3mf(os.path.join(OUT, "Filamentor_Unterteil.3mf"), [("Unterteil", [("Unterteil", base[0])])], "Filamentor – Unterteil")
+
+    lid, inl = deckel_parts()
+    lid, inl = center_on_bed([lid, inl])
+    report("Deckel (mit Einlegern)", [lid, inl])
+    geo.write_3mf(os.path.join(OUT, "Filamentor_Deckel.3mf"), [("Deckel", [("Deckel", lid), ("Einleger Akzentfarbe", inl)])], "Filamentor – Deckel")
+
+    disc, mark = teller_parts()
+    disc, mark = center_on_bed([disc, mark])
+    report("Teller (mit Akzentring)", [disc, mark])
+    geo.write_3mf(os.path.join(OUT, "Filamentor_Teller.3mf"), [("Teller", [("Teller", disc), ("Akzentring", mark)])], "Filamentor – Teller")
+
+    col, hcol = saeule()
+    k1, k2 = klemme(), klemme()
+    parts = [col.moved(-30, 0, 0), k1.moved(5, -20, 0), k2.moved(5, 2, 0)]
+    shift = center_on_bed([mesh_of(*parts)])[0]
+    (sx0, sy0, _), _ = mesh_of(*parts).bounds()
+    (tx0, ty0, _), _ = shift.bounds()
+    parts = [p.moved(tx0 - sx0, ty0 - sy0, 0) for p in parts]
+    report("Säule + 2 Klemmen", parts)
+    geo.write_3mf(os.path.join(OUT, "Filamentor_Saeule_Kleinteile.3mf"),
+                  [("Säule", [("Säule", parts[0])]), ("Display-Klemme 1", [("Display-Klemme 1", parts[1])]),
+                   ("Display-Klemme 2", [("Display-Klemme 2", parts[2])])], "Filamentor – Säule und Kleinteile")
+
+    crop = (DISP_C[0] - PCB_L / 2 - 14, DISP_C[1] - PCB_W / 2 - 16, DISP_C[0] + PCB_L / 2 + 14, DISP_C[1] + PCB_W / 2 + 14)
+    t_lid, t_inl = deckel_parts(crop)
+    t_lid, t_inl = center_on_bed([t_lid, t_inl])
+    report("Passprobe Display", [t_lid, t_inl])
+    geo.write_3mf(os.path.join(OUT, "Filamentor_Passprobe_Display.3mf"), [("Passprobe Display", [("Passprobe", t_lid), ("Rahmen Akzentfarbe", t_inl)])], "Filamentor – Passprobe Display")
+    print(f"Säulenhöhe {hcol:.1f} mm · Gesamthöhe Waage ca. {DISC_BOTTOM + DISC_T:.0f} mm (ohne Füße)")
+
+
+if __name__ == "__main__":
+    main()

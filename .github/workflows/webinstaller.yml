@@ -1,0 +1,54 @@
+# Baut beide Firmwares und veröffentlicht den Webinstaller auf GitHub Pages.
+# Einmalig im Repository: Settings → Pages → Source: "GitHub Actions".
+name: Webinstaller
+
+on:
+  push:
+    branches: [main]
+    paths: ["firmware/**", "firmware-komplett/**", "webinstaller/**", ".github/workflows/webinstaller.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('firmware/platformio.ini', 'firmware-komplett/platformio.ini') }}
+      - name: PlatformIO und esptool installieren
+        run: pip install platformio esptool
+      - name: Firmwares bauen
+        run: bash webinstaller/build.sh
+      - name: Firmware-Dateien als Download anhängen
+        uses: actions/upload-artifact@v4
+        with:
+          name: filamentor-firmware
+          path: webinstaller/firmware/*.bin
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: webinstaller
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

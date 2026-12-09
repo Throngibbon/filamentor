@@ -1,0 +1,50 @@
+<style>
+.demoP{position:fixed;right:16px;bottom:16px;width:310px;z-index:15;background:#121316;border:1px solid #ff5a1f66;border-radius:16px;box-shadow:0 12px 40px #000a;color:#ececea;font:14px/1.4 Inter,system-ui,sans-serif}
+.demoHead{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;padding:12px 14px;cursor:pointer;text-align:left;font:inherit}
+.demoHead b{background:#ff5a1f;color:#0d0e10;border-radius:6px;padding:2px 8px;font:800 13px/1.4 'Big Shoulders Display',Impact,sans-serif;letter-spacing:.08em}
+.demoHead span{flex:1;color:#b4b7bd}.demoHead i{font-style:normal;transition:transform .2s}
+.demoP.min .demoHead i{transform:rotate(180deg)}.demoP.min .demoBody{display:none}
+.demoBody{padding:0 14px 14px}.demoBody p{margin:0 0 10px;color:#9a9da3;font-size:13px}
+.demoBody label{display:block;font-size:12px;font-weight:600;color:#b4b7bd;margin:10px 0 4px}
+.demoBody select{width:100%;min-height:40px;border-radius:10px;border:1px solid #34373d;background:#0d0e10;color:#ececea;padding:6px 8px;font:inherit}
+.demoRow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.demoRow .btn{flex:1;min-height:38px;padding:6px 10px;font-size:13px}
+.demoBanner{position:fixed;left:16px;bottom:16px;z-index:15;background:#ff5a1f;color:#0d0e10;font:800 12px/1 Inter,sans-serif;letter-spacing:.06em;border-radius:99px;padding:7px 12px}
+@media(max-width:700px){.demoP{left:8px;right:8px;bottom:8px;width:auto}.demoBanner{display:none}}
+</style>
+<div class="demoP" id="demoPanel">
+  <button class="demoHead" id="demoToggle" aria-expanded="true" aria-controls="demoBody"><b>DEMO</b><span>Waage &amp; Drucker simulieren</span><i aria-hidden="true">▾</i></button>
+  <div class="demoBody" id="demoBody">
+    <p>Beispieldaten – nichts wird gespeichert. Leg eine Spule auf, Filamentor bucht das Restgewicht automatisch.</p>
+    <label for="demoSpool">Spule mit NFC-Tag</label><select id="demoSpool"></select>
+    <div class="demoRow"><button class="btn pri" id="demoPlace">Auflegen</button><button class="btn" id="demoRemove">Abnehmen</button><button class="btn" id="demoUnknown">Fremder Tag</button></div>
+    <label for="demoPrinter">Drucker</label><select id="demoPrinter"></select>
+    <div class="demoRow"><button class="btn" id="demoPrint">Druck starten</button></div>
+  </div>
+</div>
+<script>
+(() => {
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const fmt = n => Number(n).toLocaleString('de-DE');
+  const P = document.getElementById('demoPanel'), sel = document.getElementById('demoSpool'), psel = document.getElementById('demoPrinter');
+  const fill = () => {
+    const cur = sel.value;
+    sel.innerHTML = demo.spools().filter(s => s.remaining > 0).map(s => `<option value="${s.id}">${esc([s.brand, s.colorName].filter(Boolean).join(' '))} · ${fmt(s.remaining)} g</option>`).join('');
+    if (cur) sel.value = cur;
+    const pc = psel.value;
+    psel.innerHTML = demo.printers().map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+    if (pc) psel.value = pc;
+  };
+  fill(); setInterval(() => { if (document.activeElement !== sel && document.activeElement !== psel) fill(); }, 2000);
+  if (matchMedia('(max-width:700px)').matches) { P.classList.add('min'); document.getElementById('demoToggle').setAttribute('aria-expanded', 'false'); }
+  document.getElementById('demoToggle').onclick = e => { const m = P.classList.toggle('min'); e.currentTarget.setAttribute('aria-expanded', String(!m)); };
+  document.getElementById('demoPlace').onclick = () => { demo.place(sel.value); if (typeof tab === 'function') tab('shelf'); };
+  document.getElementById('demoRemove').onclick = () => demo.remove();
+  document.getElementById('demoUnknown').onclick = () => demo.unknown();
+  document.getElementById('demoPrint').onclick = () => { demo.print(psel.value); toast('Druck gestartet – im Tab „Drucker“ siehst du den Fortschritt'); };
+  window.addEventListener('demo-print-done', e => toast(e.detail));
+  window.demoReload = async () => {
+    closeOv();
+    try { const s = await api('/api/settings'); toast(`Filamentor neu gestartet – Version ${s.version}`); } catch (e) {}
+  };
+})();
+</script>

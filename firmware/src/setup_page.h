@@ -1,0 +1,157 @@
+// Einstellungen der Waage: im Flash gespeichert, einstellbar über den Webinstaller (WLAN)
+// und über die kleine Einrichtungsseite der Waage (http://<IP-der-Waage>/).
+#pragma once
+#include <Arduino.h>
+#include <WebServer.h>
+#include <Preferences.h>
+#include "ota.h"
+
+struct Cfg {
+  String ssid, pass, server, token, name;
+  int rot = TFT_ROTATION;
+} cfg;
+
+extern Preferences prefs;
+WebServer web(80);
+bool apMode = false;
+
+void loadCfg() {
+  cfg.ssid = prefs.getString("ssid", WIFI_SSID);
+  cfg.pass = prefs.getString("pass", WIFI_PASS);
+  cfg.server = prefs.getString("server", SERVER_URL);
+  cfg.token = prefs.getString("token", DEVICE_TOKEN);
+  cfg.name = prefs.getString("name", DEVICE_NAME);
+  cfg.rot = prefs.getInt("rot", TFT_ROTATION);
+  if (cfg.server.endsWith("/")) cfg.server.remove(cfg.server.length() - 1);
+}
+
+void saveCfg() {
+  prefs.putString("ssid", cfg.ssid);
+  prefs.putString("pass", cfg.pass);
+  prefs.putString("server", cfg.server);
+  prefs.putString("token", cfg.token);
+  prefs.putString("name", cfg.name);
+  prefs.putInt("rot", cfg.rot);
+}
+
+bool cfgComplete() { return cfg.server.startsWith("http"); }
+
+String htmlEsc(const String &s) {
+  String o;
+  for (unsigned i = 0; i < s.length(); i++) {
+    char c = s[i];
+    if (c == '<') o += "&lt;"; else if (c == '>') o += "&gt;"; else if (c == '&') o += "&amp;"; else if (c == '"') o += "&quot;"; else o += c;
+  }
+  return o;
+}
+
+// Zustand für die Seite (aus main.cpp)
+extern float weight;
+extern bool stable, calibrated, online, nfcOk;
+extern String curUid;
+
+String setupPage(const String &note) {
+  String h;
+  h.reserve(4200);
+  h += F("<!DOCTYPE html><html lang=de><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+         "<title>Filamentor-Waage</title><style>"
+         "body{margin:0;background:#0d0e10;color:#ede9e1;font:16px/1.5 system-ui,sans-serif}"
+         "main{max-width:520px;margin:0 auto;padding:24px 18px}"
+         "h1{font:900 34px/1 Impact,'Arial Narrow',sans-serif;letter-spacing:.04em;margin:0 0 4px}"
+         ".m{color:#a7abb3;font-size:14px}.box{background:#15171a;border:1px solid #26292e;border-radius:14px;padding:16px;margin:16px 0}"
+         "label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}"
+         "input,select{width:100%;box-sizing:border-box;min-height:44px;border:1px solid #2a2d32;background:#0f1012;color:#ede9e1;border-radius:10px;padding:8px 10px;font-size:16px}"
+         "button{margin-top:16px;width:100%;min-height:48px;border:0;border-radius:10px;background:#ff4d1a;color:#0d0e10;font-weight:800;font-size:16px}"
+         ".big{font:900 44px/1 Impact,'Arial Narrow',sans-serif}.ok{color:#3ddc84}.bad{color:#ff8a5b}"
+         "</style></head><body><main><h1>FILAMENTOR</h1><div class=m>Waage „");
+  h += htmlEsc(cfg.name);
+  h += F("“ · Firmware ");
+  h += FW_VERSION;
+  h += F("</div>");
+  if (note.length()) { h += F("<div class='box ok'>"); h += htmlEsc(note); h += F("</div>"); }
+  h += F("<div class=box><div class=big>");
+  h += calibrated ? String(weight, 1) + " g" : String("–");
+  h += F("</div><div class=m>");
+  h += stable ? "stabil" : "misst …";
+  h += F(" · NFC ");
+  h += nfcOk ? (curUid.length() ? "Tag " + htmlEsc(curUid) : String("bereit")) : String("<span class=bad>Leser fehlt</span>");
+  h += F(" · Server ");
+  h += online ? String("<span class=ok>verbunden</span>") : String("<span class=bad>nicht erreichbar</span>");
+  h += F("</div></div><form method=post action=/save class=box>"
+         "<div class=m>Die Waage meldet Gewicht und NFC-Tags an deinen Filamentor-Server (NAS).</div>"
+         "<label for=server>Server-Adresse</label><input id=server name=server placeholder='http://192.168.1.20:8077' value='");
+  h += htmlEsc(cfg.server);
+  h += F("'><label for=token>Geräte-Token (wie DEVICE_TOKEN in docker-compose.yml)</label><input id=token name=token value='");
+  h += htmlEsc(cfg.token);
+  h += F("'><label for=name>Name der Waage</label><input id=name name=name value='");
+  h += htmlEsc(cfg.name);
+  h += F("'><label for=rot>Display drehen</label><select id=rot name=rot><option value=3");
+  if (cfg.rot == 3) h += F(" selected");
+  h += F(">normal</option><option value=1");
+  if (cfg.rot == 1) h += F(" selected");
+  h += F(">um 180° gedreht</option></select>"
+         "<label for=ssid>WLAN-Name</label><input id=ssid name=ssid value='");
+  h += htmlEsc(cfg.ssid);
+  h += F("'><label for=pass>WLAN-Passwort (leer lassen = unverändert)</label><input id=pass name=pass type=password autocomplete=new-password>"
+         "<button>Speichern &amp; neu starten</button></form>"
+         "<div class=m>Nach dem Speichern startet die Waage neu. Die Spulen verwaltest du in der Filamentor-App auf dem NAS.</div>"
+#if USE_TFT && USE_TOUCH
+         "<form method=post action=/touchcal class=box><b>Touch</b><div class=m>Tippt der Tara-Knopf daneben? Hier neu einrichten "
+         "und danach dreimal auf das Kreuz auf dem Display tippen. Alternativ 6 Sekunden irgendwo aufs Display drücken.</div>"
+         "<button>Touch neu einrichten</button></form>"
+#endif
+         "<form method=post action=/update enctype=multipart/form-data class=box>"
+         "<b>Firmware-Update</b><div class=m>Bequemer geht es in der Filamentor-App unter Einstellungen → Waagen-Firmware. "
+         "Hier kannst du eine .bin-Datei auch direkt einspielen (firmware.bin oder die Datei aus dem Webinstaller).</div>"
+         "<label for=fw>Firmware-Datei</label><input id=fw name=fw type=file accept=.bin required>"
+         "<button>Firmware installieren</button></form>"
+         "</main></body></html>");
+  return h;
+}
+
+void setupWeb() {
+  web.on("/", HTTP_GET, [] { web.send(200, "text/html; charset=utf-8", setupPage("")); });
+  web.on("/save", HTTP_POST, [] {
+    if (web.hasArg("server")) cfg.server = web.arg("server");
+    if (web.hasArg("token")) cfg.token = web.arg("token");
+    if (web.hasArg("name") && web.arg("name").length()) cfg.name = web.arg("name");
+    if (web.hasArg("rot")) {
+      int r = web.arg("rot").toInt() == 1 ? 1 : 3;
+      if (r != cfg.rot) { prefs.remove("tcal"); prefs.putBool("tskip", false); }   // gedreht: Touch neu einrichten
+      cfg.rot = r;
+    }
+    if (web.hasArg("ssid") && web.arg("ssid").length()) cfg.ssid = web.arg("ssid");
+    if (web.hasArg("pass") && web.arg("pass").length()) cfg.pass = web.arg("pass");
+    cfg.server.trim();
+    if (cfg.server.endsWith("/")) cfg.server.remove(cfg.server.length() - 1);
+    saveCfg();
+    web.send(200, "text/html; charset=utf-8", setupPage("Gespeichert – die Waage startet neu …"));
+    delay(800);
+    ESP.restart();
+  });
+#if USE_TFT && USE_TOUCH
+  web.on("/touchcal", HTTP_POST, [] {
+    touchCalReq = true;
+    web.send(200, "text/html; charset=utf-8", setupPage("Jetzt auf dem Display dreimal auf das Kreuz tippen."));
+  });
+#endif
+  static ota::Upload up("FILAMENTOR-FW:waage:");
+  web.on("/update", HTTP_POST, [] {
+    if (up.ok) {
+      web.send(200, "text/html; charset=utf-8", setupPage("Firmware installiert – die Waage startet neu …"));
+      delay(800);
+      ESP.restart();
+    } else {
+      otaShow(-1, "");
+      web.send(400, "text/html; charset=utf-8", setupPage("Update fehlgeschlagen: " + up.err));
+    }
+  }, [] {
+    HTTPUpload &u = web.upload();
+    if (u.status == UPLOAD_FILE_START) up.start();
+    else if (u.status == UPLOAD_FILE_WRITE) up.write(u.buf, u.currentSize);
+    else if (u.status == UPLOAD_FILE_END) up.end();
+    else if (u.status == UPLOAD_FILE_ABORTED) up.aborted();
+  });
+  web.onNotFound([] { web.sendHeader("Location", "/"); web.send(302, "text/plain", ""); });
+  web.begin();
+}

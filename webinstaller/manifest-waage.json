@@ -1,0 +1,17 @@
+{
+  "name": "Filamentor-Waage (für den NAS-Server)",
+  "version": "1.1.0",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 20,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "firmware/filamentor-waage.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

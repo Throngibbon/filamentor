@@ -112,6 +112,16 @@ Weg wie Fluidd). Einen API-Schlüssel braucht es nur, wenn am Drucker eine Anmel
 - Ein Slot ohne zugeordnete Spule wird dort als „keine Spule zugeordnet“ angezeigt – nichts wird falsch abgebucht.
 - Die Waage bleibt die Kontrolle: Wiegen überschreibt immer den gerechneten Wert.
 
+## Open Filament Database (Katalog)
+
+Filamentor kann jede Spule mit der [Open Filament Database](https://openfilamentdatabase.org) verknüpfen – einem offenen, gemeinschaftlich gepflegten Filament-Katalog (MIT-Lizenz). Verknüpfte Spulen übernehmen Hersteller, Material, Farbname und Farbcode, Dichte, Drucktemperatur, Spulengewicht, Durchmesser und Leerspulengewicht und werden bei jedem Abgleich aktualisiert. **Das Restgewicht wird nie verändert.**
+
+- **Einzeln:** Spule öffnen → *Katalog* → **Im Katalog suchen** → Hersteller, Material, Filament, Farbe und Größe wählen → **Verknüpfen & übernehmen**.
+- **Alle auf einmal:** ⚙ Einstellungen → *Open Filament Database* → **Vorschläge suchen**. Filamentor sucht passende Einträge nach Hersteller, Material und Farbname bzw. Farbcode; sichere Treffer sind vorausgewählt → **Ausgewählte verknüpfen**.
+- **Abgleich:** täglich automatisch (abschaltbar) oder mit **Jetzt abgleichen**. Wer an einer verknüpften Spule Hersteller oder Farbe von Hand ändert, bekommt beim nächsten Abgleich wieder die Katalogwerte – dann vorher **Lösen**.
+- Die Katalogdaten werden im Ordner `data/ofd` zwischengespeichert; ohne Internet gilt der letzte Stand. Eine andere Quelle (z. B. ein eigener Spiegel) lässt sich mit `OFD_URL` in der `docker-compose.yml` einstellen.
+- Die Dichte aus dem Katalog wird auch für Restlänge und den Verbrauch „Länge × Dichte“ der Drucker benutzt.
+
 ## Daten übernehmen (Import)
 
 Unter **Übersicht → Importieren → Datei wählen**. Das Format wird automatisch erkannt, vor dem Import siehst du eine Vorschau (neu / aktualisiert / übersprungen).
