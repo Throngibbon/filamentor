@@ -2,6 +2,8 @@
 
 Druckfertige 3MF-Dateien für die Filamentor-Waage: großes Farbdisplay vorne, Wiegeteller hinten. So bleibt das Display auch mit aufgelegter 1-kg-Spule frei. Links neben dem Display sitzt das Filamentor-Logo, rechts das **NFC-Feld mit Funkwellen-Symbol – der NFC-Leser liegt direkt darunter**: Spule kurz mit dem Tag ans NFC-Feld halten, dann auflegen. Schriftzug, Display-Rahmen, Logo, NFC-Symbol und der Ring am Teller sind **bündige Einleger in Akzentfarbe**. Mit AMS, CFS oder X2D-Doppeldüse druckst du sie automatisch farbig, mit einer Farbe druckst du alles einfarbig.
 
+Von außen sind keine Schrauben zu sehen: Der Deckel hält mit Magneten, die Wägezelle ist von oben verschraubt, der Boden ist geschlossen. Nur hinten halten zwei kleine Schrauben die USB-C-Buchse, an der das Kabel jederzeit tauschbar steckt.
+
 ![Waage](vorschau/waage.png)
 
 | Datei | Teil | Maße (mm) | Druckrichtung |
@@ -25,8 +27,10 @@ Alle Teile passen auf ein 256-mm-Bett (Bambu X1/P1/P2S/X2D, Creality K2).
 | PN532 NFC-Modul (rote Platine 42,7 × 40,4 mm) | auf I2C stellen |
 | Lochrasterplatine 50 × 70 mm | für ESP32 + HX711 |
 | NFC-Aufkleber NTAG213/215 | einer pro Spule |
-| Schrauben | 4 × M3 × 10 (Deckel), 2 × M3 × 8 (Display-Klemmen), 2 × M5 × 20 (M5-Ende der Wägezelle unten), 2 × M4 × 10 (M4-Ende, Säule), 4 × M2,5 × 6 (Platine) |
-| 4 Gummifüße, mindestens 5 mm hoch | darunter sitzen die Schraubenköpfe |
+| 8 Neodym-Scheibenmagnete 6 × 3 mm | 4 in den Eckpfosten, 4 im Deckel – halten den Deckel ohne Schrauben |
+| USB-C-Einbaubuchse (Verlängerung Buchse → Stecker, ca. 15 cm) | Flansch 25 × 8,1 mm, Löcher Ø 3,2 mm im Abstand 17 mm, Buchse steht 1,2 mm vor; Schrauben liegen bei |
+| Schrauben | 2 × M5 × 20 + 2 M5-Muttern (Wägezelle, von oben), 2 × M4 × 10 (Säule), 2 × M3 × 8 (Display-Klemmen), 4 × M2,5 × 6 (Platine) |
+| 4 selbstklebende Gummifüße, Ø 10 mm | kommen in die flachen Mulden unter dem Boden |
 
 ## Drucken
 
@@ -49,14 +53,22 @@ Weicht etwas ab, passe in `model.py` die Werte `PCB_L`, `PCB_W`, `VIEW_W`, `VIEW
 
 ![Aufbau](vorschau/explosion.png)
 
-1. **Wägezelle:** festes Ende auf den Sockel im Unterteil legen, von unten mit 2 × M5 × 20 verschrauben (M5-Ende auf den Sockel). Der Pfeil auf der Zelle zeigt nach unten. Das freie Ende ragt nach rechts zur Tellermitte.
-2. **Säule** auf das freie Ende setzen und von oben durch die Säule mit 2 × M4 × 10 verschrauben.
-3. **Lochrasterplatine** mit ESP32 und HX711 auf die vier Abstandshalter schrauben (M2,5). Die Kabel der Wägezelle gehen zum HX711.
-4. **Display** von unten in den Rahmen des Deckels legen, Glas zum Fenster. Mit den beiden Klemmen und 2 × M3 × 8 festschrauben. Die Kabel laufen durch die Halter auf dem Boden zur Platine.
-5. **NFC-Leser** von unten in den Rahmen unter dem NFC-Symbol (rechts neben dem Display) legen, mit der flachen Rückseite (ohne Bauteile) zum Deckel. Die Stiftleiste zeigt zur offenen Rahmenseite Richtung Display. Mit zwei Tropfen Heißkleber fixieren und das Kabel zur Platine führen.
-6. Das USB-Kabel durch die Kerbe hinten führen, den Deckel aufsetzen und mit 4 × M3 × 10 verschrauben. Gummifüße aufkleben.
-7. **Teller** auf die eckige Säule stecken. Er sitzt allein durch die Passung, kann sich nicht verdrehen und lässt sich zum Reinigen abnehmen.
-8. **Kalibrieren** mit dem Referenzgewicht in der Tellermitte.
+1. **Magnete:** je einen Magnet bündig in die vier Eckpfosten des Unterteils und in die vier Dome unter dem Deckel drücken, bei Bedarf mit einem Tropfen Sekundenkleber. **Vorher die Richtung prüfen:** Deckel-Magnet und Pfosten-Magnet müssen sich anziehen. Am einfachsten: jeden Deckel-Magnet direkt auf seinem Gegenstück stapeln, mit Kleber oben einsetzen und den Deckel aufdrücken.
+2. **Wägezelle:** Zwei M5-Muttern von vorne in die Schächte im Sockel schieben. Das feste Ende (M5) auf den Sockel legen und **von oben** mit 2 × M5 × 20 durch die Zelle in die Muttern schrauben. Der Pfeil auf der Zelle zeigt nach unten, das freie Ende ragt nach rechts zur Tellermitte.
+3. **Säule** auf das freie Ende setzen und von oben durch die Säule mit 2 × M4 × 10 verschrauben.
+4. **Lochrasterplatine** mit ESP32 und HX711 auf die vier Abstandshalter schrauben (M2,5). Die Kabel der Wägezelle gehen zum HX711.
+5. **Display** von unten in den Rahmen des Deckels legen, Glas zum Fenster. Mit den beiden Klemmen und 2 × M3 × 8 festschrauben. Die Kabel laufen durch die Halter auf dem Boden zur Platine.
+6. **NFC-Leser** von unten in den Rahmen unter dem NFC-Symbol (rechts neben dem Display) legen, mit der flachen Rückseite (ohne Bauteile) zum Deckel. Die Stiftleiste zeigt zur offenen Rahmenseite Richtung Display. Mit zwei Tropfen Heißkleber fixieren und das Kabel zur Platine führen.
+7. **USB-C-Buchse:** die Buchse von innen in die Tasche der Rückwand setzen, bis sie außen bündig sitzt, und von außen mit den beiden beiliegenden Schrauben festziehen. Den Stecker der Verlängerung in den ESP32 stecken.
+8. **Deckel** aufsetzen – die Magnete ziehen ihn in Position, die Lippe zentriert ihn. Gummifüße in die Mulden unter dem Boden kleben.
+9. **Teller** auf die eckige Säule stecken. Er sitzt allein durch die Passung, kann sich nicht verdrehen und lässt sich zum Reinigen abnehmen.
+10. **Kalibrieren** mit dem Referenzgewicht in der Tellermitte.
+
+![Eingebaut](vorschau/innen.png)
+
+![Rückseite mit USB-C-Buchse](vorschau/usb_rueckseite.png)
+
+Hat dein Flansch andere Maße, stehen sie in `model.py` unter `USB_FLANGE`, `USB_FRONT`, `USB_SLOT` und `USB_HOLE_PITCH`. Die ESP32-Platine braucht eine USB-C-Buchse; bei Micro-USB eine Verlängerung „USB-C-Buchse auf Micro-USB-Stecker“ nehmen.
 
 ## So funktioniert das NFC-Lese-Feld
 
@@ -108,4 +120,4 @@ Ohne angeschlossenen Touch schaltet die Firmware ihn automatisch ab. Wichtig: SD
 python3 model.py
 ```
 
-Alle Maße stehen oben in der Datei unter PARAMETER, z. B. Gehäusegröße, Display-Maße, Lastzellen-Lochabstand, Tellergröße, Lage von Logo (`EMBLEM_C`) und NFC-Lese-Feld (`NFC_C`). Jedes Teil wird beim Erzeugen auf geschlossene, druckbare Flächen geprüft. `render.py` erzeugt die Vorschaubilder (braucht numpy und Pillow).
+Alle Maße stehen oben in der Datei unter PARAMETER, z. B. Gehäusegröße, Display-Maße, Lastzellen-Lochabstand, Magnete, USB-C-Buchse, Tellergröße, Lage von Logo (`EMBLEM_C`) und NFC-Lese-Feld (`NFC_C`). Jedes Teil wird beim Erzeugen auf geschlossene, druckbare Flächen geprüft. `render.py` erzeugt die Vorschaubilder (braucht numpy und Pillow).

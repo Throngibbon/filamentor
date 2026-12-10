@@ -31,8 +31,22 @@ CC = (PC[0], PC[1] - COLUMN_OFFSET)  # Mitte der Säule = freies Lastzellen-Ende
 # Lastzelle (Biegebalken 80 x 12,7 x 12,7 mm, 5 kg oder 10 kg)
 CELL_L, CELL_W = 80.0, 12.7
 CELL_HOLE_FROM_END, CELL_HOLE_PITCH = 5.0, 15.0      # Löcher je Ende: 5 mm vom Ende, 15 mm Abstand
-SCREW_SLOT_W = 5.4                  # Langloch für M4 oder M5
+SCREW_SLOT_W = 5.4                  # Langloch für M4 (Säule)
 PEDESTAL_H = 8.0
+# Unsichtbare Befestigung: Deckel hält mit Magneten, Wägezelle wird von oben verschraubt
+MAGNET_D, MAGNET_H = 6.0, 3.0       # Neodym-Scheibenmagnet 6 x 3 mm (8 Stück)
+MAG_FIT = 0.25                      # Spiel für Einpressen (Ø 6,25)
+NUT_AF, NUT_T = 8.0, 4.0            # M5-Mutter (Schlüsselweite, Höhe) – im Sockel eingeschoben
+M5_HOLE = 5.5
+MAG_GAP = MAGNET_H + 0.4            # Dom unter dem Deckel: Magnet bündig, 0,4 mm Boden darüber
+FOOT_D, FOOT_T = 10.5, 1.0
+# USB-C-Einbaubuchse hinten, von innen montiert (Flansch 25 x 8,1 mm, Buchse steht 1,2 mm vor, Löcher Ø 3,2 / 17 mm)
+USB_X, USB_Z = W / 2, 14.0          # Mitte der Buchse (x) und Höhe über der Unterkante
+USB_FLANGE = (25.0, 8.1)            # Flansch – liegt innen in einer Tasche
+USB_FRONT = 1.2                     # so weit steht die Buchse vor dem Flansch vor = Wandstärke an der Buchse
+USB_SLOT = (9.4, 3.7)               # Ausschnitt für die Buchse (9 x 3,4 mm)
+USB_HOLE_PITCH = 17.0               # Schraubenabstand
+USB_HOLE = 3.3                      # Durchgang für die beiliegenden Schrauben (von außen in den Flansch)
 
 # 2,8″-TFT (ILI9341, 320x240, SPI) – Modul mit roter Platine 86 x 50 mm
 PCB_L, PCB_W = 86.0, 50.0
@@ -117,25 +131,35 @@ def wordmark_width(text, unit, gap=1.4):
 # =========================================================== Unterteil
 def unterteil():
     b = []
-    slots = [stadium(x, CC[1], 9, SCREW_SLOT_W) for x in FIXED_HOLES]
-    b.append(extrude(rrect(0, 0, W, D, R), slots, 0, FLOOR))
+    # geschlossener Boden, unten nur vier flache Mulden für Gummifüße
+    feet = [circle(x, y, FOOT_D / 2, 32) for x, y in ((24, 24), (W - 24, 24), (24, D - 24), (W - 24, D - 24))]
+    b.append(extrude(rrect(0, 0, W, D, R), feet, 0, FOOT_T))
+    b.append(extrude(rrect(0, 0, W, D, R), [], FOOT_T, FLOOR))
     # Wände aus Geraden + Eckbögen; hinten Kabelkerbe (oben offen)
     z0, z1 = FLOOR, H
-    notch_x0, notch_x1, notch_d = W / 2 - 6, W / 2 + 6, 9.0
     b.append(box(R, 0, W - R, WALL, z0, z1))
-    b.append(box(R, D - WALL, notch_x0, D, z0, z1))
-    b.append(box(notch_x1, D - WALL, W - R, D, z0, z1))
-    b.append(box(notch_x0, D - WALL, notch_x1, D, z0, z1 - notch_d))
+    b += rueckwand(z0, z1)
     b.append(box(0, R, WALL, D - R, z0, z1))
     b.append(box(W - WALL, R, W, D - R, z0, z1))
     for cx, cy, a in ((R, R, 180), (W - R, R, 270), (W - R, D - R, 0), (R, D - R, 90)):
         b.append(extrude(arc_band(cx, cy, R - WALL, R, a, a + 90, 14), [], z0, z1))
-    # Schraubdome für den Deckel (M3 selbstschneidend)
+    # Eckpfosten mit Magnet oben – der Deckel sitzt ohne sichtbare Schrauben
+    mr = (MAGNET_D + MAG_FIT) / 2
     for x, y in CORNER_POSTS:
-        b.append(tube(x, y, 4.5, 1.35, z0, z1, 32))
-    # Lastzellen-Sockel (festes Ende)
-    ped = rrect(CELL_FIXED_END - 2.5, CC[1] - 12, CELL_FIXED_END + 27.5, CC[1] + 12, 3)
-    b.append(extrude(ped, slots, FLOOR, FLOOR + PEDESTAL_H))
+        b.append(cyl(x, y, 5.2, z0, z1 - MAG_GAP - MAGNET_H, 40))
+        b.append(tube(x, y, 5.2, mr, z1 - MAG_GAP - MAGNET_H, z1 - MAG_GAP, 40))
+    # Lastzellen-Sockel (festes Ende): M5 von oben durch die Zelle, Mutter seitlich eingeschoben
+    px0, px1, py0, py1 = CELL_FIXED_END - 2.5, CELL_FIXED_END + 27.5, CC[1] - 12, CC[1] + 12
+    holes = [circle(x, CC[1], M5_HOLE / 2, 24) for x in FIXED_HOLES]
+    nz0 = FLOOR + 2.0
+    nz1 = nz0 + NUT_T + 0.4
+    na = NUT_AF / 2 + 0.2
+    b.append(extrude(rrect(px0, py0, px1, py1, 3), holes, FLOOR, nz0))
+    xs = [px0] + [v for x in FIXED_HOLES for v in (x - na, x + na)] + [px1]
+    for i in range(0, len(xs), 2):          # Mutterschächte offen zur Vorderseite (-y)
+        b.append(box(xs[i], py0, xs[i + 1], py1, nz0, nz1))
+    b.append(box(px0, CC[1] + NUT_AF / 2 * 1.16 + 0.3, px1, py1, nz0, nz1))
+    b.append(extrude(rrect(px0, py0, px1, py1, 3), holes, nz1, FLOOR + PEDESTAL_H))
     # Abstandshalter für Lochrasterplatine 50 x 70 (M2,5 selbstschneidend)
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -145,6 +169,34 @@ def unterteil():
         b.append(box(150, y, 152, y + 6, FLOOR, FLOOR + 8))
         b.append(box(160, y, 162, y + 6, FLOOR, FLOOR + 8))
     return mesh_of(*b)
+
+
+def rueckwand(z0, z1):
+    """Rückwand mit USB-C-Einbaubuchse: innen eine Tasche für den Flansch, außen bleibt die Wand glatt
+    und die Buchse schließt bündig ab."""
+    out = []
+    fx0, fx1 = USB_X - USB_FLANGE[0] / 2 - 0.3, USB_X + USB_FLANGE[0] / 2 + 0.3
+    fz0, fz1 = USB_Z - USB_FLANGE[1] / 2 - 0.3, USB_Z + USB_FLANGE[1] / 2 + 0.3
+    sx0, sx1 = USB_X - USB_SLOT[0] / 2, USB_X + USB_SLOT[0] / 2
+    sz0, sz1 = USB_Z - USB_SLOT[1] / 2, USB_Z + USB_SLOT[1] / 2
+    hx = [USB_X - USB_HOLE_PITCH / 2, USB_X + USB_HOLE_PITCH / 2]
+    hr = USB_HOLE / 2
+    yi, ym, yo = D - WALL, D - USB_FRONT, D
+    out.append(box(R, yi, fx0, yo, z0, z1))
+    out.append(box(fx1, yi, W - R, yo, z0, z1))
+    out.append(box(fx0, yi, fx1, yo, z0, fz0))
+    out.append(box(fx0, yi, fx1, yo, fz1, z1))
+    # dünne Außenhaut vor der Tasche: Ausschnitt für die Buchse und zwei Schraublöcher
+    xs = sorted({fx0, fx1, sx0, sx1} | {h + d for h in hx for d in (-hr, hr)})
+    zs = sorted({fz0, fz1, sz0, sz1, USB_Z - hr, USB_Z + hr})
+    for i in range(len(xs) - 1):
+        for j in range(len(zs) - 1):
+            cx, cz = (xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2
+            in_slot = sx0 < cx < sx1 and sz0 < cz < sz1
+            in_hole = any(abs(cx - h) < hr for h in hx) and abs(cz - USB_Z) < hr
+            if not (in_slot or in_hole):
+                out.append(box(xs[i], ym, xs[i + 1], yo, zs[j], zs[j + 1]))
+    return out
 
 
 # =========================================================== Deckel
@@ -165,7 +217,7 @@ def deckel_parts(crop=None):
     nfc_marks = [arc_band(nx - 8.6, ny + 6.8, r0, r0 + 1.8, -45, 45, 18) for r0 in (2.0, 6.0, 10.0, 14.0)]
     nfc_glyphs = wordmark("NFC", nx - wordmark_width("NFC", unit) / 2, ny - 18.0, unit)
     nfc_area = rect(nx - PN532[0] / 2, ny - PN532[1] / 2, nx + PN532[0] / 2, ny + PN532[1] / 2)
-    corner_holes = [circle(x, y, 1.7, 24) for x, y in CORNER_POSTS]
+    corner_holes = []                       # keine Schrauben mehr: der Deckel hält mit Magneten
     plat_hole = rrect(CC[0] - COL / 2 - 5.5, CC[1] - COL / 2 - 5.5, CC[0] + COL / 2 + 5.5, CC[1] + COL / 2 + 5.5, 8)
 
     if crop:
@@ -207,6 +259,12 @@ def deckel_parts(crop=None):
         body.append(box(R + 8, D - lip1, W - R - 8, D - lip0, -lip_d, 0))
         body.append(box(lip0, R + 8, lip1, D - R - 8, -lip_d, 0))
         body.append(box(W - lip1, R + 8, W - lip0, D - R - 8, -lip_d, 0))
+    # Magnet-Dome über den Eckpfosten (Magnet von unten eingepresst, oben bleibt der Deckel geschlossen)
+    if not crop:
+        mr = (MAGNET_D + MAG_FIT) / 2
+        for x, y in CORNER_POSTS:
+            body.append(tube(x, y, 5.2, mr, -MAG_GAP, -MAG_GAP + MAGNET_H, 40))
+            body.append(cyl(x, y, 5.2, -MAG_GAP + MAGNET_H, 0, 40))
     fr_h = GLASS_T + PCB_T
     px0, py0 = DISP_C[0] - PCB_L / 2 - 0.3, DISP_C[1] - PCB_W / 2 - 0.3
     px1, py1 = DISP_C[0] + PCB_L / 2 + 0.3, DISP_C[1] + PCB_W / 2 + 0.3
