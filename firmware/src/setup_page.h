@@ -67,6 +67,11 @@ String setupPage(const String &note) {
   h += htmlEsc(cfg.name);
   h += F("“ · Firmware ");
   h += FW_VERSION;
+  { uint32_t up = millis() / 1000;
+    h += F(" · läuft seit ");
+    h += up >= 86400 ? String(up / 86400) + " d " : String("");
+    h += String(up / 3600 % 24) + " h " + String(up / 60 % 60) + " min · letzter Start: ";
+    h += resetReason(); }
   h += F("</div>");
   if (note.length()) { h += F("<div class='box ok'>"); h += htmlEsc(note); h += F("</div>"); }
   h += F("<div class=box><div class=big>");

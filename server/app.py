@@ -30,7 +30,7 @@ from urllib.parse import parse_qs, urlparse
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-VERSION = "1.6.1"
+VERSION = "1.6.2"
 import maintenance  # noqa: E402
 from maintenance import MaintError  # noqa: E402
 
@@ -315,7 +315,7 @@ def handle_report(r, ip):
             d["stableSince"] = time.time()
         d.update(w=num(r.get("w")), stable=stable, cal=bool(r.get("cal")), uid=uid,
                  payload=str(r.get("payload") or "")[:60], nfc=bool(r.get("nfc")), last=time.time(), ip=ip,
-                 fw=str(r.get("fw") or "")[:20])
+                 fw=str(r.get("fw") or "")[:20], up=int(num(r.get("up"))), rst=str(r.get("rst") or "")[:30])
         new_spool = resolve(uid, d["payload"])
         if d["w"] < MIN_WEIGHT_G or new_spool != d["spool"]:
             d["booked"] = False
@@ -859,7 +859,8 @@ def link_device(ip, server, name=""):
 def device_list():
     with lock:
         return [{"name": d["name"], "ip": d["ip"], "online": time.time() - d["last"] < OFFLINE_AFTER_S,
-                 "nfc": d["nfc"], "cal": d["cal"], "fw": d["fw"], "ota": d.get("ota", "")} for d in devices.values()]
+                 "nfc": d["nfc"], "cal": d["cal"], "fw": d["fw"], "ota": d.get("ota", ""),
+                 "up": d.get("up", 0), "rst": d.get("rst", "")} for d in devices.values()]
 
 
 backups = maintenance.Backups(con, lock, DATA_DIR, put_spool_rev)

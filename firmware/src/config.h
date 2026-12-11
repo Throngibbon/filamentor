@@ -1,7 +1,7 @@
 #pragma once
 // ===== Filamentor-Waage – Einstellungen =====
 
-#define FW_VERSION    "1.3.0"
+#define FW_VERSION    "1.3.1"
 
 // Voreinstellungen. Leer lassen, wenn du über den Webinstaller flashst:
 // WLAN fragt der Installer direkt ab, Server und Token stellst du danach auf der
@@ -35,6 +35,10 @@
 #define TFT_DC        2
 #define TFT_RST       4         // MOSI = GPIO 23, SCK = GPIO 18, LED an 3V3
 #define TFT_ROTATION  3         // 1 oder 3 – je nachdem, wie das Display im Deckel sitzt
+// SPI-Takt des Displays. 40 MHz (Standard der Bibliothek) ist über Steckkabel zu viel und führt zu
+// zeitweise leeren oder verrauschten Bildern – 16 MHz ist sicher und immer noch schnell genug.
+#define TFT_SPI_HZ    16000000
+#define TFT_HEAL_MS   60000     // so oft werden Display-Einstellungen erneut gesendet und alles neu gezeichnet
 // Touch des Displays (XPT2046): T_CLK = GPIO 18, T_DIN = GPIO 23, T_DO = GPIO 19, T_CS = TOUCH_CS, T_IRQ frei.
 // Ohne angeschlossenen Touch wird er automatisch abgeschaltet.
 #define USE_TOUCH     1

@@ -4,6 +4,7 @@
 // Datenbank, Weboberfläche und das automatische Buchen laufen auf dem NAS.
 
 #include <Arduino.h>
+#include <esp_system.h>
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include <Preferences.h>
@@ -170,6 +171,20 @@ void pollNfc() {
 // Kennung in der Firmware-Datei: daran erkennt der Server Variante und Version
 const char FW_ID[] = "FILAMENTOR-FW:waage:" FW_VERSION;
 
+// Grund des letzten Neustarts – hilft bei Aussetzern (z. B. „Spannungseinbruch“ = Netzteil/Kabel zu schwach)
+String resetReason() {
+  switch (esp_reset_reason()) {
+    case ESP_RST_POWERON: return "Einschalten";
+    case ESP_RST_SW: return "Neustart (Software)";
+    case ESP_RST_PANIC: return "Absturz";
+    case ESP_RST_INT_WDT: case ESP_RST_TASK_WDT: case ESP_RST_WDT: return "Watchdog";
+    case ESP_RST_BROWNOUT: return "Spannungseinbruch";
+    case ESP_RST_DEEPSLEEP: return "Tiefschlaf";
+    case ESP_RST_EXT: return "Reset-Taste";
+    default: return "unbekannt";
+  }
+}
+
 // Firmware-Update per WLAN (Befehl vom Server)
 bool otaPending = false;
 String otaId, otaUrl, otaVersion, otaMd5;
@@ -215,10 +230,12 @@ void report() {
   d["device"] = cfg.name;
   d["w"] = roundf(weight * 10) / 10; d["stable"] = stable; d["cal"] = calibrated;
   d["uid"] = curUid; d["payload"] = tagPayloadId; d["nfc"] = nfcOk; d["fw"] = FW_VERSION;
+  d["up"] = millis() / 1000; d["rst"] = resetReason();
   if (doneDoc.is<JsonArray>() && doneDoc.as<JsonArray>().size()) d["done"] = doneDoc.as<JsonArray>();
   String body; serializeJson(d, body);
 
   HTTPClient http;
+  http.setConnectTimeout(1000);   // NAS kurz weg: Anzeige und Waage nicht sekundenlang anhalten
   http.setTimeout(1500);
   http.begin(cfg.server + "/api/device/report");
   http.addHeader("Content-Type", "application/json");

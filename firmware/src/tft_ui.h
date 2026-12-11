@@ -82,7 +82,7 @@ void tftSplash() {
 }
 
 void tftBegin() {
-  tft.begin();
+  tft.begin(TFT_SPI_HZ);
   tft.setRotation(cfg.rot);
   tft.setTextWrap(false);                  // sonst springt zu langer Text an den linken Rand
   tftSplash();
@@ -248,12 +248,26 @@ void tftFooter() {
   tftText(&FreeSans9pt7b, 10, 233, isMsg ? C_ACC : C_MUTE, f, 300);
 }
 
+// Selbstheilung: Hat das Display durch eine Störung auf der Leitung seine Einstellungen verloren
+// (leeres, weißes oder verrauschtes Bild), stellt das die Anzeige spätestens nach TFT_HEAL_MS wieder her.
+// Ohne MISO-Leitung kann die Firmware den Zustand des Displays nicht abfragen, deshalb regelmäßig.
+void tftHeal() {
+  static const uint8_t pix = 0x55;                       // 16 Bit pro Pixel
+  tft.sendCommand(ILI9341_SLPOUT);
+  delay(5);
+  tft.sendCommand(ILI9341_PIXFMT, &pix, 1);
+  tft.setRotation(cfg.rot);
+  tft.sendCommand(ILI9341_DISPON);
+  lastHeader = lastSpoolSig = lastFooter = lastWeight = "";  // alles neu zeichnen, ohne den Schirm zu leeren
+}
+
 void drawTft() {
-  static uint32_t last = 0;
+  static uint32_t last = 0, lastHeal = 0;
   static bool first = true;
   if (millis() - last < 150) return;
   last = millis();
-  if (first) { tft.fillScreen(C_BG); first = false; }
+  if (first) { tft.fillScreen(C_BG); first = false; lastHeal = millis(); }
+  if (millis() - lastHeal > TFT_HEAL_MS) { lastHeal = millis(); tftHeal(); }
   tftHeader(false);
   tftWeight();
   tftSpool();
