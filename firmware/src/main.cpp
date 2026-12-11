@@ -373,7 +373,12 @@ void setup() {
 
   nfc.begin();
   uint32_t ver = nfc.getFirmwareVersion();
-  if (ver) { nfcOk = true; nfc.SAMConfig(); Serial.printf("PN532 Firmware %d.%d\n", (ver >> 16) & 0xFF, (ver >> 8) & 0xFF); }
+  if (ver) {
+    nfcOk = true; nfc.SAMConfig();
+    // Nur kurz suchen statt bis zum Timeout: das Funkfeld ist dann nur wenige ms an. Sonst zieht der
+    // Leser alle 300 ms für 50 ms viel Strom, die 3,3 V sacken ab und das Display flackert im Takt.
+    nfc.setPassiveActivationRetries(0x02); Serial.printf("PN532 Firmware %d.%d\n", (ver >> 16) & 0xFF, (ver >> 8) & 0xFF);
+  }
   else Serial.println("PN532 nicht gefunden – I2C-Modus (DIP-Schalter) und Verkabelung prüfen");
 
   startWifi();
