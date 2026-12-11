@@ -130,11 +130,50 @@ void finishWrite(bool ok, const String &msg) {
   writeCmdId = ""; writeSpool = ""; writeJson = "";
 }
 
+// I2C-Bus freigeben: Hält der NFC-Leser nach einem Neustart mitten in einer Übertragung SDA auf low,
+// antwortet er nicht mehr. Neun Takte auf SCL und eine Stop-Bedingung lösen das.
+void i2cRecover() {
+  pinMode(PIN_SDA, INPUT_PULLUP);
+  pinMode(PIN_SCL, OUTPUT_OPEN_DRAIN);
+  for (int i = 0; i < 9 && digitalRead(PIN_SDA) == LOW; i++) {
+    digitalWrite(PIN_SCL, LOW); delayMicroseconds(5);
+    digitalWrite(PIN_SCL, HIGH); delayMicroseconds(5);
+  }
+  pinMode(PIN_SDA, OUTPUT_OPEN_DRAIN);
+  digitalWrite(PIN_SDA, LOW); delayMicroseconds(5);
+  digitalWrite(PIN_SCL, HIGH); delayMicroseconds(5);
+  digitalWrite(PIN_SDA, HIGH); delayMicroseconds(5);
+  Wire.begin(PIN_SDA, PIN_SCL);
+}
+
+// NFC-Leser suchen – mehrere Versuche, weil er nach einem Neustart der Waage oft erst beim zweiten antwortet
+bool nfcInit(int tries = 4) {
+  for (int i = 0; i < tries && !nfcOk; i++) {
+    if (i) { i2cRecover(); delay(150); }
+    nfc.begin();
+    uint32_t ver = nfc.getFirmwareVersion();
+    if (!ver) continue;
+    nfcOk = true;
+    nfc.SAMConfig();
+    // Nur kurz suchen statt bis zum Timeout: das Funkfeld ist dann nur wenige ms an. Sonst zieht der
+    // Leser alle 300 ms für 50 ms viel Strom, die 3,3 V sacken ab und das Display flackert im Takt.
+    nfc.setPassiveActivationRetries(0x02);
+    Serial.printf("PN532 Firmware %d.%d\n", (ver >> 16) & 0xFF, (ver >> 8) & 0xFF);
+  }
+  if (!nfcOk) Serial.println("PN532 nicht gefunden – I2C-Modus (DIP-Schalter) und Verkabelung prüfen");
+  return nfcOk;
+}
+
 void pollNfc() {
   // Nach einem Gewichtssprung (Spule aufgelegt/abgenommen) den Leser 4 s lang schnell abfragen
   static float lastW = 0; static uint32_t fastUntil = 0; static uint8_t ndefRetry = 0;
   if (fabsf(weight - lastW) > 15.0f) { fastUntil = millis() + 4000; lastW = weight; }
-  if (!nfcOk || millis() - lastNfcPoll < (millis() < fastUntil ? 100u : 300u)) return;
+  if (!nfcOk) {                                 // Leser fehlt: alle 10 s erneut suchen
+    static uint32_t lastTry = 0;
+    if (millis() - lastTry > 10000) { lastTry = millis(); i2cRecover(); nfcInit(1); }
+    return;
+  }
+  if (millis() - lastNfcPoll < (millis() < fastUntil ? 100u : 300u)) return;
   lastNfcPoll = millis();
   uint8_t uid[7]; uint8_t len = 0;
   if (nfc.readPassiveTargetID(PN532_MIFARE_ISO14443A, uid, &len, 50)) {
@@ -371,15 +410,7 @@ void setup() {
   scale.set_scale(calFactor);
   if (off) scale.set_offset(off); else { scale.tare(15); prefs.putLong("offset", scale.get_offset()); }
 
-  nfc.begin();
-  uint32_t ver = nfc.getFirmwareVersion();
-  if (ver) {
-    nfcOk = true; nfc.SAMConfig();
-    // Nur kurz suchen statt bis zum Timeout: das Funkfeld ist dann nur wenige ms an. Sonst zieht der
-    // Leser alle 300 ms für 50 ms viel Strom, die 3,3 V sacken ab und das Display flackert im Takt.
-    nfc.setPassiveActivationRetries(0x02); Serial.printf("PN532 Firmware %d.%d\n", (ver >> 16) & 0xFF, (ver >> 8) & 0xFF);
-  }
-  else Serial.println("PN532 nicht gefunden – I2C-Modus (DIP-Schalter) und Verkabelung prüfen");
+  nfcInit();
 
   startWifi();
   setupWeb();
