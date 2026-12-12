@@ -1,19 +1,11 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-skin="hud">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Filamentor</title>
-<script>
-(function(){var SK={hud:'https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap',
- zauber:'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&display=swap'};
- window.setSkin=function(k,save){if(!SK[k])k='';var h=document.documentElement;if(k)h.setAttribute('data-skin',k);else h.removeAttribute('data-skin');
-  if(k&&!document.getElementById('skinFont')){var l=document.createElement('link');l.id='skinFont';l.rel='stylesheet';l.href=SK[k];document.head.appendChild(l)}
-  else if(k){document.getElementById('skinFont').href=SK[k]}
-  var m=document.querySelector('meta[name=theme-color]');if(m)m.content=k==='hud'?'#02070d':k==='zauber'?'#1a110b':'#111214';
-  if(save){try{localStorage.setItem('filamentor.skin',k)}catch(e){}}};
- var k='';try{k=localStorage.getItem('filamentor.skin')||''}catch(e){}setSkin(k);})();
-</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap">
+<script>try{localStorage.removeItem('filamentor.skin')}catch(e){}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="icon" type="image/png" href="/icon-192.png">
@@ -21,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Filamentor">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#111214">
+<meta name="theme-color" content="#02070d">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#111214);--card:light-dark(#fff,#1b1c1f);--ink:light-dark(#16171a,#ececea);--mute:light-dark(#62656c,#9a9da3);--line:light-dark(#e1e1dc,#2c2e32);--soft:light-dark(#ecece8,#24262a);--acc:#ff5a1f;--warn:light-dark(#c2410c,#ff8a5b);--ok:light-dark(#15803d,#4ade80);--band:#1b1d21;--bandInk:#f2f2ee}
@@ -289,19 +281,8 @@ dd .sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-righ
 
 
 /* 1.5.0 Auswahl Darstellung */
-.skinPick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.skinPick .note{grid-column:1/-1}
-.skinOpt{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:3px;background:var(--soft)}
-.skinOpt i{display:block;height:46px;border-radius:8px;margin-bottom:6px}
-.skinOpt b{font-size:14px}.skinOpt span{font-size:12px;opacity:.75}
-.skinOpt[aria-checked=true]{outline:2px solid var(--acc);outline-offset:1px}
-.skinOpt:focus-visible{outline:2px solid var(--acc)}
-.sk-std i{background:linear-gradient(135deg,#0d0e10 0 55%,#ff4d1a 55% 70%,#15171a 70%)}
-.sk-hud i{background:radial-gradient(circle at 30% 50%,transparent 14px,#3fd8ff 15px 16px,transparent 17px),repeating-linear-gradient(0deg,rgba(63,216,255,.15) 0 1px,transparent 1px 8px),#02070d}
-.sk-zauber i{background:radial-gradient(circle at 70% 50%,#7d1d1d 8px,transparent 9px),linear-gradient(135deg,#efe1bf,#d9c08a);border:1px solid #8a6a33}
-@media(max-width:600px){.skinPick{grid-template-columns:minmax(0,1fr)}}
-html[data-skin=hud]{background:#02070d}html[data-skin=zauber]{background:#140d08}
-/* ===== Designs: HUD und Zauberbuch (1.5.0) ===== */
+html[data-skin=hud]{background:#02070d}
+/* ===== Jarvis-Design (HUD), einziges Design ab 1.7.0 ===== */
 html[data-skin=hud]:root{--bg:#02070d;--card:rgba(8,28,40,.55);--ink:#d6f5ff;--mute:#7fb4c7;--line:rgba(64,214,255,.22);--soft:rgba(64,214,255,.06);
  --acc:#3fd8ff;--warn:#ffb547;--ok:#4dffb0;--disp:'Orbitron','Rajdhani',system-ui,sans-serif;--cy:#3fd8ff;--cyd:rgba(63,216,255,.45)}
 html[data-skin=hud] body{background:radial-gradient(1200px 700px at 30% -10%,rgba(30,140,200,.22),transparent 60%),radial-gradient(900px 600px at 100% 30%,rgba(20,90,140,.18),transparent 60%),
@@ -366,73 +347,6 @@ html[data-skin=hud] .x{background:transparent!important;border:1px solid var(--c
 html[data-skin=hud] .facts div,html[data-skin=hud] .act form,html[data-skin=hud] .steps li{background:rgba(63,216,255,.05)!important;border:1px solid var(--line);border-radius:2px!important}
 html[data-skin=hud] .facts b{font-family:'Orbitron',sans-serif!important;color:var(--cy)}
 html[data-skin=hud] .msg{color:var(--warn)!important}
-html[data-skin=zauber]:root{color-scheme:light;--bg:#1a110b;--card:#efe1bf;--ink:#2a1b10;--mute:#6b5236;--line:#b8995f;--soft:#e4d2a8;
- --acc:#7d1d1d;--warn:#9c2a12;--ok:#3f6b2a;--gold:#c9a24a;--gold2:#e8cf8a;--par:#efe1bf;--disp:'Cinzel',Georgia,serif}
-html[data-skin=zauber] body{background:radial-gradient(1200px 800px at 50% 20%,rgba(255,190,110,.12),transparent 60%),
- repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 7px),linear-gradient(180deg,#24170e,#140d08)!important;
- color:var(--par)!important;font-family:'IM Fell English',Georgia,serif!important;font-size:17px}
-html[data-skin=zauber] header{background:linear-gradient(180deg,#2b1a0f,#1d120a)!important;border-bottom:2px solid var(--gold)!important;box-shadow:0 2px 0 #5b3d1c,0 10px 30px rgba(0,0,0,.6)}
-html[data-skin=zauber] .brand h1{font:700 30px/1 'Cinzel Decorative','Cinzel',serif!important;letter-spacing:.08em!important;color:var(--gold2);text-shadow:0 1px 0 #5b3d1c,0 0 14px rgba(232,207,138,.35)}
-html[data-skin=zauber] .brand svg{filter:sepia(1) saturate(1.8) hue-rotate(-8deg) brightness(1.9) drop-shadow(0 0 6px rgba(232,207,138,.5))}
-html[data-skin=zauber] .tabs{background:transparent!important;border:1px solid #6b4a24;border-radius:6px!important}
-html[data-skin=zauber] .tabs button{font:700 14px 'Cinzel',serif!important;letter-spacing:.1em;color:#d9c08a!important}
-html[data-skin=zauber] .tabs button[aria-selected=true]{background:linear-gradient(180deg,#e9d6a6,#cfb172)!important;color:#2a1b10!important;box-shadow:inset 0 0 0 1px #8a6a33!important}
-html[data-skin=zauber] .btn{background:linear-gradient(180deg,#f3e7c9,#dcc797)!important;border:1px solid #8a6a33!important;color:#2a1b10!important;border-radius:4px!important;font:700 13px 'Cinzel',serif!important;letter-spacing:.06em;box-shadow:inset 0 1px 0 #fff8,0 2px 4px #0006}
-html[data-skin=zauber] .btn:hover{filter:brightness(1.06)}
-html[data-skin=zauber] .btn.pri,html[data-skin=zauber] .sbtns .btn.pri,html[data-skin=zauber] .tag .btn.pri{background:radial-gradient(circle at 35% 30%,#a8352c,#6e1717 70%)!important;border-color:#4a0f0f!important;color:var(--gold2)!important;text-shadow:0 1px 0 #2a0606;box-shadow:inset 0 0 0 2px rgba(232,207,138,.25),0 3px 6px #0008}
-html[data-skin=zauber] .scale{background:transparent!important;border-bottom:2px solid #5b3d1c!important}
-html[data-skin=zauber] .scaleIn{position:relative}
-html[data-skin=zauber] .scaleIn::before,html[data-skin=zauber] .scaleIn::after{content:'';position:absolute;left:0;top:50%;aspect-ratio:1;border-radius:50%;pointer-events:none;translate:-12% -50%}
-html[data-skin=zauber] .scaleIn::before{width:min(50vw,500px);border:1px solid rgba(201,162,74,.45);box-shadow:0 0 0 10px transparent,0 0 0 11px rgba(201,162,74,.25);
- background:repeating-conic-gradient(rgba(201,162,74,.55) 0 .6deg,transparent .6deg 10deg);-webkit-mask:radial-gradient(circle,transparent 88%,#000 88.5%,#000 93%,transparent 93.5%);mask:radial-gradient(circle,transparent 88%,#000 88.5%,#000 93%,transparent 93.5%);animation:astro 90s linear infinite}
-html[data-skin=zauber] .scaleIn::after{width:min(36vw,360px);border:1px dashed rgba(201,162,74,.35);translate:4% -50%;animation:astro 140s linear infinite reverse}
-@keyframes astro{to{rotate:360deg}}
-@media(prefers-reduced-motion:reduce){html[data-skin=zauber] .scaleIn::before,html[data-skin=zauber] .scaleIn::after{animation:none}}
-html[data-skin=zauber] .scaleIn>*{position:relative;z-index:1}
-html[data-skin=zauber] .read b{font:700 clamp(58px,8vw,124px)/.95 'Cinzel',serif!important;letter-spacing:.02em!important;color:var(--gold2);text-shadow:0 2px 0 #5b3d1c,0 0 26px rgba(255,190,110,.45);padding-bottom:.08em!important}
-html[data-skin=zauber] .read span{font:500 22px 'IM Fell English',serif!important;color:var(--gold);opacity:.9}
-html[data-skin=zauber] .stab{font-style:italic;color:#d9c08a}
-html[data-skin=zauber] .dot{background:#5b3d1c!important}
-html[data-skin=zauber] .dot.on{background:#e8cf8a!important;box-shadow:0 0 12px #ffcf6b!important}
-html[data-skin=zauber] .spool,html[data-skin=zauber] .panel,html[data-skin=zauber] .printer,html[data-skin=zauber] .tag,html[data-skin=zauber] .emptyState,html[data-skin=zauber] .mbox,html[data-skin=zauber] .sheet,html[data-skin=zauber] .slot,html[data-skin=zauber] .kpi{background:radial-gradient(120% 90% at 50% 40%,#f5ead0 0%,#e9d7ab 70%,#d9c08a 100%)!important;color:var(--ink)!important;
- border:1px solid #8a6a33!important;border-radius:6px!important;box-shadow:inset 0 0 0 3px #f5ead0,inset 0 0 0 4px #b8995f,inset 0 0 40px rgba(120,80,30,.25),0 6px 18px rgba(0,0,0,.45)!important}
-html[data-skin=zauber] .spool:hover{transform:translateY(-2px) rotate(-.3deg);box-shadow:inset 0 0 0 3px #f5ead0,inset 0 0 0 4px #b8995f,inset 0 0 40px rgba(120,80,30,.25),0 10px 26px rgba(0,0,0,.6)!important}
-html[data-skin=zauber] .spool .n{font:700 20px/1.1 'Cinzel',serif!important;color:#2a1b10}
-html[data-skin=zauber] .spool .w{font:700 27px/1 'Cinzel',serif!important;color:#6e1717}
-html[data-skin=zauber] .spool .w small,html[data-skin=zauber] .spool .t,html[data-skin=zauber] .spool .loc,html[data-skin=zauber] .note,html[data-skin=zauber] .kpi span,html[data-skin=zauber] .tag p,html[data-skin=zauber] .tag .sub{color:var(--mute)!important;font-family:'IM Fell English',serif!important}
-html[data-skin=zauber] .spool .t{font-style:italic}
-html[data-skin=zauber] .kpis{background:transparent!important;gap:12px!important;padding:16px max(4vw,16px);border-bottom:2px solid #5b3d1c!important}
-html[data-skin=zauber] .kpi b{font:700 clamp(22px,2.4vw,34px)/1 'Cinzel',serif!important;color:#2a1b10!important;white-space:nowrap}
-html[data-skin=zauber] .kpi span{font-size:14px!important;font-style:italic}
-html[data-skin=zauber] .kpi.alert b{color:#7d1d1d!important}
-html[data-skin=zauber] .kpiBtn[aria-pressed=true]{box-shadow:inset 0 0 0 3px #f5ead0,inset 0 0 0 5px #7d1d1d,0 6px 18px rgba(0,0,0,.45)!important}
-html[data-skin=zauber] .lowBar,html[data-skin=zauber] .nfcBar{background:linear-gradient(180deg,#f3e7c9,#e2cc98)!important;border:1px solid #8a6a33!important;color:#2a1b10!important;border-radius:4px!important;font-family:'IM Fell English',serif}
-html[data-skin=zauber] .lowBar b,html[data-skin=zauber] .nfcBar b{color:#7d1d1d!important;font-family:'Cinzel',serif}
-html[data-skin=zauber] .chip{background:transparent!important;border:1px solid #8a6a33!important;color:#d9c08a!important;font:700 12px 'Cinzel',serif!important;letter-spacing:.08em;border-radius:4px!important}
-html[data-skin=zauber] .chip[aria-pressed=true]{background:linear-gradient(180deg,#e9d6a6,#cfb172)!important;color:#2a1b10!important}
-html[data-skin=zauber] .bar input[type=search],html[data-skin=zauber] .bar select,html[data-skin=zauber] input.f,html[data-skin=zauber] select.f,html[data-skin=zauber] textarea.f,html[data-skin=zauber] .in input{background:#f3e7c9!important;border:1px solid #8a6a33!important;color:#2a1b10!important;border-radius:4px!important;font-family:'IM Fell English',serif!important;font-size:16px!important}
-html[data-skin=zauber] .bar label{color:#d9c08a}
-html[data-skin=zauber] .tag h2,html[data-skin=zauber] .phead h2,html[data-skin=zauber] .ptop h3,html[data-skin=zauber] .panel h3,html[data-skin=zauber] .emptyState h2,html[data-skin=zauber] .sheet h2{font-family:'Cinzel',serif!important;font-weight:700!important;color:#4a1010!important;letter-spacing:.04em!important}
-html[data-skin=zauber] .phead h2{color:var(--gold2)!important;text-shadow:0 1px 0 #5b3d1c}
-html[data-skin=zauber] .panel h3::after,html[data-skin=zauber] .sheet h2::after{content:' ❦';color:#8a6a33;font-size:.7em}
-html[data-skin=zauber] .badge{background:#7d1d1d!important;color:#f3e2b6!important;border-radius:3px!important;font-family:'Cinzel',serif;font-size:10.5px!important;letter-spacing:.05em}
-html[data-skin=zauber] .badge.nfc{background:#3f6b2a!important}
-html[data-skin=zauber] .badge.inslot{background:#4a3520!important;color:#e8cf8a!important}
-html[data-skin=zauber] .badge.weigh{background:#4a2d5c!important}
-html[data-skin=zauber] .conn{font-family:'Cinzel',serif!important;font-size:11px!important;border:1px solid currentColor;background:rgba(0,0,0,.25)!important}
-html[data-skin=zauber] .conn.on{color:#e8cf8a!important}
-html[data-skin=zauber] .conn.none{color:#bfa678!important}
-html[data-skin=zauber] .r .tr{background:#d9c08a!important}
-html[data-skin=zauber] .r .tr i{background:#6e1717!important}
-html[data-skin=zauber] .toast{background:radial-gradient(circle at 30% 30%,#a8352c,#6e1717)!important;color:var(--gold2)!important;border:1px solid #4a0f0f;font-family:'Cinzel',serif;border-radius:6px!important}
-html[data-skin=zauber] .ov{background:rgba(10,6,3,.78)!important}
-html[data-skin=zauber] .x{background:#7d1d1d!important;color:var(--gold2)!important;border-radius:50%!important}
-html[data-skin=zauber] .facts div,html[data-skin=zauber] .act form,html[data-skin=zauber] .steps li{background:rgba(255,250,235,.5)!important;border:1px solid #b8995f;border-radius:4px!important}
-html[data-skin=zauber] .facts b{font-family:'Cinzel',serif!important;color:#6e1717}
-html[data-skin=zauber] .msg{color:#e8b07a!important;font-style:italic}
-html[data-skin=zauber] .meta dt{color:#6b5236}
-html[data-skin=zauber] .meta dd{color:#2a1b10}
-html[data-skin=zauber] a{color:#7d1d1d}
 
 /* Protokoll */
 .evPanel{margin:0 0 16px;cursor:pointer;padding:14px 18px;transition:border-color .15s}
@@ -673,7 +587,6 @@ $('#setBtn').addEventListener('click',async()=>{
    <label class="full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="autoBook" ${s.autoBook?'checked':''}> Automatisch buchen, wenn bekannte Spule stabil auf der Waage liegt</label>
    <label>Mindeständerung zum Buchen (g)<input class="f" type="number" name="minDelta" min="0" max="100" value="${esc(s.minDelta)}"></label>
   </div><div class="btns" style="margin-bottom:22px"><button class="btn pri">Speichern</button></div></form>
-  <h3>Darstellung</h3><div class="mbox skinPick" role="radiogroup" aria-label="Darstellung">${[['','Standard','Dunkel mit Orange'],['hud','HUD','Hologramm in Cyan'],['zauber','Zauberbuch','Pergament und Gold']].map(([k,n,d])=>`<button type="button" class="skinOpt sk-${k||'std'}" role="radio" aria-checked="${(document.documentElement.dataset.skin||'')===k}" data-skin-pick="${k}"><i aria-hidden="true"></i><b>${n}</b><span>${d}</span></button>`).join('')}<p class="note" style="margin:10px 0 0">Gilt für dieses Gerät bzw. diesen Browser.</p></div>
   <h3>Waagen</h3><div class="mbox" id="scBox">${scalesHtml(s)}</div>
   <h3>Leerspulen für Refills</h3><div class="mbox" id="tareBox">${tareBox(s.tarePresets||[])}</div>
   <h3>Open Filament Database</h3><div class="mbox" id="ofdBox"><p class="note">Lade …</p></div>
@@ -1188,10 +1101,6 @@ document.addEventListener('click',async e=>{
   if(b.dataset.t==='save'){try{await api('/api/settings',{tarePresets:l});tarePresets=null;toast('Leerspulen gespeichert')}catch(err){toast(err.message)}}
 });
 
-/* ---- 1.5.0: Darstellung ---- */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-skin-pick]');if(!b)return;e.preventDefault();
-  setSkin(b.dataset.skinPick,true);document.querySelectorAll('[data-skin-pick]').forEach(x=>x.setAttribute('aria-checked',x===b));
-  toast('Darstellung: '+b.querySelector('b').textContent)});
 
 // ---------- Protokoll (data/protokoll.db, älteste Einträge fallen erst bei 100 GB weg) ----------
 let events=[],evTotal=0,evF={days:'30',dir:'',src:'',q:''},evRes=null,evMore=[],evQt;

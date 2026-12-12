@@ -9,7 +9,6 @@
 struct Cfg {
   String ssid, pass, server, token, name;
   int rot = TFT_ROTATION;
-  int skin = 0;                 // Darstellung: 0 = Standard, 1 = HUD (Jarvis)
 } cfg;
 
 extern Preferences prefs;
@@ -23,7 +22,6 @@ void loadCfg() {
   cfg.token = prefs.getString("token", DEVICE_TOKEN);
   cfg.name = prefs.getString("name", DEVICE_NAME);
   cfg.rot = prefs.getInt("rot", TFT_ROTATION);
-  cfg.skin = prefs.getInt("skin", 0);
   if (cfg.server.endsWith("/")) cfg.server.remove(cfg.server.length() - 1);
 }
 
@@ -34,7 +32,7 @@ void saveCfg() {
   prefs.putString("token", cfg.token);
   prefs.putString("name", cfg.name);
   prefs.putInt("rot", cfg.rot);
-  prefs.putInt("skin", cfg.skin);
+  prefs.remove("skin");
 }
 
 bool cfgComplete() { return cfg.server.startsWith("http"); }
@@ -55,17 +53,23 @@ extern String curUid;
 
 String setupPage(const String &note) {
   String h;
-  h.reserve(4200);
+  h.reserve(5200);
   h += F("<!DOCTYPE html><html lang=de><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
          "<title>Filamentor-Waage</title><style>"
-         "body{margin:0;background:#0d0e10;color:#ede9e1;font:16px/1.5 system-ui,sans-serif}"
+         "body{margin:0;background:#02070d radial-gradient(circle,#0a2836 1px,transparent 1.5px) 0 0/16px 16px;color:#dcf8ff;font:16px/1.5 system-ui,sans-serif}"
          "main{max-width:520px;margin:0 auto;padding:24px 18px}"
-         "h1{font:900 34px/1 Impact,'Arial Narrow',sans-serif;letter-spacing:.04em;margin:0 0 4px}"
-         ".m{color:#a7abb3;font-size:14px}.box{background:#15171a;border:1px solid #26292e;border-radius:14px;padding:16px;margin:16px 0}"
-         "label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}"
-         "input,select{width:100%;box-sizing:border-box;min-height:44px;border:1px solid #2a2d32;background:#0f1012;color:#ede9e1;border-radius:10px;padding:8px 10px;font-size:16px}"
-         "button{margin-top:16px;width:100%;min-height:48px;border:0;border-radius:10px;background:#ff4d1a;color:#0d0e10;font-weight:800;font-size:16px}"
-         ".big{font:900 44px/1 Impact,'Arial Narrow',sans-serif}.ok{color:#3ddc84}.bad{color:#ff8a5b}"
+         "h1{font:700 26px/1 ui-monospace,Consolas,monospace;letter-spacing:.3em;color:#00e5ff;text-shadow:0 0 12px rgba(0,229,255,.6);margin:0 0 6px}"
+         ".m{color:#7fb4c7;font-size:14px}.box{background:rgba(6,24,34,.8);border:1px solid rgba(0,229,255,.25);border-radius:3px;padding:16px;margin:16px 0;"
+         "box-shadow:inset 0 0 24px rgba(0,229,255,.05)}"
+         "b{font-family:ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#00e5ff}"
+         "label{display:block;font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:#7fb4c7;margin:12px 0 4px}"
+         "input,select{width:100%;box-sizing:border-box;min-height:44px;border:1px solid #005a73;background:#03111a;color:#dcf8ff;border-radius:2px;padding:8px 10px;font-size:16px}"
+         "input:focus,select:focus{outline:1px solid #00e5ff;box-shadow:0 0 10px rgba(0,229,255,.35)}"
+         "button{margin-top:16px;width:100%;min-height:48px;border:1px solid #00e5ff;border-radius:0;background:rgba(0,229,255,.18);color:#eafcff;"
+         "font:700 15px ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;"
+         "clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}"
+         "button:hover{background:rgba(0,229,255,.3)}"
+         ".big{font:700 44px/1 ui-monospace,Consolas,monospace;color:#dcf8ff;text-shadow:0 0 14px rgba(0,229,255,.6)}.ok{color:#3cffaa}.bad{color:#ffaa28}"
          "</style></head><body><main><h1>FILAMENTOR</h1><div class=m>Waage „");
   h += htmlEsc(cfg.name);
   h += F("“ · Firmware ");
@@ -97,11 +101,7 @@ String setupPage(const String &note) {
   if (cfg.rot == 3) h += F(" selected");
   h += F(">normal</option><option value=1");
   if (cfg.rot == 1) h += F(" selected");
-  h += F(">um 180° gedreht</option></select><label for=skin>Darstellung</label><select id=skin name=skin><option value=0");
-  if (cfg.skin != 1) h += F(" selected");
-  h += F(">Standard (Orange)</option><option value=1");
-  if (cfg.skin == 1) h += F(" selected");
-  h += F(">HUD (Jarvis, Cyan)</option></select>"
+  h += F(">um 180° gedreht</option></select>"
          "<label for=ssid>WLAN-Name</label><input id=ssid name=ssid value='");
   h += htmlEsc(cfg.ssid);
   h += F("'><label for=pass>WLAN-Passwort (leer lassen = unverändert)</label><input id=pass name=pass type=password autocomplete=new-password>"
@@ -132,7 +132,6 @@ void setupWeb() {
       if (r != cfg.rot) { prefs.remove("tcal"); prefs.putBool("tskip", false); }   // gedreht: Touch neu einrichten
       cfg.rot = r;
     }
-    if (web.hasArg("skin")) cfg.skin = web.arg("skin").toInt() == 1 ? 1 : 0;
     if (web.hasArg("ssid") && web.arg("ssid").length()) cfg.ssid = web.arg("ssid");
     if (web.hasArg("pass") && web.arg("pass").length()) cfg.pass = web.arg("pass");
     cfg.server.trim();
