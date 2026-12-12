@@ -84,6 +84,8 @@ CELL_FIXED_END = CELL_FREE_END - CELL_L
 FIXED_HOLES = [CELL_FIXED_END + CELL_HOLE_FROM_END, CELL_FIXED_END + CELL_HOLE_FROM_END + CELL_HOLE_PITCH]
 FREE_HOLES = [CC[0] - CELL_HOLE_PITCH / 2, CC[0] + CELL_HOLE_PITCH / 2]
 COL = 30.0                          # Säulenquerschnitt (quadratisch – der Teller kann sich nicht verdrehen)
+COL_FIT = 0.5                       # Spiel je Seite zwischen Säule und Teller-Aufnahme (vorher 0,3 – zu stramm)
+LEAD_IN = 1.0                       # Einführschräge: Aufnahme unten und Säule oben je 1 mm größer bzw. kleiner
 CELL_BOTTOM = FLOOR + PEDESTAL_H
 CELL_TOP = CELL_BOTTOM + CELL_W
 CORNER_POSTS = [(9.0, 9.0), (W - 9.0, 9.0), (9.0, D - 9.0), (W - 9.0, D - 9.0)]
@@ -304,13 +306,16 @@ def saeule():
     h = DISC_BOTTOM - CELL_TOP
     half, wall = COL / 2, 3.0
     b = [extrude(rrect(-half, -half, half, half, 3), [stadium(x - CC[0], 0, 8, SCREW_SLOT_W) for x in FREE_HOLES], 0, 4)]
-    # Wände; +y-Wand mit Kabelschlitz oben (zum NFC-Leser) und unten (ins Gehäuse)
-    b.append(box(-half, -half, half, -half + wall, 4, h))
-    b.append(box(-half, -half + wall, -half + wall, half - wall, 4, h))
-    b.append(box(half - wall, -half + wall, half, half - wall, 4, h))
+    # Wände; +y-Wand mit Kabelschlitz oben (zum NFC-Leser) und unten (ins Gehäuse).
+    # Die obersten 2 mm sind außen schmaler (in zwei Stufen) – so findet die Säule leicht in den Teller.
     slot = 5.0
-    b.append(box(-half, half - wall, -slot, half, 4, h))
-    b.append(box(slot, half - wall, half, half, 4, h))
+    for z0, z1, d in ((4, h - 2, 0.0), (h - 2, h - 1, LEAD_IN / 2), (h - 1, h, LEAD_IN)):
+        o, w2 = half - d, wall - d
+        b.append(box(-o, -o, o, -o + w2, z0, z1))
+        b.append(box(-o, -o + w2, -o + w2, o - w2, z0, z1))
+        b.append(box(o - w2, -o + w2, o, o - w2, z0, z1))
+        b.append(box(-o, o - w2, -slot, o, z0, z1))
+        b.append(box(slot, o - w2, o, o, z0, z1))
     b.append(box(-slot, half - wall, slot, half, 14, h - 10))      # Steg zwischen den beiden Schlitzen
     return mesh_of(*b), h
 
@@ -329,8 +334,11 @@ def teller_parts():
     body.append(extrude(circle(0, 0, ring_i, 180), [], DISC_T - INLAY, DISC_T))
     inlay.append(extrude(circle(0, 0, ring_o, 180), [circle(0, 0, ring_i, 180)], DISC_T - INLAY, DISC_T))
     # Aufnahme für die quadratische Säule
-    i, w = COL / 2 + 0.3, 3.0
-    body.append(extrude(rrect(-i - w, -i - w, i + w, i + w, 4), [rect(-i, -i, i, i)], -10, 0))
+    i, w = COL / 2 + COL_FIT, 3.0
+    body.append(extrude(rrect(-i - w, -i - w, i + w, i + w, 4), [rect(-i, -i, i, i)], -8, 0))
+    # Einführschräge am offenen Ende der Aufnahme (zwei Stufen)
+    body.append(extrude(rrect(-i - w, -i - w, i + w, i + w, 4), [rect(-i - LEAD_IN / 2, -i - LEAD_IN / 2, i + LEAD_IN / 2, i + LEAD_IN / 2)], -9, -8))
+    body.append(extrude(rrect(-i - w, -i - w, i + w, i + w, 4), [rect(-i - LEAD_IN, -i - LEAD_IN, i + LEAD_IN, i + LEAD_IN)], -10, -9))
     for k in range(6):
         a = 30 + 60 * k
         ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
