@@ -35,7 +35,7 @@ Alle Teile passen auf ein 256-mm-Bett (Bambu X1/P1/P2S/X2D, Creality K2).
 ## Drucken
 
 - PLA oder PETG, 0,2 mm Schichthöhe, 3 Wände, 15 % Füllung. **Stützen sind nicht nötig.**
-- **Farbig (empfohlen):** Nach dem Öffnen besteht der Deckel aus zwei Teilen: „Deckel“ und „Einleger Akzentfarbe“. In Bambu Studio/OrcaSlicer das Teil in der Objektliste anklicken und ihm das orange Filament zuweisen. Beim Teller genauso mit dem „Akzentring“. Die Einleger sind 1 mm tief. Der Farbwechsel findet also nur in den ersten 5 Schichten statt, das spart Spülmaterial.
+- **Farbig (empfohlen):** Nach dem Öffnen besteht der Deckel aus zwei Teilen: „Deckel“ und „Einleger Akzentfarbe“. In Bambu Studio/OrcaSlicer das Teil in der Objektliste anklicken und ihm das Akzent-Filament zuweisen (z. B. Teal im Makita-Blau #008C95, Gehäuse und Teller in Grau). Beim Teller genauso mit dem „Akzentring“. Die Einleger sind 1 mm tief. Der Farbwechsel findet also nur in den ersten 5 Schichten statt, das spart Spülmaterial.
 - **Einfarbig:** einfach so drucken, Einleger und Deckel verschmelzen.
 - Bambu Studio meldet beim Öffnen evtl., dass die Datei aus einem anderen Programm stammt. Das ist harmlos, es wird nur die Geometrie geladen.
 
