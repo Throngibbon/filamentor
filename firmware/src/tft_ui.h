@@ -16,10 +16,10 @@ Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
 GFXcanvas16 *wCanvas = nullptr;            // flimmerfreie Gewichtsanzeige
 
 static inline uint16_t rgb(uint8_t r, uint8_t g, uint8_t b) { return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3); }
-// Farben: Nachtblau, Cyan, feines Punktraster
-const uint16_t C_BG = rgb(2, 8, 14), C_CARD = rgb(6, 24, 34), C_LINE = rgb(0, 90, 115), C_INK = rgb(220, 248, 255),
-               C_MUTE = rgb(0, 150, 180), C_ACC = rgb(0, 229, 255), C_OK = rgb(60, 255, 170), C_TRACK = rgb(12, 38, 50),
-               C_WARN = rgb(255, 170, 40), C_GRID = rgb(10, 40, 54);
+// Farben: Makita-Blau (#008C95) auf Schwarz, feines Punktraster
+const uint16_t C_BG = rgb(2, 8, 14), C_CARD = rgb(10, 30, 32), C_LINE = rgb(0, 80, 86), C_INK = rgb(226, 242, 243),
+               C_MUTE = rgb(120, 175, 178), C_ACC = rgb(0, 140, 149), C_OK = rgb(60, 220, 140), C_TRACK = rgb(18, 40, 42),
+               C_WARN = rgb(255, 170, 40), C_GRID = rgb(16, 38, 40);
 
 uint16_t hex565(const String &h) {
   if (h.length() < 7) return C_MUTE;
