@@ -9,6 +9,7 @@
 struct Cfg {
   String ssid, pass, server, token, name;
   int rot = TFT_ROTATION;
+  int skin = 0;                 // Darstellung: 0 = Standard, 1 = HUD (Jarvis)
 } cfg;
 
 extern Preferences prefs;
@@ -22,6 +23,7 @@ void loadCfg() {
   cfg.token = prefs.getString("token", DEVICE_TOKEN);
   cfg.name = prefs.getString("name", DEVICE_NAME);
   cfg.rot = prefs.getInt("rot", TFT_ROTATION);
+  cfg.skin = prefs.getInt("skin", 0);
   if (cfg.server.endsWith("/")) cfg.server.remove(cfg.server.length() - 1);
 }
 
@@ -32,6 +34,7 @@ void saveCfg() {
   prefs.putString("token", cfg.token);
   prefs.putString("name", cfg.name);
   prefs.putInt("rot", cfg.rot);
+  prefs.putInt("skin", cfg.skin);
 }
 
 bool cfgComplete() { return cfg.server.startsWith("http"); }
@@ -94,7 +97,11 @@ String setupPage(const String &note) {
   if (cfg.rot == 3) h += F(" selected");
   h += F(">normal</option><option value=1");
   if (cfg.rot == 1) h += F(" selected");
-  h += F(">um 180° gedreht</option></select>"
+  h += F(">um 180° gedreht</option></select><label for=skin>Darstellung</label><select id=skin name=skin><option value=0");
+  if (cfg.skin != 1) h += F(" selected");
+  h += F(">Standard (Orange)</option><option value=1");
+  if (cfg.skin == 1) h += F(" selected");
+  h += F(">HUD (Jarvis, Cyan)</option></select>"
          "<label for=ssid>WLAN-Name</label><input id=ssid name=ssid value='");
   h += htmlEsc(cfg.ssid);
   h += F("'><label for=pass>WLAN-Passwort (leer lassen = unverändert)</label><input id=pass name=pass type=password autocomplete=new-password>"
@@ -125,6 +132,7 @@ void setupWeb() {
       if (r != cfg.rot) { prefs.remove("tcal"); prefs.putBool("tskip", false); }   // gedreht: Touch neu einrichten
       cfg.rot = r;
     }
+    if (web.hasArg("skin")) cfg.skin = web.arg("skin").toInt() == 1 ? 1 : 0;
     if (web.hasArg("ssid") && web.arg("ssid").length()) cfg.ssid = web.arg("ssid");
     if (web.hasArg("pass") && web.arg("pass").length()) cfg.pass = web.arg("pass");
     cfg.server.trim();
