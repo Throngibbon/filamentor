@@ -60,9 +60,13 @@ BEZEL = 5.0                         # Breite des farbigen Display-Rahmens
 EMBLEM_C = (33.0, 48.0)            # App-Logo links neben dem Display
 NFC_C = (167.0, 48.0)               # NFC-Symbol rechts = Lese-Feld (PN532 sitzt direkt darunter)
 
-# Platine 50 x 70 mm (Lochraster) für ESP32 + HX711
-PERF_C = (157.0, 140.0)
-PERF_PITCH = (46.0, 66.0)           # Lochabstand der Befestigungslöcher
+# ESP32-Terminal-Adapter (38 Pin, Schraubklemmen, 63 x 78 mm) – ESP32 steckt obenauf, USB zeigt nach hinten
+ADAPTER = (63.0, 78.0)              # Breite (x) x Länge (y) der Platine
+ADAPTER_C = (159.5, 145.0)          # Mitte im Unterteil (rechts neben der Wägezelle, hinter den Kabelbügeln)
+ADAPTER_PITCH = (56.0, 71.0)        # Lochabstand der 4 Befestigungslöcher (Ø 3 mm, 3,5 mm vom Rand) – nachmessen!
+ADAPTER_POST_H = 6.0                # Höhe der Schraubdome (Platz für Lötstellen unter der Platine)
+# HX711-Modul (ca. 34 x 21 mm) in einer flachen Mulde hinter dem Adapter, mit Klebepad oder Heißkleber
+HX_C, HX_SIZE = (158.0, 204.0), (34.0, 21.0)
 
 # Teller
 DISC_R = 75.0                       # Ø150 – Spulen (Ø200) stehen mit dem Flansch sicher darauf
@@ -160,10 +164,16 @@ def unterteil():
         b.append(box(xs[i], py0, xs[i + 1], py1, nz0, nz1))
     b.append(box(px0, CC[1] + NUT_AF / 2 * 1.16 + 0.3, px1, py1, nz0, nz1))
     b.append(extrude(rrect(px0, py0, px1, py1, 3), holes, nz1, FLOOR + PEDESTAL_H))
-    # Abstandshalter für Lochrasterplatine 50 x 70 (M2,5 selbstschneidend)
+    # Schraubdome für den ESP32-Terminal-Adapter (M3 x 8 selbstschneidend, Kernloch 2,6 mm)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            b.append(tube(PERF_C[0] + sx * PERF_PITCH[0] / 2, PERF_C[1] + sy * PERF_PITCH[1] / 2, 3.2, 1.1, FLOOR, FLOOR + 6, 24))
+            b.append(tube(ADAPTER_C[0] + sx * ADAPTER_PITCH[0] / 2, ADAPTER_C[1] + sy * ADAPTER_PITCH[1] / 2, 3.6, 1.3,
+                          FLOOR, FLOOR + ADAPTER_POST_H, 32))
+    # Rahmen für das HX711-Modul (2 mm hohe Leisten, an den Schmalseiten offen für die Kabel)
+    hx0, hx1 = HX_C[0] - HX_SIZE[0] / 2 - 0.4, HX_C[0] + HX_SIZE[0] / 2 + 0.4
+    hy0, hy1 = HX_C[1] - HX_SIZE[1] / 2 - 0.4, HX_C[1] + HX_SIZE[1] / 2 + 0.4
+    b.append(box(hx0 + 4, hy0 - 1.6, hx1 - 4, hy0, FLOOR, FLOOR + 2.5))
+    b.append(box(hx0 + 4, hy1, hx1 - 4, hy1 + 1.6, FLOOR, FLOOR + 2.5))
     # Kabelführung Display → Platine: zwei kleine Bügel auf dem Boden
     for y in (86.0, 98.0):
         b.append(box(150, y, 152, y + 6, FLOOR, FLOOR + 8))

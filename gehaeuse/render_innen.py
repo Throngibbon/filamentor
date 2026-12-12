@@ -13,37 +13,43 @@ def wire(pts, z, d=1.3):
     return out
 
 def innen():
-    px, py = M.PERF_C
-    z0 = M.FLOOR + 6                                     # Oberkante Abstandshalter
-    perf = geo.box(px - 25, py - 35, px + 25, py + 35, z0, z0 + 1.6)
-    hdr = [geo.box(px - 13.5, py - 26, px - 11, py + 26, z0 + 1.6, z0 + 10.1), geo.box(px + 4, py - 26, px + 6.5, py + 26, z0 + 1.6, z0 + 10.1)]
-    esp = geo.box(px - 15, py - 27.5, px + 8, py + 27.5, z0 + 10.1, z0 + 11.7)          # ESP32 DevKit
-    can = geo.box(px - 11, py - 27, px + 4, py - 9, z0 + 11.7, z0 + 14.7)               # WROOM-Modul (Blech)
-    usb = geo.box(px - 7.5, py + 24, px - 0.5, py + 29, z0 + 11.7, z0 + 14.5)           # USB-Buchse hinten
-    hx = geo.box(px + 11, py - 17, px + 23, py + 17, z0 + 7, z0 + 8.6)                  # HX711
-    hxc = geo.box(px + 14, py - 4, px + 20, py + 4, z0 + 8.6, z0 + 9.8)
+    px, py = M.ADAPTER_C
+    z0 = M.FLOOR + M.ADAPTER_POST_H                       # Oberkante Schraubdome
+    aw, al = M.ADAPTER[0] / 2, M.ADAPTER[1] / 2
+    perf = geo.box(px - aw, py - al, px + aw, py + al, z0, z0 + 1.6)                   # Terminal-Adapter
+    terms = [geo.box(px + s * aw - (8 if s > 0 else 0), py - 33, px + s * aw + (0 if s > 0 else 8), py + 33, z0 + 1.6, z0 + 11.5) for s in (-1, 1)]
+    terms += [geo.box(px + s * (aw - 9.5) - (5 if s > 0 else 0), py - 33, px + s * (aw - 9.5) + (0 if s > 0 else 5), py + 33, z0 + 1.6, z0 + 9.5) for s in (-1, 1)]
+    hdr = [geo.box(px - 13.9, py - 25, px - 11.4, py + 25, z0 + 1.6, z0 + 10.1), geo.box(px + 11.4, py - 25, px + 13.9, py + 25, z0 + 1.6, z0 + 10.1)]
+    esp = geo.box(px - 14, py - 27.5, px + 14, py + 27.5, z0 + 10.1, z0 + 11.7)          # ESP32 DevKit
+    can = geo.box(px - 9, py - 27, px + 9, py - 9, z0 + 11.7, z0 + 14.7)                 # WROOM-Modul (Blech)
+    usb = geo.box(px - 4.5, py + 24, px + 4.5, py + 29, z0 + 11.7, z0 + 14.9)            # USB-C hinten
+    hxx, hxy = M.HX_C
+    hx = geo.box(hxx - 17, hxy - 10.5, hxx + 17, hxy + 10.5, M.FLOOR, M.FLOOR + 1.6)      # HX711 im Rahmen
+    hxc = geo.box(hxx - 3, hxy - 4, hxx + 5, hxy + 4, M.FLOOR + 1.6, M.FLOOR + 2.8)
     zc = M.CELL_TOP + 0.5
-    red = wire([(M.CELL_FIXED_END + 3, M.PC[1] + 8), (122, M.PC[1] + 8), (122, py + 10), (px + 12, py + 10)], z0 + 2)
-    blk = wire([(M.CELL_FIXED_END + 3, M.PC[1] + 10), (124, M.PC[1] + 10), (124, py + 12), (px + 12, py + 12)], z0 + 2)
-    grn = wire([(M.CELL_FIXED_END + 3, M.PC[1] + 12), (126, M.PC[1] + 12), (126, py + 14), (px + 12, py + 14)], z0 + 2)
-    wht = wire([(M.CELL_FIXED_END + 3, M.PC[1] + 14), (128, M.PC[1] + 14), (128, py + 16), (px + 12, py + 16)], z0 + 2)
+    red = wire([(M.CELL_FIXED_END + 3, M.PC[1] + 8), (122, M.PC[1] + 8), (122, hxy - 3), (hxx - 17, hxy - 3)], M.FLOOR + 2)
+    blk = wire([(M.CELL_FIXED_END + 3, M.PC[1] + 10), (124, M.PC[1] + 10), (124, hxy - 1), (hxx - 17, hxy - 1)], M.FLOOR + 2)
+    grn = wire([(M.CELL_FIXED_END + 3, M.PC[1] + 12), (126, M.PC[1] + 12), (126, hxy + 1), (hxx - 17, hxy + 1)], M.FLOOR + 2)
+    wht = wire([(M.CELL_FIXED_END + 3, M.PC[1] + 14), (128, M.PC[1] + 14), (128, hxy + 3), (hxx - 17, hxy + 3)], M.FLOOR + 2)
+    hxw = wire([(hxx + 17, hxy), (px + aw - 4, hxy), (px + aw - 4, py + 20)], M.FLOOR + 2)
     yb = M.D - M.USB_FRONT - 1.8                          # Flansch der USB-C-Einbaubuchse
     ub = geo.box(M.USB_X - 6, yb - 23, M.USB_X + 6, yb, M.USB_Z - 3.4, M.USB_Z + 3.4)
     uf = geo.box(M.USB_X - M.USB_FLANGE[0] / 2, yb, M.USB_X + M.USB_FLANGE[0] / 2, M.D - M.USB_FRONT, M.USB_Z - M.USB_FLANGE[1] / 2, M.USB_Z + M.USB_FLANGE[1] / 2)
-    usbc = wire([(M.USB_X, yb - 23), (M.USB_X, py + 42), (px - 4, py + 42), (px - 4, py + 29)], z0 + 12, 3.2)
+    usbc = wire([(M.USB_X, yb - 23), (M.USB_X, py + 50), (px, py + 50), (px, py + 29)], z0 + 13, 3.2)
     mags = [geo.cyl(x, y, 3, M.H - M.MAG_GAP - M.MAGNET_H, M.H - M.MAG_GAP, 24) for x, y in M.CORNER_POSTS]
     nuts = [geo.cyl(x, M.CC[1], 4.6, M.FLOOR + 2.2, M.FLOOR + 6.2, 6) for x in M.FIXED_HOLES]
     heads = [geo.cyl(x, M.CC[1], 4.2, M.CELL_TOP, M.CELL_TOP + 3.5, 24) for x in M.FIXED_HOLES]
     front = []
     for i, col in enumerate(('#e8c547', '#3f7de0', '#2fae5d', '#c64ae0', '#e0e0e0', '#ff7a1a')):
         x = 151.3 + i * 1.6
-        front.append((wire([(x, py - 36), (x, 106), (x, 84), (x, 60)], M.FLOOR + 1.2, 1.2), col))
+        front.append((wire([(x, py - 30), (x, 106), (x, 84), (x, 60)], z0 + 2 if False else M.FLOOR + 1.2, 1.2), col))
     parts = [(M.unterteil(), '#2b2d32'), (M.saeule()[0].moved(M.CC[0], M.CC[1], M.CELL_TOP), '#3a3d44'),
              (geo.box(M.CELL_FIXED_END, M.PC[1] - M.CELL_W / 2, M.CELL_FREE_END, M.PC[1] + M.CELL_W / 2, M.CELL_BOTTOM, M.CELL_TOP), '#b9bec6'),
-             (perf, '#b98a3a'), (ub, '#1b1b1d'), (uf, '#1b1b1d'), (esp, '#16181c'), (can, '#c9ccd1'), (usb, '#9aa0a8'), (hx, '#1d7a47'), (hxc, '#111111')]
+             (perf, '#1d4f9c'), (ub, '#1b1b1d'), (uf, '#1b1b1d'), (esp, '#16181c'), (can, '#c9ccd1'), (usb, '#9aa0a8'), (hx, '#1d7a47'), (hxc, '#111111')]
     parts += [(h, '#111111') for h in hdr]
+    parts += [(t, '#2f7d3a') for t in terms]
     parts += [(m, '#c9ccd2') for m in mags + nuts + heads]
-    for ws, col in ((red, '#d32f2f'), (blk, '#151515'), (grn, '#2e9e4f'), (wht, '#f2f2f2'), (usbc, '#3a3a3a')):
+    for ws, col in ((red, '#d32f2f'), (blk, '#151515'), (grn, '#2e9e4f'), (wht, '#f2f2f2'), (usbc, '#3a3a3a'), (hxw, '#e8c547')):
         parts += [(w, col) for w in ws]
     for ws, col in front:
         parts += [(w, col) for w in ws]
@@ -94,11 +100,11 @@ def labels(path, parts, items, elev, azim, size, title):
 if __name__ == "__main__":
     os.makedirs("vorschau", exist_ok=True)
     size = (1800, 1250)
-    p = innen(); px, py = M.PERF_C; z0 = M.FLOOR + 6
+    p = innen(); px, py = M.ADAPTER_C; z0 = M.FLOOR + M.ADAPTER_POST_H
     render(p, "vorschau/innen.png", elev=48, azim=-35, size=size)
     labels("vorschau/innen.png", p, [
-        ((px - 4, py - 18, z0 + 14), "ESP32 auf Lochrasterplatine", (60, -170)),
-        ((px + 17, py + 5, z0 + 9), "HX711", (120, -60)),
+        ((px, py - 18, z0 + 14), "ESP32 auf Terminal-Adapter (4 × M3)", (40, -230)),
+        ((M.HX_C[0], M.HX_C[1], M.FLOOR + 2), "HX711 im Rahmen", (230, 60)),
         (((M.CELL_FIXED_END + M.CELL_FREE_END) / 2 - 15, M.PC[1], M.CELL_TOP), "Wägezelle (5 kg)", (-260, -150)),
         ((M.CC[0], M.CC[1], M.CELL_TOP + 20), "Säule → Teller", (-80, -190)),
         ((M.FIXED_HOLES[0], M.PC[1], M.CELL_TOP + 3), "M5 × 20 von oben, Muttern im Sockel", (-420, 40)),

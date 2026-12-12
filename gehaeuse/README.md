@@ -25,11 +25,11 @@ Alle Teile passen auf ein 256-mm-Bett (Bambu X1/P1/P2S/X2D, Creality K2).
 | Wägezelle 5 kg, Biegebalken 80 × 12,7 × 12,7 mm | je Ende 2 Gewindelöcher im Abstand 15 mm, 5 mm vom Rand: ein Ende M5, das andere M4 |
 | HX711-Modul | an 3,3 V betreiben; Rot = E+, Schwarz = E−, Grün = A+, Weiß = A− |
 | PN532 NFC-Modul (rote Platine 42,7 × 40,4 mm) | auf I2C stellen |
-| Lochrasterplatine 50 × 70 mm | für ESP32 + HX711 |
+| ESP32-Terminal-Adapter 38 Pin, 78 × 63 mm | ESP32 steckt obenauf, alle Kabel in Schraubklemmen; 4 Befestigungslöcher Ø 3 mm (angenommener Abstand 71 × 56 mm – nachmessen) |
 | NFC-Aufkleber NTAG213/215 | einer pro Spule |
 | 8 Neodym-Scheibenmagnete 6 × 3 mm | 4 in den Eckpfosten, 4 im Deckel – halten den Deckel ohne Schrauben |
 | USB-C-Einbaubuchse (Verlängerung Buchse → Stecker, ca. 15 cm) | Flansch 25 × 8,1 mm, Löcher Ø 3,2 mm im Abstand 17 mm, Buchse steht 1,2 mm vor; Schrauben liegen bei |
-| Schrauben | 2 × M5 × 20 + 2 M5-Muttern (Wägezelle, von oben), 2 × M4 × 10 (Säule), 2 × M3 × 8 (Display-Klemmen), 4 × M2,5 × 6 (Platine) |
+| Schrauben | 2 × M5 × 20 + 2 M5-Muttern (Wägezelle, von oben), 2 × M4 × 10 (Säule), 6 × M3 × 8 selbstschneidend (2 Display-Klemmen, 4 Terminal-Adapter); Klebepad für den HX711 |
 | 4 selbstklebende Gummifüße, Ø 10 mm | kommen in die flachen Mulden unter dem Boden |
 
 ## Drucken
@@ -56,7 +56,7 @@ Weicht etwas ab, passe in `model.py` die Werte `PCB_L`, `PCB_W`, `VIEW_W`, `VIEW
 1. **Magnete:** je einen Magnet bündig in die vier Eckpfosten des Unterteils und in die vier Dome unter dem Deckel drücken, bei Bedarf mit einem Tropfen Sekundenkleber. **Vorher die Richtung prüfen:** Deckel-Magnet und Pfosten-Magnet müssen sich anziehen. Am einfachsten: jeden Deckel-Magnet direkt auf seinem Gegenstück stapeln, mit Kleber oben einsetzen und den Deckel aufdrücken.
 2. **Wägezelle:** Zwei M5-Muttern von vorne in die Schächte im Sockel schieben. Das feste Ende (M5) auf den Sockel legen und **von oben** mit 2 × M5 × 20 durch die Zelle in die Muttern schrauben. Der Pfeil auf der Zelle zeigt nach unten, das freie Ende ragt nach rechts zur Tellermitte.
 3. **Säule** auf das freie Ende setzen und von oben durch die Säule mit 2 × M4 × 10 verschrauben.
-4. **Lochrasterplatine** mit ESP32 und HX711 auf die vier Abstandshalter schrauben (M2,5). Die Kabel der Wägezelle gehen zum HX711.
+4. **Terminal-Adapter** mit 4 × M3 × 8 auf die vier Schraubdome schrauben, USB-Ende nach hinten, und den ESP32 aufstecken. Den **HX711** mit einem Klebepad in den flachen Rahmen dahinter kleben. Die Kabel der Wägezelle gehen an den HX711, seine vier Anschlüsse (VCC, GND, DT, SCK) in die Klemmen 3V3, GND, 16 und 17.
 5. **Display** von unten in den Rahmen des Deckels legen, Glas zum Fenster. Mit den beiden Klemmen und 2 × M3 × 8 festschrauben. Die Kabel laufen durch die Halter auf dem Boden zur Platine.
 6. **NFC-Leser** von unten in den Rahmen unter dem NFC-Symbol (rechts neben dem Display) legen, mit der flachen Rückseite (ohne Bauteile) zum Deckel. Die Stiftleiste zeigt zur offenen Rahmenseite Richtung Display. Mit zwei Tropfen Heißkleber fixieren und das Kabel zur Platine führen.
 7. **USB-C-Buchse:** die Buchse von innen in die Tasche der Rückwand setzen, bis sie außen bündig sitzt, und von außen mit den beiden beiliegenden Schrauben festziehen. Den Stecker der Verlängerung in den ESP32 stecken.
@@ -67,6 +67,8 @@ Weicht etwas ab, passe in `model.py` die Werte `PCB_L`, `PCB_W`, `VIEW_W`, `VIEW
 ![Eingebaut](vorschau/innen.png)
 
 ![Rückseite mit USB-C-Buchse](vorschau/usb_rueckseite.png)
+
+Sitzen die Löcher deines Terminal-Adapters anders, steht der Abstand in `model.py` unter `ADAPTER_PITCH`. Wichtig: Der ESP32 muss zum Adapter passen (gleicher Reihenabstand, 38 Pin).
 
 Hat dein Flansch andere Maße, stehen sie in `model.py` unter `USB_FLANGE`, `USB_FRONT`, `USB_SLOT` und `USB_HOLE_PITCH`. Die ESP32-Platine braucht eine USB-C-Buchse; bei Micro-USB eine Verlängerung „USB-C-Buchse auf Micro-USB-Stecker“ nehmen.
 
