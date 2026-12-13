@@ -485,6 +485,7 @@ const MATS={PLA:1.24,'PLA+':1.24,PETG:1.27,ABS:1.04,ASA:1.07,TPU:1.21,PA:1.14,PC
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=(v,d=0)=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:d};
+const leftTxt=sec=>{const m=Math.round(sec/60),h=Math.floor(m/60);return h?h+' h '+String(m%60).padStart(2,'0')+' min':m+' min'};
 const fmt=(n,d=0)=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
 const hexOk=h=>/^#[0-9a-f]{6}$/i.test(h)?h:'#888888';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -855,7 +856,7 @@ function renderPrinters(){
   const opts=sel=>'<option value="">– keine Spule –</option>'+spools.filter(s=>s.remaining>0||s.id===sel).sort((a,b)=>nameOf(a).localeCompare(nameOf(b))).map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(nameOf(s))} · ${fmt(s.remaining)} g</option>`).join('');
   el.innerHTML=printers.map(p=>{const st=p.status||{};const run=['RUNNING','PREPARE','PAUSE','Druckt','Pausiert'].includes(st.state);
     return `<div class="printer"><div class="ptop"><h3><span class="dotc ${st.connected?'on':''}"></span>${esc(p.name)}</h3>
-    <span class="note">${esc({bambu:'Bambu Lab',creality:'Creality',snapmaker:'Snapmaker U1'}[p.type]||p.type)}${st.note&&p.type==='creality'?' '+esc(st.note):''} · ${esc(p.host)} · ${st.connected?esc(stTxt[st.state]||st.state||'verbunden'):'<b>nicht verbunden</b>'+(st.error?' – '+esc(st.error):'')}${run&&st.job?' · '+esc(st.job):''}${run&&st.progress!=null?' · '+esc(Math.round(st.progress))+' %':''}</span>
+    <span class="note">${esc({bambu:'Bambu Lab',creality:'Creality',snapmaker:'Snapmaker U1'}[p.type]||p.type)}${st.note&&p.type==='creality'?' '+esc(st.note):''} · ${esc(p.host)} · ${st.connected?esc(stTxt[st.state]||st.state||'verbunden'):'<b>nicht verbunden</b>'+(st.error?' – '+esc(st.error):'')}${run&&st.job?' · '+esc(st.job):''}${run&&st.progress!=null?' · '+esc(Math.round(st.progress))+' %':''}${run&&st.left>0?' · noch '+esc(leftTxt(st.left)):''}</span>
     <button class="btn" data-p="edit" data-id="${esc(p.id)}">Bearbeiten</button></div>
     ${run&&st.progress!=null?`<div class="pbar"><i style="width:${Math.max(0,Math.min(100,+st.progress||0))}%"></i></div>`:''}
     <div class="slots">${(st.slots||[]).length?(st.slots||[]).map(sl=>`<div class="slot ${(st.active||[]).includes(sl.key)?'on':''}">

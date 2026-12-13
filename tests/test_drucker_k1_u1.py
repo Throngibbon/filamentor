@@ -108,7 +108,7 @@ try:
     U1.update(state="complete", progress=1.0); time.sleep(4)
     jobs = api("/api/jobs")[1]; j = jobs[0] if jobs else {}
     use = {u["slot"]: u["g"] for u in j.get("usage", [])}
-    check(j.get("name") == "Wuerfel_2farbig.gcode" and j.get("method") == "G-Code (exakt)", f"Druck erfasst, Methode: {j.get('method')}")
+    check(j.get("name") == "Wuerfel 2farbig" and j.get("method") == "G-Code (exakt)", f"Druck erfasst, Methode: {j.get('method')}")
     check(use.get("Kopf 2") == 12.4 and use.get("Kopf 4") == 3.1, f"exakte Gewichte pro Kopf: {use}")
     sp = {s["id"]: s["remaining"] for s in api("/api/spools")[1]}
     check(sp["u1a"] == 888 and sp["u1b"] == 497, f"abgezogen: {sp['u1a']} / {sp['u1b']} g (erwartet 888 / 497)")

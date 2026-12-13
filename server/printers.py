@@ -699,6 +699,28 @@ class BambuConnector(Connector):
 # =====================================================================
 # Creality K2 mit CFS
 # =====================================================================
+# Interne Gerätekennungen von Creality → Verkaufsname
+CREALITY_MODELS = {"F008": "K2 Plus", "CR-K1": "K1", "CR-K1 Max": "K1 Max", "K1C": "K1C", "K1 SE": "K1 SE"}
+
+SLICER_TAIL = re.compile(r"_(?:[A-Za-z][A-Za-z0-9+\-]*_)?(\d+)h(\d+)m(\d+)s$")
+
+
+def pretty_job(fname):
+    """Lesbarer Druckname: 'Bowser-Cube.007.stl_PLA_11h27m43s.gcode' -> ('Bowser-Cube', 41263 s Schätzung)."""
+    n = os.path.basename(str(fname or ""))
+    est = None
+    n = re.sub(r"\.(gcode|bgcode|gco|3mf)$", "", n, flags=re.I)
+    n = re.sub(r"\.gcode$", "", n, flags=re.I)                    # .gcode.3mf
+    m = SLICER_TAIL.search(n)
+    if m:
+        est = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + int(m.group(3))
+        n = n[:m.start()]
+    n = re.sub(r"\.(stl|3mf|obj|step|stp|amf)$", "", n, flags=re.I)
+    n = re.sub(r"\.\d{3}$", "", n)                                 # Blender-Kopien wie .007
+    n = n.replace("_", " ").strip()
+    return n or "Druck", est
+
+
 def creality_color(v):
     h = str(v or "").lstrip("#")
     if len(h) == 7 and h[0] == "0":      # CFS meldet teils "#0RRGGBB"
@@ -803,8 +825,20 @@ class CrealityConnector(Connector):
         prog = d.get("printProgress", d.get("dProgress"))
         fname = str(d.get("printFileName") or "")
         model = str(d.get("model") or "").strip()
+        model = CREALITY_MODELS.get(model, model.replace("CR-", ""))
+        name, est = pretty_job(fname)
+        left = None
+        try:
+            left = int(d.get("printLeftTime"))                     # Restzeit vom Drucker in Sekunden
+        except (TypeError, ValueError):
+            pass
+        if (left is None or left <= 0) and est and prog is not None:
+            try:
+                left = int(est * (1 - float(prog) / 100))         # sonst aus der Slicer-Schätzung im Dateinamen
+            except (TypeError, ValueError):
+                left = None
         self.status.update(state={0: "IDLE", 1: "RUNNING", 2: "FINISH", 4: "FAILED", 5: "PAUSE"}.get(state, str(state or "")),
-                           progress=prog, job=os.path.basename(fname), slots=slots,
+                           progress=prog, job=name if fname else "", left=left if state in (1, 5) else None, slots=slots,
                            active=[active or "ext"] if state == 1 else ([active] if active else []), note=model)
         self.hub.auto_assign(self.cfg["id"], slots)
         try:
@@ -817,7 +851,7 @@ class CrealityConnector(Connector):
             if new_job and state == 1 and not already_done:
                 if self.job:
                     self.finish("unterbrochen")
-                self.job = {"file": fname, "name": os.path.basename(fname) or "Druck", "start": time.time(),
+                self.job = {"file": fname, "name": pretty_job(fname)[0], "start": time.time(),
                             "mm": {}, "booked_g": {}, "assign": dict(self.hub.assignments(self.cfg["id"])), "done": False,
                             "joined": length >= 5}
                 # Lief der Druck schon, zählt der Verbrauch ab jetzt (frühere Slots sind unbekannt)
@@ -1009,7 +1043,7 @@ class SnapmakerConnector(Connector):
         slots = self.slots(st)
         running = state in ("printing", "paused")
         self.status.update(state=MOONRAKER_STATE.get(state, state), progress=prog if running else None,
-                           job=os.path.basename(fname), slots=slots, active=[active] if state == "printing" else [])
+                           job=pretty_job(fname)[0] if fname else "", slots=slots, active=[active] if state == "printing" else [])
         self.hub.auto_assign(self.cfg["id"], [s for s in slots if s["tag"]])
         try:
             fu = float(ps.get("filament_used") or 0)
@@ -1018,7 +1052,7 @@ class SnapmakerConnector(Connector):
         if state == "printing" and (self.job is None or fname != self.job["file"]) and fname != self.done_file:
             if self.job:
                 self.finish("unterbrochen", False)
-            self.job = {"file": fname, "name": os.path.basename(fname) or "Druck", "start": time.time(), "mm": {},
+            self.job = {"file": fname, "name": pretty_job(fname)[0], "start": time.time(), "mm": {},
                         "booked_g": {}, "assign": dict(self.hub.assignments(self.cfg["id"])), "joined": fu >= 5}
             self.last_fu = fu
             log(self.cfg.get("name"), "Druck erkannt:", self.job["name"])
