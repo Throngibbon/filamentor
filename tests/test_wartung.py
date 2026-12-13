@@ -61,7 +61,7 @@ def wait_version(v, t=40):
         time.sleep(0.5)
     return False
 try:
-    check(wait_version("1.7.2"), "Server startet (1.7.2)")
+    check(wait_version("1.7.3"), "Server startet (1.7.3)")
     print("== Backups")
     for i, (sid, name) in enumerate((("s1", "Schwarz"), ("s2", "Orange"))):
         req("/api/spools", {"id": sid, "brand": "Test", "material": "PLA", "colorName": name, "net": 1000, "tare": 200, "remaining": 900 - i * 100, "price": "20"})
@@ -91,26 +91,26 @@ try:
     check(len(autos) == 30 and len(old) == 27 and old[0] == "filamentor_2020-01-01_00-00-08.db", f"es bleiben genau die neuesten 30 automatischen Backups ({len(autos)}, älteste übrige: {old[:1]})")
 
     print("== Waagen-Firmware")
-    app = b"\xe9" + bytes(300) + b"FILAMENTOR-FW:waage:1.7.2\x00" + os.urandom(3000)
-    c, m = req("/api/firmware/upload", raw=app, ctype="application/octet-stream"); check(c == 200 and m["version"] == "1.7.2", f"firmware.bin hochladen: {m}")
+    app = b"\xe9" + bytes(300) + b"FILAMENTOR-FW:waage:1.7.3\x00" + os.urandom(3000)
+    c, m = req("/api/firmware/upload", raw=app, ctype="application/octet-stream"); check(c == 200 and m["version"] == "1.7.3", f"firmware.bin hochladen: {m}")
     merged = bytearray(b"\xe9" + bytes(0x10000 + len(app))); merged[0x8000:0x8002] = b"\xaa\x50"; merged[0x10000:] = app
     c, m = req("/api/firmware/upload", raw=bytes(merged), ctype="application/octet-stream"); check(c == 200 and m["size"] == len(app), "Komplett-Image aus dem Webinstaller wird erkannt und zugeschnitten")
-    c, m = req("/api/firmware/upload", raw=b"\xe9" + bytes(300) + b"FILAMENTOR-FW:komplett:1.7.2\x00" + bytes(2000), ctype="application/octet-stream"); check(c == 400 and "Komplettversion" in m["error"], "Komplettversion wird abgelehnt")
+    c, m = req("/api/firmware/upload", raw=b"\xe9" + bytes(300) + b"FILAMENTOR-FW:komplett:1.7.3\x00" + bytes(2000), ctype="application/octet-stream"); check(c == 400 and "Komplettversion" in m["error"], "Komplettversion wird abgelehnt")
     c, m = req("/api/firmware/upload", raw=b"PK" + bytes(4000), ctype="application/octet-stream"); check(c == 400, "falsche Datei wird abgelehnt")
     rep = {"device": "waage", "w": 0, "stable": True, "cal": True, "nfc": True}
     c, r = req("/api/device/report", dict(rep), token="tok", auth=False)
     c, e = req("/api/firmware/install", {"device": "waage"}); check(c == 409 and "Webinstaller" in e["error"], "alte Firmware ohne WLAN-Update wird erkannt")
-    c, r = req("/api/device/report", dict(rep, fw="1.7.2"), token="tok", auth=False)
-    c, r = req("/api/firmware"); check(r["devices"][0]["fw"] == "1.7.2" and r["firmware"]["version"] == "1.7.2", "Version der Waage wird angezeigt")
+    c, r = req("/api/device/report", dict(rep, fw="1.7.3"), token="tok", auth=False)
+    c, r = req("/api/firmware"); check(r["devices"][0]["fw"] == "1.7.3" and r["firmware"]["version"] == "1.7.3", "Version der Waage wird angezeigt")
     c, e = req("/api/firmware/install", {"device": "waage"}); check(c == 200, "Update an die Waage schicken")
-    c, r = req("/api/device/report", dict(rep, fw="1.7.2"), token="tok", auth=False)
+    c, r = req("/api/device/report", dict(rep, fw="1.7.3"), token="tok", auth=False)
     cmd = next((x for x in r.get("cmds", []) if x["type"] == "ota"), None)
-    check(cmd and cmd["version"] == "1.7.2" and cmd["md5"] == hashlib.md5(app).hexdigest(), "Waage bekommt den Update-Befehl mit MD5")
+    check(cmd and cmd["version"] == "1.7.3" and cmd["md5"] == hashlib.md5(app).hexdigest(), "Waage bekommt den Update-Befehl mit MD5")
     c, bin_ = req(cmd["url"], token="tok", auth=False); check(c == 200 and bin_ == app, "Waage lädt die Firmware mit ihrem Token")
     c, _ = req(cmd["url"], token="falsch", auth=False); check(c == 401, "ohne richtigen Token kein Download")
 
     print("== App-Update")
-    c, i = req("/api/update"); check(i["version"] == "1.7.2" and i["online"], "Update-Quelle eingerichtet")
+    c, i = req("/api/update"); check(i["version"] == "1.7.3" and i["online"], "Update-Quelle eingerichtet")
     make_update("1.7.3")
     c, r = req("/api/update/check"); check(r.get("available") and r["latest"] == "1.7.3", f"neue Version gefunden: {r}")
     c, r = req("/api/update/install", {}); check(c == 200 and r["installed"] == "1.7.3", f"Update installiert: {r}")
@@ -127,12 +127,12 @@ try:
     print("== Rückfall bei kaputtem Update")
     z = make_update("1.7.5", crash=True, name="upload.zip")
     c, r = req("/api/update/upload", raw=z, ctype="application/zip"); check(c == 200, "fehlerhaftes Update installiert (startet nicht)")
-    check(wait_version("1.7.2", 60), "nach gescheitertem Start läuft automatisch wieder die Version aus dem Projektordner")
+    check(wait_version("1.7.3", 60), "nach gescheitertem Start läuft automatisch wieder die Version aus dem Projektordner")
     check(any(f.startswith("app-fehlgeschlagen") for f in os.listdir(D)), "kaputtes Update beiseitegelegt")
     c, i = req("/api/update"); check(i.get("failed", "").startswith("app-fehlgeschlagen"), "Hinweis in der Oberfläche")
     print("== Zurück zur Originalversion")
     make_update("1.7.6"); req("/api/update/install", {}); check(wait_version("1.7.6"), "Update 1.7.6 läuft")
-    c, r = req("/api/update/reset", {}); check(c == 200 and wait_version("1.7.2"), "Zurücksetzen auf die Version aus dem Projektordner")
+    c, r = req("/api/update/reset", {}); check(c == 200 and wait_version("1.7.3"), "Zurücksetzen auf die Version aus dem Projektordner")
 finally:
     os.killpg(wrapper.pid, 9)
     log.close()

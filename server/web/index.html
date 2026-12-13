@@ -89,6 +89,16 @@ label.tog{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut
 .printer{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
 .ptop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
 .ptop h3{margin:0;font-size:18px}.ptop .note{margin-right:auto}
+.pstat{display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;text-align:right;max-width:min(100%,420px)}
+.pstat b{font-size:16px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}.pstat span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.pstat span:empty{display:none}
+.pstat.run{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}.pstat.run b{color:var(--acc)}
+.pstat.pause{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}.pstat.pause b{color:var(--warn)}
+.pstat.done{border-color:var(--ok)}.pstat.done b{color:var(--ok)}
+.pstat.off{border-color:#ef4444;background:rgba(239,68,68,.1)}.pstat.off b{color:#ff8a8a}
+.pstat.idle b{color:var(--mute)}
+html[data-skin=hud] .pstat{border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+html[data-skin=hud] .pstat.run b{text-shadow:0 0 10px rgba(0,140,149,.6)}
+@media (max-width:640px){.pstat{order:3;width:100%;max-width:none;flex-direction:row;justify-content:space-between;align-items:center;text-align:left}}
 .pbar{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin:-4px 0 12px}.pbar i{display:block;height:100%;background:var(--acc)}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
 .slot{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
@@ -856,7 +866,8 @@ function renderPrinters(){
   const opts=sel=>'<option value="">– keine Spule –</option>'+spools.filter(s=>s.remaining>0||s.id===sel).sort((a,b)=>nameOf(a).localeCompare(nameOf(b))).map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(nameOf(s))} · ${fmt(s.remaining)} g</option>`).join('');
   el.innerHTML=printers.map(p=>{const st=p.status||{};const run=['RUNNING','PREPARE','PAUSE','Druckt','Pausiert'].includes(st.state);
     return `<div class="printer"><div class="ptop"><h3><span class="dotc ${st.connected?'on':''}"></span>${esc(p.name)}</h3>
-    <span class="note">${esc({bambu:'Bambu Lab',creality:'Creality',snapmaker:'Snapmaker U1'}[p.type]||p.type)}${st.note&&p.type==='creality'?' '+esc(st.note):''} · ${esc(p.host)} · ${st.connected?esc(stTxt[st.state]||st.state||'verbunden'):'<b>nicht verbunden</b>'+(st.error?' – '+esc(st.error):'')}${run&&st.job?' · '+esc(st.job):''}${run&&st.progress!=null?' · '+esc(Math.round(st.progress))+' %':''}${run&&st.left>0?' · noch '+esc(leftTxt(st.left)):''}</span>
+    <span class="note">${esc({bambu:'Bambu Lab',creality:'Creality',snapmaker:'Snapmaker U1'}[p.type]||p.type)}${st.note&&p.type==='creality'?' '+esc(st.note):''} · ${esc(p.host)}</span>
+    <div class="pstat ${!st.connected?'off':run?(st.state==='PAUSE'?'pause':'run'):st.state==='FINISH'?'done':st.state==='FAILED'?'off':'idle'}"><b>${st.connected?esc(stTxt[st.state]||st.state||'verbunden'):'Nicht verbunden'}${run&&st.progress!=null?' · '+esc(Math.round(st.progress))+' %':''}</b><span>${!st.connected?esc(st.error||''):run?[st.job,st.left>0?'noch '+leftTxt(st.left):''].filter(Boolean).map(esc).join(' · '):''}</span></div>
     <button class="btn" data-p="edit" data-id="${esc(p.id)}">Bearbeiten</button></div>
     ${run&&st.progress!=null?`<div class="pbar"><i style="width:${Math.max(0,Math.min(100,+st.progress||0))}%"></i></div>`:''}
     <div class="slots">${(st.slots||[]).length?(st.slots||[]).map(sl=>`<div class="slot ${(st.active||[]).includes(sl.key)?'on':''}">
