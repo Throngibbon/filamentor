@@ -50,6 +50,8 @@ String htmlEsc(const String &s) {
 extern float weight;
 extern bool stable, calibrated, online, nfcOk;
 extern int srvCode;
+extern uint8_t wifiReason;
+String wifiReasonText();
 extern String curUid;
 
 String setupPage(const String &note) {
@@ -88,6 +90,8 @@ String setupPage(const String &note) {
   h += stable ? "stabil" : "misst …";
   h += F(" · NFC ");
   h += nfcOk ? (curUid.length() ? "Tag " + htmlEsc(curUid) : String("bereit")) : String("<span class=bad>Leser fehlt</span>");
+  if (WiFi.status() != WL_CONNECTED && !cfg.ssid.isEmpty())
+    h += " · <span class=bad>WLAN „" + htmlEsc(cfg.ssid) + "“: " + (wifiReason ? wifiReasonText() : String("verbindet …")) + "</span>";
   h += F(" · Server ");
   if (online) h += F("<span class=ok>verbunden</span>");
   else if (srvCode == 401) h += F("<span class=bad>lehnt ab – Geräte-Token fehlt oder falsch</span>");
@@ -108,7 +112,10 @@ String setupPage(const String &note) {
   h += F(">um 180° gedreht</option></select>"
          "<label for=ssid>WLAN-Name</label><input id=ssid name=ssid value='");
   h += htmlEsc(cfg.ssid);
-  h += F("'><label for=pass>WLAN-Passwort (leer lassen = unverändert)</label><input id=pass name=pass type=password autocomplete=new-password>"
+  h += F("'>");
+  h += cfg.pass.isEmpty() ? F("<label for=pass>WLAN-Passwort (noch keins gespeichert – bitte eintragen)</label>")
+                          : F("<label for=pass>WLAN-Passwort (leer lassen = unverändert)</label>");
+  h += F("<input id=pass name=pass type=password autocomplete=new-password>"
          "<button>Speichern &amp; neu starten</button></form>"
          "<div class=m>Nach dem Speichern startet die Waage neu. Die Spulen verwaltest du in der Filamentor-App auf dem NAS.</div>"
 #if USE_TFT && USE_TOUCH

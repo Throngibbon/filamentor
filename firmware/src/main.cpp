@@ -45,7 +45,17 @@ JsonDocument doneDoc;
 
 // Anzeige-Infos vom Server
 bool online = false, srvBooked = false, haveSpool = false;
-int srvCode = 0;                // letzter HTTP-Code vom Server (401 = Token falsch, < 0 = nicht erreichbar)
+int srvCode = 0;
+uint8_t wifiReason = 0;         // letzter Trenn-Grund vom WLAN (z. B. 201 = Netz nicht gefunden, 15/202/204 = Passwort falsch)
+String wifiReasonText() {
+  switch (wifiReason) {
+    case 0: return "";
+    case 201: return "Netz nicht gefunden (nur 2,4 GHz)";
+    case 2: case 15: case 202: case 204: return "Passwort falsch";
+    case 203: return "Verbindung abgelehnt";
+    default: return "Fehler " + String(wifiReason);
+  }
+}                // letzter HTTP-Code vom Server (401 = Token falsch, < 0 = nicht erreichbar)
 String srvBrand, srvName, srvMsg, srvHex; int srvRemaining = 0, srvPct = 0;
 // Touch / Meldungen auf dem Display
 bool taraBusy = false, touchCalReq = false;
@@ -398,6 +408,9 @@ void startWifi() {
   host.replace(" ", "-");
   WiFi.setHostname(host.c_str());
   WiFi.setAutoReconnect(true);
+  WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) { wifiReason = info.wifi_sta_disconnected.reason; },
+               ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+  WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t) { wifiReason = 0; }, ARDUINO_EVENT_WIFI_STA_GOT_IP);
   if (cfg.ssid.isEmpty()) { startAp(); return; }
   WiFi.mode(WIFI_STA);
   WiFi.begin(cfg.ssid.c_str(), cfg.pass.c_str());
@@ -422,7 +435,10 @@ String improvDeviceName() { return "Filamentor-Waage " + cfg.name; }
 void loop() {
   static bool wasConnected = false;
   bool c = WiFi.status() == WL_CONNECTED;
-  if (c && !wasConnected) Serial.printf("WLAN ok, IP %s – Server %s\n", WiFi.localIP().toString().c_str(), cfg.server.c_str());
+  if (c && !wasConnected) {
+    Serial.printf("WLAN ok, IP %s – Server %s\n", WiFi.localIP().toString().c_str(), cfg.server.c_str());
+    if (apMode) { WiFi.softAPdisconnect(true); WiFi.mode(WIFI_STA); apMode = false; }   // Hotspot aus, sobald das WLAN steht
+  }
   if (!c && !apMode && !cfg.ssid.isEmpty() && millis() - wifiStart > 30000) startAp();   // WLAN weg: Hotspot zusätzlich
   web.handleClient();
   improv::poll();

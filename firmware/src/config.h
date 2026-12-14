@@ -1,7 +1,7 @@
 #pragma once
 // ===== Filamentor-Waage – Einstellungen =====
 
-#define FW_VERSION    "1.5.3"
+#define FW_VERSION    "1.5.4"
 
 // Voreinstellungen. Leer lassen, wenn du über den Webinstaller flashst:
 // WLAN fragt der Installer direkt ab, Server und Token stellst du danach auf der

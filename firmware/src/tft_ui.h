@@ -160,7 +160,7 @@ int wifiBars() {
 
 void tftHeader(bool force) {
   // kurze Texte: rechts neben „FILAMENTOR“ ist nur Platz für etwa 100 Pixel
-  String st = apMode ? "Hotspot" : WiFi.status() != WL_CONNECTED ? "kein WLAN" : !cfgComplete() ? "einrichten" : (online ? "online" : srvCode == 401 ? "Token falsch" : "offline");
+  String st = apMode ? (wifiReason && !cfg.ssid.isEmpty() ? String(wifiReason == 201 ? "Hotspot: WLAN fehlt" : (wifiReason == 2 || wifiReason == 15 || wifiReason == 202 || wifiReason == 204) ? "Hotspot: Passwort falsch" : "Hotspot: WLAN-Fehler") : String("Hotspot")) : WiFi.status() != WL_CONNECTED ? "kein WLAN" : !cfgComplete() ? "einrichten" : (online ? "online" : srvCode == 401 ? "Token falsch" : "offline");
   bool conn = WiFi.status() == WL_CONNECTED;
   int bars = wifiBars();
   String sig = st + "|" + String(conn ? bars : -1) + (nfcOk ? "N" : "-");
