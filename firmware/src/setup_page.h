@@ -49,6 +49,7 @@ String htmlEsc(const String &s) {
 // Zustand für die Seite (aus main.cpp)
 extern float weight;
 extern bool stable, calibrated, online, nfcOk;
+extern int srvCode;
 extern String curUid;
 
 String setupPage(const String &note) {
@@ -88,7 +89,10 @@ String setupPage(const String &note) {
   h += F(" · NFC ");
   h += nfcOk ? (curUid.length() ? "Tag " + htmlEsc(curUid) : String("bereit")) : String("<span class=bad>Leser fehlt</span>");
   h += F(" · Server ");
-  h += online ? String("<span class=ok>verbunden</span>") : String("<span class=bad>nicht erreichbar</span>");
+  if (online) h += F("<span class=ok>verbunden</span>");
+  else if (srvCode == 401) h += F("<span class=bad>lehnt ab – Geräte-Token fehlt oder falsch</span>");
+  else if (srvCode > 0) h += "<span class=bad>Fehler " + String(srvCode) + " – Server-Adresse prüfen</span>";
+  else h += F("<span class=bad>nicht erreichbar – Adresse/Port prüfen</span>");
   h += F("</div></div><form method=post action=/save class=box>"
          "<div class=m>Die Waage meldet Gewicht und NFC-Tags an deinen Filamentor-Server (NAS).</div>"
          "<label for=server>Server-Adresse</label><input id=server name=server placeholder='http://192.168.1.20:8077' value='");

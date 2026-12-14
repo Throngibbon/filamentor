@@ -45,6 +45,7 @@ JsonDocument doneDoc;
 
 // Anzeige-Infos vom Server
 bool online = false, srvBooked = false, haveSpool = false;
+int srvCode = 0;                // letzter HTTP-Code vom Server (401 = Token falsch, < 0 = nicht erreichbar)
 String srvBrand, srvName, srvMsg, srvHex; int srvRemaining = 0, srvPct = 0;
 // Touch / Meldungen auf dem Display
 bool taraBusy = false, touchCalReq = false;
@@ -241,6 +242,7 @@ void report() {
   http.addHeader("Content-Type", "application/json");
   http.addHeader("X-Token", cfg.token);
   int code = http.POST(body);
+  srvCode = code;
   if (code == 200) {
     online = true;
     doneDoc.clear();
