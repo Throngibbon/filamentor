@@ -1,5 +1,5 @@
 flask>=3.0
 requests>=2.31
 pyyaml>=6.0
-adafruit-blinka>=8.0
+adafruit-blinka>=8.25          # ab 8.25 mit Raspberry Pi 5
 adafruit-circuitpython-pn532>=2.4

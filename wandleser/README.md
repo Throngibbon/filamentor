@@ -7,10 +7,11 @@ per Auswahlliste wählen → **Zuweisen**. Die Zuweisung wird direkt in Filament
 
 | Teil | Empfehlung | Hinweis |
 |---|---|---|
-| Rechner | Raspberry Pi 4B (2 GB) | hat einen DSI-Anschluss für das Display; Pi 3A+ passt auch (in der Gehäusedatei `pi_l = 65`) |
-| Display | Waveshare 4.3inch DSI LCD, 4,3 Zoll, 800 × 480, kapazitiver Touch (Berrybase WS-16239) | treiberfrei, arbeitet quer und wird per Software hochkant gedreht; Kabel für den Pi liegen bei |
+| Rechner | Raspberry Pi 5 (2 GB) | gleiche Größe und gleiches Lochbild wie der Pi 4B (der passt auch); Display an DISP 1 |
+| Display | Waveshare 4.3inch DSI LCD, 4,3 Zoll, 800 × 480, kapazitiver Touch (Berrybase WS-16239) | treiberfrei, arbeitet quer und wird per Software hochkant gedreht; das 12-cm-Kabel für den Pi 5 liegt bei. **Am Pi 5 nur Platine Rev2.2 oder neuer** (aufgedruckt), ältere starten nicht |
 | NFC-Leser | PN532-Modul (z. B. Elechouse NFC Module V3) | liest NTAG213/215/216 und MIFARE Classic |
-| Strom | USB-C-Netzteil 5 V / 3 A | Kabel unten aus dem Gehäuse oder durch die Rückwand aus der Unterputzdose |
+| Kühlung | Raspberry Pi Active Cooler | Pflicht im geschlossenen Gehäuse; am Lüfteranschluss (FAN) des Pi 5 |
+| Strom | offizielles USB-C-Netzteil 27 W (5,1 V / 5 A) | Kabel unten aus dem Gehäuse oder durch die Rückwand aus der Unterputzdose |
 | Gehäuse | `gehaeuse/` (3D-Druck) | der NFC-Leser sitzt **unter** dem Display, nicht dahinter, weil Platine und Metall des Displays die Funkwellen abschirmen |
 
 Das Installationsskript trägt für das Display `dtoverlay=vc4-kms-dsi-7inch` in die `config.txt` ein (laut Waveshare-Wiki
@@ -30,17 +31,17 @@ Am PN532 die DIP-Schalter auf **I2C** stellen (bei Elechouse V3: Schalter 1 = ON
 | SDA | Pin 3 (GPIO 2) |
 | SCL | Pin 5 (GPIO 3) |
 
-Strom fürs Display: Bleibt es nach dem Anschließen des DSI-Kabels dunkel, braucht es zusätzlich 5 V und GND vom GPIO:
-5 V an Pin 4, GND an Pin 6 (diese beiden Pins bleiben dafür frei).
+Das Display bekommt seinen Strom über das DSI-Kabel (laut Waveshare etwa 1,2 W), es braucht keine Kabel am GPIO.
 
 Test: `i2cdetect -y 1` muss die Adresse `24` zeigen.
 
-Alle Teile mit Preisen und Links: Tabelle „Filamentor-Wandleser – Materialliste“ (rund 111 € ohne Filament, Stand 15.12.2026).
+Alle Teile mit Preisen und Links: Tabelle „Filamentor-Wandleser – Materialliste“ (rund 133 € ohne Filament, Stand 15.12.2026).
 
 ## 2. Installation
 
-1. Raspberry Pi OS Lite (64 Bit) mit dem Raspberry Pi Imager aufspielen, WLAN und SSH dabei einstellen.
-2. Das Display mit dem mitgelieferten 15-poligen Flachkabel an den DSI-Anschluss des Pi 4B stecken (`config.txt` erledigt das Skript).
+1. Raspberry Pi OS Lite (64 Bit, Bookworm oder neuer) mit dem Raspberry Pi Imager aufspielen, WLAN und SSH dabei einstellen.
+2. Das Display mit dem mitgelieferten 12-cm-DSI-Kabel an den Anschluss **DISP 1** des Pi 5 stecken (Kontakte richtig herum, siehe Waveshare-Wiki).
+   Den Active Cooler aufstecken und an FAN anschließen. Die `config.txt` erledigt das Skript.
 3. Ordner auf den Pi kopieren, dann:
    ```bash
    cd nfc-wandleser

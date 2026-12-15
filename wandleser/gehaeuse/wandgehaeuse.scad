@@ -1,6 +1,6 @@
 // NFC-Filamentstation – Wandgehäuse (parametrisch)
 // Display: Waveshare 4.3inch DSI LCD (106 x 68 mm, 800 x 480), hochkant eingebaut
-// Rechner: Raspberry Pi 4B / 3A+ (Lochbild 58 x 49 mm, M2.5)
+// Rechner: Raspberry Pi 5 (oder 4B), Lochbild 58 x 49 mm, M2.5; mit Active Cooler
 // NFC:     PN532-Modul (Elechouse V3, ca. 42,7 x 40,4 mm) unter dem Display
 //
 // Teile:   part = "shell"  Frontschale (mit der Front nach unten drucken)
@@ -17,14 +17,14 @@ disp_w = 68.0;    disp_h = 106.0;   disp_t = 14.05;  // Display außen (Berrybas
 act_w  = 54;      act_h  = 95;                        // sichtbare Fläche (angenommen, nachmessen!)
 win_dx = 0;       win_dy = 0;                         // Versatz Fenster ggü. Mitte
 nfc_w  = 42.7;    nfc_h  = 40.4;    nfc_t = 1.6;      // PN532-Platine
-pi_l   = 85;      pi_w   = 56;                        // Pi 4B (3A+: pi_l = 65)
+pi_l   = 85;      pi_w   = 56;                        // Pi 5 / Pi 4B
 pi_quer = false;  // Pi quer einbauen (für Display im Querformat)
 
 /* ---------- Gehäuse ---------- */
 wall  = 2.4;      // Seitenwand
 front = 2.0;      // Frontplatte (max. 2-3 mm vor der NFC-Antenne!)
 back  = 3.0;      // Rückwand
-D     = 44;       // Gesamttiefe (Display 14 mm + Pi 4B mit Buchsen)
+D     = 44;       // Gesamttiefe (Display 14 mm + Pi 5 mit Buchsen)
 clr   = 0.3;      // Spiel für Passungen
 corner_r = 4;     // Eckenradius (von vorn gesehen)
 front_r  = 0;     // Rundung der vorderen Kante (0 = scharfkantig)
