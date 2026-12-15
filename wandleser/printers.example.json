@@ -1,0 +1,2110 @@
+{
+ "printers": [
+  {
+   "id": "D01",
+   "name": "Drucker 01",
+   "group": "Halle A",
+   "model": "Bambu Lab X1C",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D02",
+   "name": "Drucker 02",
+   "group": "Halle A",
+   "model": "Bambu Lab H2D",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS 1 · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS 1 · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS 1 · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS 1 · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "AMS 2 · Slot 1"
+    },
+    {
+     "id": "S6",
+     "name": "AMS 2 · Slot 2"
+    },
+    {
+     "id": "S7",
+     "name": "AMS 2 · Slot 3"
+    },
+    {
+     "id": "S8",
+     "name": "AMS 2 · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "NL",
+     "name": "Düse links",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "NR",
+     "name": "Düse rechts",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D03",
+   "name": "Drucker 03",
+   "group": "Halle A",
+   "model": "Prusa Core One + MMU3",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "MMU · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "MMU · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "MMU · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "MMU · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "MMU · Slot 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Messing"
+    }
+   ]
+  },
+  {
+   "id": "D04",
+   "name": "Drucker 04",
+   "group": "Halle A",
+   "model": "Prusa XL 5T",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Tool 1"
+    },
+    {
+     "id": "S2",
+     "name": "Tool 2"
+    },
+    {
+     "id": "S3",
+     "name": "Tool 3"
+    },
+    {
+     "id": "S4",
+     "name": "Tool 4"
+    },
+    {
+     "id": "S5",
+     "name": "Tool 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "T1",
+     "name": "Tool 1",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T2",
+     "name": "Tool 2",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T3",
+     "name": "Tool 3",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T4",
+     "name": "Tool 4",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "T5",
+     "name": "Tool 5",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D05",
+   "name": "Drucker 05",
+   "group": "Halle A",
+   "model": "Bambu Lab P1S",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Edelstahl"
+    }
+   ]
+  },
+  {
+   "id": "D06",
+   "name": "Drucker 06",
+   "group": "Halle A",
+   "model": "Voron 2.4",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Spulenhalter"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D07",
+   "name": "Drucker 07",
+   "group": "Halle A",
+   "model": "Bambu Lab X1C",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D08",
+   "name": "Drucker 08",
+   "group": "Halle A",
+   "model": "Bambu Lab H2D",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS 1 · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS 1 · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS 1 · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS 1 · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "AMS 2 · Slot 1"
+    },
+    {
+     "id": "S6",
+     "name": "AMS 2 · Slot 2"
+    },
+    {
+     "id": "S7",
+     "name": "AMS 2 · Slot 3"
+    },
+    {
+     "id": "S8",
+     "name": "AMS 2 · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "NL",
+     "name": "Düse links",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "NR",
+     "name": "Düse rechts",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D09",
+   "name": "Drucker 09",
+   "group": "Halle A",
+   "model": "Prusa Core One + MMU3",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "MMU · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "MMU · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "MMU · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "MMU · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "MMU · Slot 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Messing"
+    }
+   ]
+  },
+  {
+   "id": "D10",
+   "name": "Drucker 10",
+   "group": "Halle A",
+   "model": "Prusa XL 5T",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Tool 1"
+    },
+    {
+     "id": "S2",
+     "name": "Tool 2"
+    },
+    {
+     "id": "S3",
+     "name": "Tool 3"
+    },
+    {
+     "id": "S4",
+     "name": "Tool 4"
+    },
+    {
+     "id": "S5",
+     "name": "Tool 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "T1",
+     "name": "Tool 1",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T2",
+     "name": "Tool 2",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T3",
+     "name": "Tool 3",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T4",
+     "name": "Tool 4",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "T5",
+     "name": "Tool 5",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D11",
+   "name": "Drucker 11",
+   "group": "Halle A",
+   "model": "Bambu Lab P1S",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Edelstahl"
+    }
+   ]
+  },
+  {
+   "id": "D12",
+   "name": "Drucker 12",
+   "group": "Halle A",
+   "model": "Voron 2.4",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Spulenhalter"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D13",
+   "name": "Drucker 13",
+   "group": "Halle A",
+   "model": "Bambu Lab X1C",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D14",
+   "name": "Drucker 14",
+   "group": "Halle A",
+   "model": "Bambu Lab H2D",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS 1 · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS 1 · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS 1 · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS 1 · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "AMS 2 · Slot 1"
+    },
+    {
+     "id": "S6",
+     "name": "AMS 2 · Slot 2"
+    },
+    {
+     "id": "S7",
+     "name": "AMS 2 · Slot 3"
+    },
+    {
+     "id": "S8",
+     "name": "AMS 2 · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "NL",
+     "name": "Düse links",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "NR",
+     "name": "Düse rechts",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D15",
+   "name": "Drucker 15",
+   "group": "Halle A",
+   "model": "Prusa Core One + MMU3",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "MMU · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "MMU · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "MMU · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "MMU · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "MMU · Slot 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Messing"
+    }
+   ]
+  },
+  {
+   "id": "D16",
+   "name": "Drucker 16",
+   "group": "Halle A",
+   "model": "Prusa XL 5T",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Tool 1"
+    },
+    {
+     "id": "S2",
+     "name": "Tool 2"
+    },
+    {
+     "id": "S3",
+     "name": "Tool 3"
+    },
+    {
+     "id": "S4",
+     "name": "Tool 4"
+    },
+    {
+     "id": "S5",
+     "name": "Tool 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "T1",
+     "name": "Tool 1",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T2",
+     "name": "Tool 2",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T3",
+     "name": "Tool 3",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T4",
+     "name": "Tool 4",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "T5",
+     "name": "Tool 5",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D17",
+   "name": "Drucker 17",
+   "group": "Halle A",
+   "model": "Bambu Lab P1S",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Edelstahl"
+    }
+   ]
+  },
+  {
+   "id": "D18",
+   "name": "Drucker 18",
+   "group": "Halle A",
+   "model": "Voron 2.4",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Spulenhalter"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D19",
+   "name": "Drucker 19",
+   "group": "Halle B",
+   "model": "Bambu Lab X1C",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D20",
+   "name": "Drucker 20",
+   "group": "Halle B",
+   "model": "Bambu Lab H2D",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS 1 · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS 1 · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS 1 · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS 1 · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "AMS 2 · Slot 1"
+    },
+    {
+     "id": "S6",
+     "name": "AMS 2 · Slot 2"
+    },
+    {
+     "id": "S7",
+     "name": "AMS 2 · Slot 3"
+    },
+    {
+     "id": "S8",
+     "name": "AMS 2 · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "NL",
+     "name": "Düse links",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "NR",
+     "name": "Düse rechts",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D21",
+   "name": "Drucker 21",
+   "group": "Halle B",
+   "model": "Prusa Core One + MMU3",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "MMU · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "MMU · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "MMU · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "MMU · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "MMU · Slot 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Messing"
+    }
+   ]
+  },
+  {
+   "id": "D22",
+   "name": "Drucker 22",
+   "group": "Halle B",
+   "model": "Prusa XL 5T",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Tool 1"
+    },
+    {
+     "id": "S2",
+     "name": "Tool 2"
+    },
+    {
+     "id": "S3",
+     "name": "Tool 3"
+    },
+    {
+     "id": "S4",
+     "name": "Tool 4"
+    },
+    {
+     "id": "S5",
+     "name": "Tool 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "T1",
+     "name": "Tool 1",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T2",
+     "name": "Tool 2",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T3",
+     "name": "Tool 3",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T4",
+     "name": "Tool 4",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "T5",
+     "name": "Tool 5",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D23",
+   "name": "Drucker 23",
+   "group": "Halle B",
+   "model": "Bambu Lab P1S",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Edelstahl"
+    }
+   ]
+  },
+  {
+   "id": "D24",
+   "name": "Drucker 24",
+   "group": "Halle B",
+   "model": "Voron 2.4",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Spulenhalter"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D25",
+   "name": "Drucker 25",
+   "group": "Halle B",
+   "model": "Bambu Lab X1C",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D26",
+   "name": "Drucker 26",
+   "group": "Halle B",
+   "model": "Bambu Lab H2D",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS 1 · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS 1 · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS 1 · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS 1 · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "AMS 2 · Slot 1"
+    },
+    {
+     "id": "S6",
+     "name": "AMS 2 · Slot 2"
+    },
+    {
+     "id": "S7",
+     "name": "AMS 2 · Slot 3"
+    },
+    {
+     "id": "S8",
+     "name": "AMS 2 · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "NL",
+     "name": "Düse links",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "NR",
+     "name": "Düse rechts",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D27",
+   "name": "Drucker 27",
+   "group": "Halle B",
+   "model": "Prusa Core One + MMU3",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "MMU · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "MMU · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "MMU · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "MMU · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "MMU · Slot 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Messing"
+    }
+   ]
+  },
+  {
+   "id": "D28",
+   "name": "Drucker 28",
+   "group": "Halle B",
+   "model": "Prusa XL 5T",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Tool 1"
+    },
+    {
+     "id": "S2",
+     "name": "Tool 2"
+    },
+    {
+     "id": "S3",
+     "name": "Tool 3"
+    },
+    {
+     "id": "S4",
+     "name": "Tool 4"
+    },
+    {
+     "id": "S5",
+     "name": "Tool 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "T1",
+     "name": "Tool 1",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T2",
+     "name": "Tool 2",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T3",
+     "name": "Tool 3",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T4",
+     "name": "Tool 4",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "T5",
+     "name": "Tool 5",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D29",
+   "name": "Drucker 29",
+   "group": "Halle B",
+   "model": "Bambu Lab P1S",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Edelstahl"
+    }
+   ]
+  },
+  {
+   "id": "D30",
+   "name": "Drucker 30",
+   "group": "Halle B",
+   "model": "Voron 2.4",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Spulenhalter"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D31",
+   "name": "Drucker 31",
+   "group": "Halle B",
+   "model": "Bambu Lab X1C",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D32",
+   "name": "Drucker 32",
+   "group": "Halle B",
+   "model": "Bambu Lab H2D",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS 1 · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS 1 · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS 1 · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS 1 · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "AMS 2 · Slot 1"
+    },
+    {
+     "id": "S6",
+     "name": "AMS 2 · Slot 2"
+    },
+    {
+     "id": "S7",
+     "name": "AMS 2 · Slot 3"
+    },
+    {
+     "id": "S8",
+     "name": "AMS 2 · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "NL",
+     "name": "Düse links",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "NR",
+     "name": "Düse rechts",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D33",
+   "name": "Drucker 33",
+   "group": "Halle B",
+   "model": "Prusa Core One + MMU3",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "MMU · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "MMU · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "MMU · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "MMU · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "MMU · Slot 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Messing"
+    }
+   ]
+  },
+  {
+   "id": "D34",
+   "name": "Drucker 34",
+   "group": "Halle B",
+   "model": "Prusa XL 5T",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Tool 1"
+    },
+    {
+     "id": "S2",
+     "name": "Tool 2"
+    },
+    {
+     "id": "S3",
+     "name": "Tool 3"
+    },
+    {
+     "id": "S4",
+     "name": "Tool 4"
+    },
+    {
+     "id": "S5",
+     "name": "Tool 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "T1",
+     "name": "Tool 1",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T2",
+     "name": "Tool 2",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T3",
+     "name": "Tool 3",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T4",
+     "name": "Tool 4",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "T5",
+     "name": "Tool 5",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D35",
+   "name": "Drucker 35",
+   "group": "Halle B",
+   "model": "Bambu Lab P1S",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Edelstahl"
+    }
+   ]
+  },
+  {
+   "id": "D36",
+   "name": "Drucker 36",
+   "group": "Halle B",
+   "model": "Voron 2.4",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Spulenhalter"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D37",
+   "name": "Drucker 37",
+   "group": "Halle C",
+   "model": "Bambu Lab X1C",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D38",
+   "name": "Drucker 38",
+   "group": "Halle C",
+   "model": "Bambu Lab H2D",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS 1 · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS 1 · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS 1 · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS 1 · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "AMS 2 · Slot 1"
+    },
+    {
+     "id": "S6",
+     "name": "AMS 2 · Slot 2"
+    },
+    {
+     "id": "S7",
+     "name": "AMS 2 · Slot 3"
+    },
+    {
+     "id": "S8",
+     "name": "AMS 2 · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "NL",
+     "name": "Düse links",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "NR",
+     "name": "Düse rechts",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D39",
+   "name": "Drucker 39",
+   "group": "Halle C",
+   "model": "Prusa Core One + MMU3",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "MMU · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "MMU · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "MMU · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "MMU · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "MMU · Slot 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Messing"
+    }
+   ]
+  },
+  {
+   "id": "D40",
+   "name": "Drucker 40",
+   "group": "Halle C",
+   "model": "Prusa XL 5T",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Tool 1"
+    },
+    {
+     "id": "S2",
+     "name": "Tool 2"
+    },
+    {
+     "id": "S3",
+     "name": "Tool 3"
+    },
+    {
+     "id": "S4",
+     "name": "Tool 4"
+    },
+    {
+     "id": "S5",
+     "name": "Tool 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "T1",
+     "name": "Tool 1",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T2",
+     "name": "Tool 2",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T3",
+     "name": "Tool 3",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T4",
+     "name": "Tool 4",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "T5",
+     "name": "Tool 5",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D41",
+   "name": "Drucker 41",
+   "group": "Halle C",
+   "model": "Bambu Lab P1S",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Edelstahl"
+    }
+   ]
+  },
+  {
+   "id": "D42",
+   "name": "Drucker 42",
+   "group": "Halle C",
+   "model": "Voron 2.4",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Spulenhalter"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D43",
+   "name": "Drucker 43",
+   "group": "Halle C",
+   "model": "Bambu Lab X1C",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D44",
+   "name": "Drucker 44",
+   "group": "Halle C",
+   "model": "Bambu Lab H2D",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS 1 · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS 1 · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS 1 · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS 1 · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "AMS 2 · Slot 1"
+    },
+    {
+     "id": "S6",
+     "name": "AMS 2 · Slot 2"
+    },
+    {
+     "id": "S7",
+     "name": "AMS 2 · Slot 3"
+    },
+    {
+     "id": "S8",
+     "name": "AMS 2 · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "NL",
+     "name": "Düse links",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "NR",
+     "name": "Düse rechts",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D45",
+   "name": "Drucker 45",
+   "group": "Halle C",
+   "model": "Prusa Core One + MMU3",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "MMU · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "MMU · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "MMU · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "MMU · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "MMU · Slot 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Messing"
+    }
+   ]
+  },
+  {
+   "id": "D46",
+   "name": "Drucker 46",
+   "group": "Halle C",
+   "model": "Prusa XL 5T",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Tool 1"
+    },
+    {
+     "id": "S2",
+     "name": "Tool 2"
+    },
+    {
+     "id": "S3",
+     "name": "Tool 3"
+    },
+    {
+     "id": "S4",
+     "name": "Tool 4"
+    },
+    {
+     "id": "S5",
+     "name": "Tool 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "T1",
+     "name": "Tool 1",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T2",
+     "name": "Tool 2",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T3",
+     "name": "Tool 3",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T4",
+     "name": "Tool 4",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "T5",
+     "name": "Tool 5",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D47",
+   "name": "Drucker 47",
+   "group": "Halle C",
+   "model": "Bambu Lab P1S",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Edelstahl"
+    }
+   ]
+  },
+  {
+   "id": "D48",
+   "name": "Drucker 48",
+   "group": "Halle C",
+   "model": "Voron 2.4",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Spulenhalter"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D49",
+   "name": "Drucker 49",
+   "group": "Halle C",
+   "model": "Bambu Lab X1C",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D50",
+   "name": "Drucker 50",
+   "group": "Halle C",
+   "model": "Bambu Lab H2D",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS 1 · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS 1 · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS 1 · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS 1 · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "AMS 2 · Slot 1"
+    },
+    {
+     "id": "S6",
+     "name": "AMS 2 · Slot 2"
+    },
+    {
+     "id": "S7",
+     "name": "AMS 2 · Slot 3"
+    },
+    {
+     "id": "S8",
+     "name": "AMS 2 · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "NL",
+     "name": "Düse links",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "NR",
+     "name": "Düse rechts",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D51",
+   "name": "Drucker 51",
+   "group": "Halle C",
+   "model": "Prusa Core One + MMU3",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "MMU · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "MMU · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "MMU · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "MMU · Slot 4"
+    },
+    {
+     "id": "S5",
+     "name": "MMU · Slot 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Messing"
+    }
+   ]
+  },
+  {
+   "id": "D52",
+   "name": "Drucker 52",
+   "group": "Halle C",
+   "model": "Prusa XL 5T",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Tool 1"
+    },
+    {
+     "id": "S2",
+     "name": "Tool 2"
+    },
+    {
+     "id": "S3",
+     "name": "Tool 3"
+    },
+    {
+     "id": "S4",
+     "name": "Tool 4"
+    },
+    {
+     "id": "S5",
+     "name": "Tool 5"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "T1",
+     "name": "Tool 1",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T2",
+     "name": "Tool 2",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T3",
+     "name": "Tool 3",
+     "diameter": 0.4,
+     "material": "Messing"
+    },
+    {
+     "id": "T4",
+     "name": "Tool 4",
+     "diameter": 0.4,
+     "material": "gehärtet"
+    },
+    {
+     "id": "T5",
+     "name": "Tool 5",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  },
+  {
+   "id": "D53",
+   "name": "Drucker 53",
+   "group": "Halle C",
+   "model": "Bambu Lab P1S",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "AMS · Slot 1"
+    },
+    {
+     "id": "S2",
+     "name": "AMS · Slot 2"
+    },
+    {
+     "id": "S3",
+     "name": "AMS · Slot 3"
+    },
+    {
+     "id": "S4",
+     "name": "AMS · Slot 4"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.4,
+     "material": "Edelstahl"
+    }
+   ]
+  },
+  {
+   "id": "D54",
+   "name": "Drucker 54",
+   "group": "Halle C",
+   "model": "Voron 2.4",
+   "slots": [
+    {
+     "id": "S1",
+     "name": "Spulenhalter"
+    }
+   ],
+   "nozzles": [
+    {
+     "id": "N1",
+     "name": "Düse",
+     "diameter": 0.6,
+     "material": "gehärtet"
+    }
+   ]
+  }
+ ]
+}

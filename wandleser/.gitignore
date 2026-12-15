@@ -1,0 +1,5 @@
+config.yaml
+duesen.json
+printers.json
+zuweisungen.jsonl
+__pycache__/

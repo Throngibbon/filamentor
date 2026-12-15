@@ -1,0 +1,29 @@
+# NFC-Filamentstation – Konfiguration
+# Kopieren nach config.yaml und anpassen.
+
+listen: 127.0.0.1        # nur lokal für den Kiosk-Browser; 0.0.0.0 = auch im Netz erreichbar
+port: 8080
+
+# Woher kommen die Drucker mit Slots?
+#   filamentor -> live aus Filamentor (empfohlen)
+#   file       -> aus printers.json im Programmordner (nur zum Testen)
+printers_source: filamentor
+printers_refresh_s: 60
+
+nfc:
+  enabled: true
+  debounce_s: 3          # gleicher Tag wird erst nach 3 s erneut gemeldet
+  ntag_max_pages: 135
+
+filamentor:
+  mode: filamentor       # filamentor | mock  (mock = Testdaten ohne Server)
+  station_name: wandleser-1
+  base_url: http://192.168.178.92:8077
+  timeout: 5
+  # Anmeldung: Filamentor nutzt HTTP-Basic mit dem APP_PASSWORD aus der docker-compose.yml.
+  # Der Benutzername ist egal, geprüft wird nur das Passwort.
+  basic_user: wandleser
+  basic_password: ""     # hier das APP_PASSWORD eintragen
+  # (Nur falls Filamentor später einen eigenen Header bekommt.)
+  auth_header: ""
+  auth_value: ""

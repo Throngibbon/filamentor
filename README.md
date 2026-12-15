@@ -17,8 +17,11 @@ filamentor-nas/
 │   └── web/index.html
 ├── data/                  ← hier entsteht filamentor.db (leer anlegen)
 ├── firmware/              ← PlatformIO-Projekt für die Waage (2,8″-TFT oder OLED)
-└── gehaeuse/              ← 3MF-Druckdateien für das Waagengehäuse + Anleitung
+├── gehaeuse/              ← 3MF-Druckdateien für das Waagengehäuse + Anleitung
+└── wandleser/             ← NFC-Wandleser: Spule scannen, Drucker/Slot/Düse zuweisen (Raspberry Pi, 4″-Display, Gehäuse)
 ```
+
+Der **NFC-Wandleser** ist ein eigenes Gerät an der Wand: Spule an den Leser halten, Drucker, Slot und Düse auf dem 4″-Touchdisplay wählen, fertig. Er spricht mit derselben App (ab 1.7.4 mit Düsen). Anleitung, Software und Gehäuse: `wandleser/README.md`.
 
 ## 1. Container auf dem NAS einrichten
 

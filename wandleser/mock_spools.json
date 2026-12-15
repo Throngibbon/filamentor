@@ -1,0 +1,5 @@
+[
+ {"id": "101", "tag_uid": "04:A1:31:5C:22:6F:80", "brand": "Bambu Lab", "material": "PLA Basic", "color_name": "Schwarz", "color_hex": "#1a1a1a", "remaining_g": 812, "total_g": 1000, "diameter": 1.75},
+ {"id": "102", "tag_uid": "04:A1:32:5C:22:6F:80", "brand": "Polymaker", "material": "PETG", "color_name": "Signalorange", "color_hex": "#ff5a1f", "remaining_g": 640, "total_g": 1000, "diameter": 1.75},
+ {"id": "104", "tag_uid": "04:A1:34:5C:22:6F:80", "brand": "Bambu Lab", "material": "PA6-CF", "color_name": "Schwarz", "color_hex": "#262626", "remaining_g": 410, "total_g": 500, "diameter": 1.75}
+]

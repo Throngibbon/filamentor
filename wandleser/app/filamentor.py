@@ -1,0 +1,176 @@
+"""Anbindung an Filamentor (eigene App, REST-API unter /api/...).
+
+Genutzte Endpunkte (wie in der Filamentor-Weboberfläche):
+  GET  /api/spools            -> Liste aller Spulen (Feld "nfc" = Tag-UID)
+  GET  /api/printers          -> Drucker mit status.slots[] und assign{slot: spool_id}
+  POST /api/printers/assign   -> {"printer": id, "slot": key, "spool": spool_id}
+  GET  /api/settings          -> Verbindungstest
+
+Düsen: ab Filamentor 1.7.4 aus /api/printers ("nozzles", "nozzleOf"); die gewählte Düse
+geht als Feld "nozzle" an /api/printers/assign. Bei älteren Versionen gilt duesen.json.
+
+mode: filamentor | mock   (mock = Testdaten aus printers.json/mock_spools.json)
+"""
+import base64
+import json
+import threading
+import time
+from pathlib import Path
+
+import requests
+
+TYPE_LABEL = {"bambu": "Bambu Lab", "creality": "Creality", "snapmaker": "Snapmaker"}
+
+
+class FilamentorError(Exception):
+    pass
+
+
+class Filamentor:
+    def __init__(self, cfg: dict, base_dir: Path):
+        self.cfg = cfg
+        self.base = base_dir
+        self.mode = cfg.get("mode", "filamentor")
+        self.url = cfg.get("base_url", "").rstrip("/")
+        self.timeout = float(cfg.get("timeout", 5))
+        self.s = requests.Session()
+        if cfg.get("auth_header") and cfg.get("auth_value"):
+            self.s.headers[cfg["auth_header"]] = cfg["auth_value"]
+        if cfg.get("basic_password"):
+            tok = base64.b64encode(f"{cfg.get('basic_user', '')}:{cfg['basic_password']}".encode()).decode()
+            self.s.headers["Authorization"] = "Basic " + tok
+        self.ok = self.mode == "mock"
+        self._spools, self._spools_t = [], 0.0
+        self._raw_printers = []
+        self._lock = threading.Lock()
+
+    # ---------------- HTTP ----------------
+    def _req(self, method, path, body=None):
+        try:
+            r = self.s.request(method, self.url + path, json=body, timeout=self.timeout)
+        except requests.RequestException as e:
+            self.ok = False
+            raise FilamentorError(f"Filamentor nicht erreichbar ({e.__class__.__name__})")
+        if r.status_code == 401:
+            self.ok = False
+            raise FilamentorError("Filamentor verlangt eine Anmeldung – Zugangsdaten in config.yaml prüfen")
+        self.ok = True
+        try:
+            data = r.json() if r.content else {}
+        except ValueError:
+            data = {"error": r.text[:200]}
+        if r.status_code >= 400:
+            raise FilamentorError(data.get("error") or f"Filamentor meldet HTTP {r.status_code}")
+        return data
+
+    def _local(self, name, default):
+        p = self.base / name
+        return json.loads(p.read_text("utf-8")) if p.exists() else default
+
+    # ---------------- Spulen ----------------
+    def spools(self, max_age=10):
+        if self.mode == "mock":
+            return self._local("mock_spools.json", [])
+        with self._lock:
+            if time.time() - self._spools_t > max_age:
+                self._spools, self._spools_t = self._req("GET", "/api/spools"), time.time()
+            return self._spools
+
+    def _slot_of(self, spool_id):
+        for p in self._raw_printers:
+            for key, sid in (p.get("assign") or {}).items():
+                if sid == spool_id:
+                    lab = next((s.get("label") for s in (p.get("status") or {}).get("slots", []) if s.get("key") == key), key)
+                    return f"{p.get('name')} · {lab}"
+        return ""
+
+    def _conv_spool(self, s):
+        if not s:
+            return None
+        if self.mode == "mock":
+            return dict(s)
+        return {
+            "id": s.get("id"), "tag_uid": s.get("nfc") or None,
+            "brand": s.get("brand", ""), "material": s.get("material", ""),
+            "color_name": s.get("colorName") or "", "color_hex": s.get("hex") or "#888888",
+            "remaining_g": round(float(s.get("remaining") or 0)), "total_g": round(float(s.get("net") or 0)),
+            "diameter": s.get("diameter"),
+            "location": self._slot_of(s.get("id")) or s.get("location") or "",
+        }
+
+    def spool_by_id(self, spool_id):
+        for fresh in (10, 0):
+            hit = next((s for s in self.spools(fresh) if str(s.get("id")) == str(spool_id)), None)
+            if hit:
+                return self._conv_spool(hit)
+        return None
+
+    def spool_by_tag(self, uid):
+        uid = uid.upper()
+        key = "tag_uid" if self.mode == "mock" else "nfc"
+        for fresh in (10, 0):   # erst Zwischenspeicher, dann frisch laden (neu angelegte Spule)
+            hit = next((s for s in self.spools(fresh) if str(s.get(key) or "").upper() == uid), None)
+            if hit:
+                return self._conv_spool(hit)
+        return None
+
+    # ---------------- Drucker ----------------
+    def _nozzles(self, p):
+        if p.get("nozzles"):                       # Filamentor ab 1.7.4 liefert die Düsen selbst
+            return [{"id": n.get("id"), "name": n.get("name"), "diameter": n.get("diameter"),
+                     "material": n.get("material", "")} for n in p["nozzles"]]
+        cfg = self._local("duesen.json", {})
+        n = cfg.get("drucker", {}).get(p["id"]) or cfg.get("drucker", {}).get(p.get("name", "")) \
+            or cfg.get("typ", {}).get(p.get("type", "")) or cfg.get("standard")
+        return n or [{"id": "N1", "name": "Düse", "diameter": 0.4, "material": ""}]
+
+    def printers(self):
+        if self.mode == "mock":
+            return self._local("printers.json", {"printers": []})["printers"]
+        raw = self._req("GET", "/api/printers")
+        self._raw_printers = raw
+        by_id = {s.get("id"): s for s in self.spools()}
+        out = []
+        for p in raw:
+            if p.get("enabled") is False:
+                continue
+            st = p.get("status") or {}
+            assign = p.get("assign") or {}
+            noz_of = p.get("nozzleOf") or {}
+            slots = []
+            for sl in st.get("slots") or []:
+                sp = by_id.get(assign.get(sl.get("key")))
+                slots.append({"id": sl.get("key"), "name": sl.get("label") or sl.get("key"),
+                              "spool": self._conv_spool(sp) if sp else None,
+                              "nozzle": noz_of.get(sl.get("key"))})
+            out.append({
+                "id": p.get("id"), "name": p.get("name") or p.get("id"),
+                "group": TYPE_LABEL.get(p.get("type"), p.get("type") or ""),
+                "model": (st.get("note") if (st.get("note") or "").startswith(TYPE_LABEL.get(p.get("type"), "?"))
+                          else " ".join(x for x in [TYPE_LABEL.get(p.get("type"), ""), st.get("note") or ""] if x)) or p.get("host", ""),
+                "online": bool(st.get("connected")),
+                "slots": slots, "nozzles": self._nozzles(p),
+            })
+        return sorted(out, key=lambda x: x["name"].lower())
+
+    # ---------------- Zuweisen ----------------
+    def assign(self, b: dict):
+        entry = dict(b, station=self.cfg.get("station_name", "nfc-wandleser"), t=int(time.time()))
+        with open(self.base / "zuweisungen.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        if self.mode == "mock":
+            return {"ok": True}
+        res = self._req("POST", "/api/printers/assign",
+                        {"printer": b["printer_id"], "slot": b["slot_id"], "spool": b["spool_id"],
+                         "nozzle": b.get("nozzle_id")})
+        self._spools_t = 0
+        return res
+
+    def ping(self):
+        if self.mode == "mock":
+            return True
+        try:
+            self._req("GET", "/api/settings")
+        except FilamentorError:
+            pass
+        return self.ok

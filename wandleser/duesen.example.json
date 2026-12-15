@@ -1,0 +1,20 @@
+{
+  "_hinweis": "Filamentor kennt keine Düsen. Hier pro Drucker (ID oder Name aus Filamentor), pro Typ oder als Standard eintragen. Hat ein Drucker nur eine Düse, wählt der Leser sie automatisch.",
+  "standard": [
+    {"id": "N1", "name": "Düse", "diameter": 0.4, "material": "Messing"}
+  ],
+  "typ": {
+    "snapmaker": [
+      {"id": "K1", "name": "Kopf 1", "diameter": 0.4, "material": "gehärtet"},
+      {"id": "K2", "name": "Kopf 2", "diameter": 0.4, "material": "gehärtet"},
+      {"id": "K3", "name": "Kopf 3", "diameter": 0.4, "material": "gehärtet"},
+      {"id": "K4", "name": "Kopf 4", "diameter": 0.4, "material": "gehärtet"}
+    ]
+  },
+  "drucker": {
+    "X2D Werkstatt": [
+      {"id": "NL", "name": "Düse links", "diameter": 0.4, "material": "gehärtet"},
+      {"id": "NR", "name": "Düse rechts", "diameter": 0.4, "material": "gehärtet"}
+    ]
+  }
+}
