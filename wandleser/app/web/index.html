@@ -15,6 +15,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (max-width:520px){header small{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -64,7 +65,8 @@ body.land main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-r
 #scan h2{font-size:24px;line-height:1.1;margin:12px 0 4px;font-weight:600}
 #scan p{margin:0;color:var(--mute);font-size:15px}
 .spool{display:flex;gap:16px;align-items:center;width:100%;text-align:left}
-.spool svg{width:104px;height:104px;flex:none}
+.spool svg{width:clamp(64px,24%,104px);height:auto;aspect-ratio:1;flex:none}
+.spool>div{flex:1}.spool h2{overflow-wrap:anywhere}
 .spool h2{margin:0 0 2px!important;font-size:22px!important}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .tags span{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:2px 7px}
@@ -105,7 +107,7 @@ body.land main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-r
 .sh{display:flex;align-items:center;padding:12px 14px 8px}
 .sh b{flex:1;font-size:19px;font-weight:600}
 .sh button{border:0;background:var(--card);border-radius:999px;min-height:44px;padding:0 16px}
-.chips{display:flex;gap:6px;padding:0 14px 8px;overflow-x:auto}
+.chips{display:flex;flex:none;gap:6px;padding:0 14px 8px;overflow-x:auto}
 .chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px}
 .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #list{overflow-y:auto;padding:0 10px 14px;-webkit-overflow-scrolling:touch}
@@ -232,7 +234,7 @@ function renderScan(){
   $('xS').onclick=reset;
  }else{
   el.innerHTML=`<div class="waves"><i></i><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"><path d="M6 8.5a5 5 0 0 1 0 7M9.5 6a9 9 0 0 1 0 12M13 3.5a13 13 0 0 1 0 17"/></svg></div>
-  <h2>Spule an den Leser halten</h2><p>NFC-Tag unter das Symbol rechts neben dem Display</p>`;
+  <h2>Spule an den Leser halten</h2><p>NFC-Tag an das Symbol unter dem Display halten</p>`;
  }
 }
 function renderPicks(){

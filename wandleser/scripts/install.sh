@@ -7,13 +7,18 @@ USER_NAME="${SUDO_USER:-pi}"
 
 echo "==> Pakete installieren"
 apt-get update
-apt-get install -y python3-venv python3-pip i2c-tools cage
+apt-get install -y python3-venv python3-pip i2c-tools cage wlr-randr
 apt-get install -y chromium-browser 2>/dev/null || apt-get install -y chromium
 CHROMIUM="$(command -v chromium-browser || command -v chromium)"
 
 echo "==> I2C einschalten"
 raspi-config nonint do_i2c 0 || true
 usermod -aG i2c,gpio,video,input,render "$USER_NAME" || true
+
+echo "==> Display (Waveshare 4.3inch DSI LCD, treiberfrei)"
+CFG=/boot/firmware/config.txt; [ -f "$CFG" ] || CFG=/boot/config.txt
+grep -q "^dtoverlay=vc4-kms-dsi-7inch" "$CFG" || echo "dtoverlay=vc4-kms-dsi-7inch" >> "$CFG"
+chmod +x "$DIR/scripts/kiosk.sh"
 
 echo "==> Python-Umgebung"
 sudo -u "$USER_NAME" python3 -m venv "$DIR/venv"

@@ -8,12 +8,15 @@ per Auswahlliste wählen → **Zuweisen**. Die Zuweisung wird direkt in Filament
 | Teil | Empfehlung | Hinweis |
 |---|---|---|
 | Rechner | Raspberry Pi 4B (2 GB) | hat einen DSI-Anschluss für das Display; Pi 3A+ passt auch (in der Gehäusedatei `pi_l = 65`) |
-| Display | Waveshare 4-DSI-TOUCH-A, 4 Zoll, 480 × 800, kapazitiver Touch | standardmäßig hochkant, Strom über 5 V am GPIO |
+| Display | Waveshare 4.3inch DSI LCD, 4,3 Zoll, 800 × 480, kapazitiver Touch (Berrybase WS-16239) | treiberfrei, arbeitet quer und wird per Software hochkant gedreht; Kabel für den Pi liegen bei |
 | NFC-Leser | PN532-Modul (z. B. Elechouse NFC Module V3) | liest NTAG213/215/216 und MIFARE Classic |
 | Strom | USB-C-Netzteil 5 V / 3 A | Kabel unten aus dem Gehäuse oder durch die Rückwand aus der Unterputzdose |
-| Gehäuse | `gehaeuse/` (3D-Druck) | der NFC-Leser sitzt **unter** dem Display, weil der Aluminiumrahmen des Displays die Funkwellen abschirmt |
+| Gehäuse | `gehaeuse/` (3D-Druck) | der NFC-Leser sitzt **unter** dem Display, nicht dahinter, weil Platine und Metall des Displays die Funkwellen abschirmen |
 
-Die Displayeinträge für die `config.txt` stehen im Waveshare-Wiki zum 4-DSI-TOUCH-A.
+Das Installationsskript trägt für das Display `dtoverlay=vc4-kms-dsi-7inch` in die `config.txt` ein (laut Waveshare-Wiki
+ist das 4,3-Zoll-Display treiberfrei). Das Bild dreht `scripts/kiosk.sh` beim Start auf hochkant (`ROTATE=90` in
+`systemd/nfc-kiosk.service`). Steht es auf dem Kopf, dort `ROTATE=270` eintragen und `sudo systemctl restart nfc-kiosk`.
+Der Touch dreht sich mit, weil die Anzeige (cage) ihn dem Display zuordnet.
 Die Oberfläche passt sich an Hoch- und Querformat an und nutzt das HUD-Design von Filamentor (Makita-Blau #008C95).
 
 ### PN532 anschließen (I2C)
@@ -27,16 +30,17 @@ Am PN532 die DIP-Schalter auf **I2C** stellen (bei Elechouse V3: Schalter 1 = ON
 | SDA | Pin 3 (GPIO 2) |
 | SCL | Pin 5 (GPIO 3) |
 
-Das Display bekommt seinen Strom ebenfalls vom GPIO: 5 V an Pin 4, GND an Pin 6.
+Strom fürs Display: Bleibt es nach dem Anschließen des DSI-Kabels dunkel, braucht es zusätzlich 5 V und GND vom GPIO:
+5 V an Pin 4, GND an Pin 6 (diese beiden Pins bleiben dafür frei).
 
 Test: `i2cdetect -y 1` muss die Adresse `24` zeigen.
 
-Alle Teile mit Preisen und Links: Tabelle „Filamentor-Wandleser – Materialliste“ (rund 112 € ohne Filament, Stand 15.12.2026).
+Alle Teile mit Preisen und Links: Tabelle „Filamentor-Wandleser – Materialliste“ (rund 111 € ohne Filament, Stand 15.12.2026).
 
 ## 2. Installation
 
 1. Raspberry Pi OS Lite (64 Bit) mit dem Raspberry Pi Imager aufspielen, WLAN und SSH dabei einstellen.
-2. Für das Display die `config.txt`-Einträge aus dem Waveshare-Wiki zum 4-DSI-TOUCH-A übernehmen.
+2. Das Display mit dem mitgelieferten 15-poligen Flachkabel an den DSI-Anschluss des Pi 4B stecken (`config.txt` erledigt das Skript).
 3. Ordner auf den Pi kopieren, dann:
    ```bash
    cd nfc-wandleser
@@ -103,7 +107,7 @@ Druckdateien in `gehaeuse/3mf/` (wie bei der Waage):
 | `Wandleser_Front.3mf` | „Front“ + „Einleger Akzentfarbe“ (Displayrahmen mit Schriftzug FILAMENTOR und NFC-Symbol) | Front unten (liegt schon richtig) |
 | `Wandleser_Rueckwand.3mf` | Rückwand mit Schlüssellöchern und Haltern | Wandseite unten |
 
-Außenmaß 80,5 × 184,7 × 40 mm. Der Einleger ist **bündig 1 mm tief in die Front eingelassen**, nichts wird geklebt.
+Außenmaß 83,4 × 182,4 × 44 mm. Der Einleger ist **bündig 1 mm tief in die Front eingelassen**, nichts wird geklebt.
 Die Buchstaben sind im Einleger ausgespart und zeigen das Grau des Gehäuses.
 
 - **Farbig (empfohlen):** In Bambu Studio/OrcaSlicer in der Objektliste das Teil „Einleger Akzentfarbe“ anklicken und Teal
@@ -114,8 +118,8 @@ Dazu die Rohdaten: `wandgehaeuse.scad` (OpenSCAD, alle Maße als Variablen oben,
 `wandgehaeuse_shell.stl`, `wandgehaeuse_einleger.stl`, `wandgehaeuse_back.stl`. Ansichten: `ansicht_*.png`.
 Schriftzug ändern: `logo` und `logo_w` in der .scad-Datei.
 
-**Vor dem Druck messen und in der .scad-Datei anpassen:** Displaydicke `disp_t` (vorgegeben sind 6 mm),
-Lage des sichtbaren Bereichs (`win_dx`, `win_dy`) und Größe der NFC-Platine (`nfc_w`, `nfc_h`).
+**Vor dem Druck messen und in der .scad-Datei anpassen:** sichtbare Fläche `act_w`/`act_h` (angenommen 54 × 95 mm)
+und ihre Lage (`win_dx`, `win_dy`), Displaydicke `disp_t` (14,05 mm laut Waveshare) und NFC-Platine (`nfc_w`, `nfc_h`).
 Die Druckstifte der Rückwand drücken Display und NFC-Platine gegen die Front. Ihre Länge
 berechnet sich aus `disp_t`, deshalb ist dieser Wert wichtig.
 
@@ -124,7 +128,7 @@ Frontschale mit der Front nach unten drucken, Rückwand mit der Wandseite nach u
 Die Front ist 2 mm dick. Mehr Material sollte nicht vor der NFC-Antenne sitzen.
 
 Schrauben: 4 × M3 × 8 Senkkopf (Rückwand an Schale), 4 × M2,5 × 6 (Pi),
-2 × Holzschraube 4 mm mit Dübel (Schlüssellöcher, Abstand 152,7 mm, senkrecht übereinander).
+2 × Holzschraube 4 mm mit Dübel (Schlüssellöcher, Abstand 150,4 mm, senkrecht übereinander).
 
 Montage: Pi auf die Rückwand schrauben, NFC-Platine (Antenne nach vorn) in den Rahmen der Front legen,
 Display in die Führung legen, Kabel stecken, Rückwand aufsetzen und verschrauben, an die Wand hängen.

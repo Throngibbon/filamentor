@@ -14,7 +14,9 @@ UtmpIdentifier=tty1
 UtmpMode=user
 Environment=XDG_SESSION_TYPE=wayland
 ExecStartPre=/bin/sleep 3
-ExecStart=/usr/bin/cage -d -- __CHROMIUM__ --kiosk --noerrdialogs --disable-infobars --no-first-run --touch-events=enabled --overscroll-history-navigation=0 --disable-pinch --password-store=basic --app=http://127.0.0.1:8080
+Environment=ROTATE=90
+Environment=CHROMIUM=__CHROMIUM__
+ExecStart=/usr/bin/cage -d -- __DIR__/scripts/kiosk.sh
 Restart=always
 RestartSec=5
 

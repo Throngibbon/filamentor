@@ -1,5 +1,5 @@
 // NFC-Filamentstation – Wandgehäuse (parametrisch)
-// Display: Waveshare 4-DSI-TOUCH-A (108,30 x 65,10 mm, Aluminiumrahmen), hochkant
+// Display: Waveshare 4.3inch DSI LCD (106 x 68 mm, 800 x 480), hochkant eingebaut
 // Rechner: Raspberry Pi 4B / 3A+ (Lochbild 58 x 49 mm, M2.5)
 // NFC:     PN532-Modul (Elechouse V3, ca. 42,7 x 40,4 mm) unter dem Display
 //
@@ -13,17 +13,18 @@
 part = "all";
 
 /* ---------- Maße der Bauteile ---------- */
-disp_w = 65.10;   disp_h = 108.30;  disp_t = 6.0;    // Display außen (t: messen!)
-act_w  = 51.84;   act_h  = 86.40;                     // sichtbare Fläche
+disp_w = 68.0;    disp_h = 106.0;   disp_t = 14.05;  // Display außen (Berrybase), Dicke laut Waveshare-FAQ
+act_w  = 54;      act_h  = 95;                        // sichtbare Fläche (angenommen, nachmessen!)
 win_dx = 0;       win_dy = 0;                         // Versatz Fenster ggü. Mitte
 nfc_w  = 42.7;    nfc_h  = 40.4;    nfc_t = 1.6;      // PN532-Platine
 pi_l   = 85;      pi_w   = 56;                        // Pi 4B (3A+: pi_l = 65)
+pi_quer = false;  // Pi quer einbauen (für Display im Querformat)
 
 /* ---------- Gehäuse ---------- */
 wall  = 2.4;      // Seitenwand
 front = 2.0;      // Frontplatte (max. 2-3 mm vor der NFC-Antenne!)
 back  = 3.0;      // Rückwand
-D     = 40;       // Gesamttiefe
+D     = 44;       // Gesamttiefe (Display 14 mm + Pi 4B mit Buchsen)
 clr   = 0.3;      // Spiel für Passungen
 corner_r = 4;     // Eckenradius (von vorn gesehen)
 front_r  = 0;     // Rundung der vorderen Kante (0 = scharfkantig)
@@ -134,6 +135,7 @@ module shell(){
 
 /* ---------- Rückwand / Wandplatte ---------- */
 pi_cy = d_cy;
+px = pi_quer ? 29 : 24.5;  py = pi_quer ? 24.5 : 29;     // halbes Lochbild 58 x 49
 module keyhole(){
   translate([0,0,-1]){ cylinder(d=9,h=back+2); translate([-2.25,0,0]) cube([4.5,10,back+2]); }
 }
@@ -145,7 +147,7 @@ module backplate(){
     union(){
       linear_extrude(back) rrect(bw,bh,corner_r);
       // Pi-Abstandshalter (Lochbild 49 x 58)
-      for(dx=[-24.5,24.5], dy=[-29,29])
+      for(dx=[-px,px], dy=[-py,py])
         translate([cx+wall+dx, pi_cy+wall+dy, back]) cylinder(d=6,h=5);
       // Druckstifte an den Displayecken
       for(dx=[-(pocket_w/2-2), pocket_w/2-2], dy=[-(pocket_h/2-3), pocket_h/2-3])
@@ -155,7 +157,7 @@ module backplate(){
         translate([cx+wall+dx, n_cy+wall-nfc_h/2+4, back]) cylinder(d=4,h=npost);
     }
     // Pi-Schraublöcher M2.5
-    for(dx=[-24.5,24.5], dy=[-29,29]) translate([cx+wall+dx, pi_cy+wall+dy, -1]) cylinder(d=2.2,h=20);
+    for(dx=[-px,px], dy=[-py,py]) translate([cx+wall+dx, pi_cy+wall+dy, -1]) cylinder(d=2.2,h=20);
     // Schraublöcher M3 mit Senkung (Wandseite)
     for(p=[[boss_off,boss_off],[iW-boss_off,boss_off],[boss_off,iH-boss_off],[iW-boss_off,iH-boss_off]])
       translate([p[0]+wall,p[1]+wall,-0.01]){ cylinder(d=3.4,h=back+1); cylinder(d1=6.5,d2=3.4,h=1.8); }
@@ -165,7 +167,8 @@ module backplate(){
     // Kabeldurchlass für Unterputz-Kabel
     translate([cx+wall, (n_cy+d_y0)/2+4, -1]) hull(){ cylinder(d=10,h=back+2); translate([0,8,0]) cylinder(d=10,h=back+2); }
     // Lüftung hinter dem Pi
-    for(i=[-3:3]) translate([cx+wall+i*6-1.25, pi_cy+wall-30, -1]) cube([2.5,60,back+2]);
+    for(i=[-3:3]) if(pi_quer) translate([cx+wall-30, pi_cy+wall+i*6-1.25, -1]) cube([60,2.5,back+2]);
+                  else translate([cx+wall+i*6-1.25, pi_cy+wall-30, -1]) cube([2.5,60,back+2]);
   }
 }
 
@@ -188,7 +191,7 @@ else if(part=="open"){                            // Ansicht: Rückwand abgenomm
   color("#111418") translate([wall+cx-disp_w/2, wall+d_cy-disp_h/2, front]) cube([disp_w,disp_h,disp_t]);
   color("#1f5fbf") translate([wall+cx-nfc_w/2, wall+n_cy-nfc_h/2, front]) cube([nfc_w,nfc_h,nfc_t]);
   color("#008c95") translate([0,0,D+45]) mirror([0,0,1]) backplate();
-  color("#2e7d32") translate([wall+cx-pi_w/2, wall+d_cy-pi_l/2, D+45-back-5-1.6]) cube([pi_w,pi_l,1.6]);
+  color("#2e7d32") translate([wall+cx-(pi_quer?pi_l:pi_w)/2, wall+d_cy-(pi_quer?pi_w:pi_l)/2, D+45-back-5-1.6]) cube([pi_quer?pi_l:pi_w, pi_quer?pi_w:pi_l, 1.6]);
 }
 else {
   color("#8a8f96") shell();
