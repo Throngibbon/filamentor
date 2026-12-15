@@ -13,6 +13,7 @@ Von außen sind keine Schrauben zu sehen: Der Deckel hält mit Magneten, die Wä
 | `3mf/Filamentor_Teller.3mf` | Wiegeteller Ø150 + Akzentring | 150 × 150 × 14 | **Oberseite unten** |
 | `3mf/Filamentor_Saeule_Kleinteile.3mf` | Säule + 2 Display-Klemmen | – | stehend / flach |
 | `3mf/Filamentor_Passprobe_Display.3mf` | Ausschnitt des Deckels | 114 × 80 × 7 | zuerst drucken! |
+| `3mf/Filamentor_Passprobe_Deckelrand.3mf` | Ecke von Unterteil und Deckel | 150 × 70 × 10 | vor dem Deckel drucken: Deckel-Ecke muss leicht auf die Unterteil-Ecke gehen |
 
 Alle Teile passen auf ein 256-mm-Bett (Bambu X1/P1/P2S/X2D, Creality K2).
 

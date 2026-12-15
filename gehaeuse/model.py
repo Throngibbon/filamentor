@@ -39,6 +39,9 @@ MAG_FIT = 0.25                      # Spiel für Einpressen (Ø 6,25)
 NUT_AF, NUT_T = 8.0, 4.0            # M5-Mutter (Schlüsselweite, Höhe) – im Sockel eingeschoben
 M5_HOLE = 5.5
 MAG_GAP = MAGNET_H + 0.4            # Dom unter dem Deckel: Magnet bündig, 0,4 mm Boden darüber
+MAG_SEAT = 0.4                      # Luft zwischen den Magneten: der Deckel liegt auf den Wänden auf, nicht auf den Magneten
+LIP_CLEAR = 0.9                     # Spiel je Seite zwischen Zentrierlippe und Wand (vorher 0,4 – Deckel ging nicht drauf)
+LIP_T, LIP_D = 1.6, 3.0             # Lippe: Stärke und Tiefe; unten 1 mm mit Einführschräge (Stufe)
 FOOT_D, FOOT_T = 10.5, 1.0
 # USB-C-Einbaubuchse hinten, von innen montiert (Flansch 25 x 8,1 mm, Buchse steht 1,2 mm vor, Löcher Ø 3,2 / 17 mm)
 USB_X, USB_Z = W / 2, 14.0          # Mitte der Buchse (x) und Höhe über der Unterkante
@@ -152,8 +155,8 @@ def unterteil():
     # Eckpfosten mit Magnet oben – der Deckel sitzt ohne sichtbare Schrauben
     mr = (MAGNET_D + MAG_FIT) / 2
     for x, y in CORNER_POSTS:
-        b.append(cyl(x, y, 5.2, z0, z1 - MAG_GAP - MAGNET_H, 40))
-        b.append(tube(x, y, 5.2, mr, z1 - MAG_GAP - MAGNET_H, z1 - MAG_GAP, 40))
+        b.append(cyl(x, y, 5.2, z0, z1 - MAG_GAP - MAG_SEAT - MAGNET_H, 40))
+        b.append(tube(x, y, 5.2, mr, z1 - MAG_GAP - MAG_SEAT - MAGNET_H, z1 - MAG_GAP - MAG_SEAT, 40))
     # Lastzellen-Sockel (festes Ende): M5 von oben durch die Zelle, Mutter seitlich eingeschoben
     px0, px1, py0, py1 = CELL_FIXED_END - 2.5, CELL_FIXED_END + 27.5, CC[1] - 12, CC[1] + 12
     holes = [circle(x, CC[1], M5_HOLE / 2, 24) for x in FIXED_HOLES]
@@ -211,6 +214,30 @@ def rueckwand(z0, z1):
     return out
 
 
+# =========================================================== Passprobe Deckelrand
+def passprobe_rand():
+    """Ecke von Unterteil und Deckel (je 70 x 70 mm, flach) zum Testen der Passung, bevor die großen Teile gedruckt werden."""
+    S, HT = 70.0, 10.0
+    a = [extrude(rrect(0, 0, S, S, R), [], 0, 1.6)]
+    a.append(box(R, 0, S, WALL, 0, HT))
+    a.append(box(0, R, WALL, S, 0, HT))
+    a.append(extrude(arc_band(R, R, R - WALL, R, 180, 270, 14), [], 0, HT))
+    mr = (MAGNET_D + MAG_FIT) / 2
+    x, y = CORNER_POSTS[0]
+    top = HT - MAG_GAP - MAG_SEAT
+    a.append(cyl(x, y, 5.2, 0, top - MAGNET_H, 40))
+    a.append(tube(x, y, 5.2, mr, top - MAGNET_H, top, 40))
+    b = [extrude(rrect(0, 0, S, S, R), [], 0, LID)]              # Deckel-Ecke, Oberseite unten wie beim echten Deckel
+    for step, (za, zb) in enumerate(((0, LIP_D - 1.0), (LIP_D - 1.0, LIP_D))):
+        lip0 = WALL + LIP_CLEAR + 0.6 * step
+        lip1 = WALL + LIP_CLEAR + LIP_T
+        b.append(box(R + 10, lip0, S - 4, lip1, LID + za, LID + zb))
+        b.append(box(lip0, R + 10, lip1, S - 4, LID + za, LID + zb))
+    b.append(tube(x, y, 5.2, mr, LID + MAG_GAP - MAGNET_H, LID + MAG_GAP, 40))
+    b.append(cyl(x, y, 5.2, LID, LID + MAG_GAP - MAGNET_H, 40))
+    return mesh_of(*a), mesh_of(*b).moved(S + 10, 0, 0)
+
+
 # =========================================================== Deckel
 def deckel_parts(crop=None):
     """Liefert (Deckelkörper, Einleger) in Druckrichtung (Oberseite unten)."""
@@ -265,12 +292,14 @@ def deckel_parts(crop=None):
             for h in hs:
                 body.append(extrude(h, [], zb0, zb1))
     # Unterseite (z < 0): Zentrierlippe, Display-Tasche, Klemmdome
-    lip0, lip1, lip_d = WALL + 0.4, WALL + 2.0, 4.0
     if not crop:
-        body.append(box(R + 8, lip0, W - R - 8, lip1, -lip_d, 0))
-        body.append(box(R + 8, D - lip1, W - R - 8, D - lip0, -lip_d, 0))
-        body.append(box(lip0, R + 8, lip1, D - R - 8, -lip_d, 0))
-        body.append(box(W - lip1, R + 8, W - lip0, D - R - 8, -lip_d, 0))
+        for step, (za, zb) in enumerate(((-LIP_D + 1.0, 0), (-LIP_D, -LIP_D + 1.0))):
+            lip0 = WALL + LIP_CLEAR + 0.6 * step          # unterste 1 mm: 0,6 mm weiter innen = Einführschräge
+            lip1 = WALL + LIP_CLEAR + LIP_T
+            body.append(box(R + 10, lip0, W - R - 10, lip1, za, zb))
+            body.append(box(R + 10, D - lip1, W - R - 10, D - lip0, za, zb))
+            body.append(box(lip0, R + 10, lip1, D - R - 10, za, zb))
+            body.append(box(W - lip1, R + 10, W - lip0, D - R - 10, za, zb))
     # Magnet-Dome über den Eckpfosten (Magnet von unten eingepresst, oben bleibt der Deckel geschlossen)
     if not crop:
         mr = (MAGNET_D + MAG_FIT) / 2
@@ -401,6 +430,10 @@ def main():
     t_lid, t_inl = center_on_bed([t_lid, t_inl])
     report("Passprobe Display", [t_lid, t_inl])
     geo.write_3mf(os.path.join(OUT, "Filamentor_Passprobe_Display.3mf"), [("Passprobe Display", [("Passprobe", t_lid), ("Rahmen Akzentfarbe", t_inl)])], "Filamentor – Passprobe Display")
+    pa, pb = center_on_bed([*passprobe_rand()])
+    report("Passprobe Deckelrand", [pa, pb])
+    geo.write_3mf(os.path.join(OUT, "Filamentor_Passprobe_Deckelrand.3mf"),
+                  [("Ecke Unterteil", [("Ecke Unterteil", pa)]), ("Ecke Deckel", [("Ecke Deckel", pb)])], "Filamentor – Passprobe Deckelrand")
     print(f"Säulenhöhe {hcol:.1f} mm · Gesamthöhe Waage ca. {DISC_BOTTOM + DISC_T:.0f} mm (ohne Füße)")
 
 
