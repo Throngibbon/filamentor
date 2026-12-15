@@ -91,7 +91,9 @@ COL_FIT = 0.5                       # Spiel je Seite zwischen Säule und Teller-
 LEAD_IN = 1.0                       # Einführschräge: Aufnahme unten und Säule oben je 1 mm größer bzw. kleiner
 CELL_BOTTOM = FLOOR + PEDESTAL_H
 CELL_TOP = CELL_BOTTOM + CELL_W
-CORNER_POSTS = [(9.0, 9.0), (W - 9.0, 9.0), (9.0, D - 9.0), (W - 9.0, D - 9.0)]
+POST_IN = 11.5                      # Magnet-Pfosten weiter innen: der Dom unter dem Deckel lief vorher in die runde Eckwand (bei 9 mm ~1,3 mm Überschneidung)
+CORNER_POSTS = [(POST_IN, POST_IN), (W - POST_IN, POST_IN), (POST_IN, D - POST_IN), (W - POST_IN, D - POST_IN)]
+DOME_R = 4.8                        # Außenradius des Magnet-Doms unter dem Deckel (Magnet Ø 6,25 → 1,7 mm Wand)
 
 
 def rot_rect(cx, cy, l, w, ang):
@@ -157,6 +159,9 @@ def unterteil():
     for x, y in CORNER_POSTS:
         b.append(cyl(x, y, 5.2, z0, z1 - MAG_GAP - MAG_SEAT - MAGNET_H, 40))
         b.append(tube(x, y, 5.2, mr, z1 - MAG_GAP - MAG_SEAT - MAGNET_H, z1 - MAG_GAP - MAG_SEAT, 40))
+        # Steg zur Eckwand: der Pfosten steht frei und wird so seitlich gestützt
+        sx, sy = (-1 if x < W / 2 else 1), (-1 if y < D / 2 else 1)
+        b.append(extrude(rot_rect(x + sx * 3.4, y + sy * 3.4, 8.0, 2.4, 45 if sx == sy else -45), [], z0, z1 - MAG_GAP - MAG_SEAT))
     # Lastzellen-Sockel (festes Ende): M5 von oben durch die Zelle, Mutter seitlich eingeschoben
     px0, px1, py0, py1 = CELL_FIXED_END - 2.5, CELL_FIXED_END + 27.5, CC[1] - 12, CC[1] + 12
     holes = [circle(x, CC[1], M5_HOLE / 2, 24) for x in FIXED_HOLES]
@@ -233,8 +238,8 @@ def passprobe_rand():
         lip1 = WALL + LIP_CLEAR + LIP_T
         b.append(box(R + 10, lip0, S - 4, lip1, LID + za, LID + zb))
         b.append(box(lip0, R + 10, lip1, S - 4, LID + za, LID + zb))
-    b.append(tube(x, y, 5.2, mr, LID + MAG_GAP - MAGNET_H, LID + MAG_GAP, 40))
-    b.append(cyl(x, y, 5.2, LID, LID + MAG_GAP - MAGNET_H, 40))
+    b.append(tube(x, y, DOME_R, mr, LID + MAG_GAP - MAGNET_H, LID + MAG_GAP, 40))
+    b.append(cyl(x, y, DOME_R, LID, LID + MAG_GAP - MAGNET_H, 40))
     return mesh_of(*a), mesh_of(*b).moved(S + 10, 0, 0)
 
 
@@ -304,8 +309,8 @@ def deckel_parts(crop=None):
     if not crop:
         mr = (MAGNET_D + MAG_FIT) / 2
         for x, y in CORNER_POSTS:
-            body.append(tube(x, y, 5.2, mr, -MAG_GAP, -MAG_GAP + MAGNET_H, 40))
-            body.append(cyl(x, y, 5.2, -MAG_GAP + MAGNET_H, 0, 40))
+            body.append(tube(x, y, DOME_R, mr, -MAG_GAP, -MAG_GAP + MAGNET_H, 40))
+            body.append(cyl(x, y, DOME_R, -MAG_GAP + MAGNET_H, 0, 40))
     fr_h = GLASS_T + PCB_T
     px0, py0 = DISP_C[0] - PCB_L / 2 - 0.3, DISP_C[1] - PCB_W / 2 - 0.3
     px1, py1 = DISP_C[0] + PCB_L / 2 + 0.3, DISP_C[1] + PCB_W / 2 + 0.3
