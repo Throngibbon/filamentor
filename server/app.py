@@ -30,7 +30,7 @@ from urllib.parse import parse_qs, urlparse
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-VERSION = "1.7.4"
+VERSION = "1.7.5"
 import maintenance  # noqa: E402
 from maintenance import MaintError  # noqa: E402
 
