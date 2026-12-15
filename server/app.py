@@ -30,7 +30,7 @@ from urllib.parse import parse_qs, urlparse
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-VERSION = "1.7.3"
+VERSION = "1.7.4"
 import maintenance  # noqa: E402
 from maintenance import MaintError  # noqa: E402
 
@@ -577,6 +577,8 @@ class Handler(BaseHTTPRequestHandler):
                    "name": str(b.get("name") or {"bambu": "Bambu Lab", "creality": "Creality", "snapmaker": "Snapmaker U1"}[typ])[:60], "host": host,
                    "serial": re.sub(r"[^A-Za-z0-9]", "", str(b.get("serial") or ""))[:40].upper(),
                    "code": str(b.get("code") or "").strip()[:80], "enabled": b.get("enabled", True) is not False}
+            if "nozzles" in b:
+                cfg["nozzles"] = printers.clean_nozzles(b.get("nozzles"))
             if typ == "bambu" and not cfg["serial"]:
                 raise ApiError(400, "Seriennummer fehlt (steht am Drucker unter Einstellungen → Gerät)")
             hub.save_config(cfg)
@@ -600,7 +602,19 @@ class Handler(BaseHTTPRequestHandler):
                 raise ApiError(404, "Spule nicht gefunden")
             conn = hub.conns.get(pid)
             tag = next((x["tag"] for x in (conn.status.get("slots") if conn else []) or [] if x["key"] == key), "")
+            if b.get("nozzle") is not None:      # Düse prüfen, bevor etwas gespeichert wird
+                cfg = next(p for p in hub.configs() if p["id"] == pid)
+                if b["nozzle"] and str(b["nozzle"]) not in {n["id"] for n in hub.nozzles(cfg)}:
+                    raise ApiError(400, "Düse gibt es an diesem Drucker nicht")
             hub.assign(pid, key, sid, tag or None)
+            if b.get("nozzle") is not None:
+                hub.set_nozzle(pid, key, str(b["nozzle"]))
+            return self.send(200, {})
+        if path == "/api/printers/nozzle":
+            try:
+                hub.set_nozzle(str(b.get("printer", "")), str(b.get("slot", "")), str(b.get("nozzle") or ""))
+            except ValueError as e:
+                raise ApiError(404 if "Drucker" in str(e) else 400, str(e))
             return self.send(200, {})
         if path == "/api/backups/now":
             return self.send(200, {"name": backups.create("manuell")})

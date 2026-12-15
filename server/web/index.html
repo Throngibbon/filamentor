@@ -274,6 +274,11 @@ header{background:#111215;border-bottom-color:var(--line)}
 dd .sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid #0004}
 .ofdSug .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid #0004}
 
+/* 1.7.4 Düsen */
+.nRow{display:grid;grid-template-columns:minmax(0,1fr) 80px minmax(0,130px) auto;gap:8px;align-items:center;margin-bottom:8px}
+@media(max-width:600px){.nRow{grid-template-columns:minmax(0,1fr) 70px auto}.nRow select{grid-column:1/3}}
+.slot select[data-nz]{font-size:13px}
+
 /* 1.4.1 */
 .tRow{display:grid;grid-template-columns:minmax(0,1fr) 90px auto auto auto;gap:8px;align-items:center;margin-bottom:8px}
 .tRow .tU{color:var(--mute);font-size:13px}
@@ -872,7 +877,7 @@ function renderPrinters(){
     ${run&&st.progress!=null?`<div class="pbar"><i style="width:${Math.max(0,Math.min(100,+st.progress||0))}%"></i></div>`:''}
     <div class="slots">${(st.slots||[]).length?(st.slots||[]).map(sl=>`<div class="slot ${(st.active||[]).includes(sl.key)?'on':''}">
       <div class="sw"><i style="background:${esc(sl.color||'transparent')}"></i><div><b>${esc(sl.label)}</b><div class="note">${esc(sl.loaded?[sl.type,sl.brand].filter(Boolean).join(' · '):'leer')}${sl.remain!=null?' · '+esc(sl.remain)+' %':''}${sl.tag?' · RFID':''}</div></div></div>
-      <select class="f" data-slot="${esc(sl.key)}" data-printer="${esc(p.id)}" aria-label="Spule für ${esc(sl.label)}">${opts((p.assign||{})[sl.key])}</select></div>`).join(''):`<p class="note">${st.connected?'Warte auf Slot-Daten vom Drucker …':'Slots erscheinen, sobald der Drucker verbunden ist.'}</p>`}</div></div>`}).join('');
+      <select class="f" data-slot="${esc(sl.key)}" data-printer="${esc(p.id)}" aria-label="Spule für ${esc(sl.label)}">${opts((p.assign||{})[sl.key])}</select>${nzSel(p,sl)}</div>`).join(''):`<p class="note">${st.connected?'Warte auf Slot-Daten vom Drucker …':'Slots erscheinen, sobald der Drucker verbunden ist.'}</p>`}</div></div>`}).join('');
 }
 function jobOpts(u){
   const mk=m=>String(m||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/BASIC|MATTE|SILK|HYPER|TOUGH/g,'');
@@ -893,6 +898,19 @@ $('#jobList').addEventListener('click',async e=>{const b=e.target.closest('[data
   b.disabled=true;try{const r=await api('/api/jobs/book',{printer:j.printer,start:j.start,idx:i,spool:sel.value});toast(`${fmt(r.g,1)} g gebucht – Rest ${fmt(r.remaining)} g`);await load();loadJobs();try{printers=await api('/api/printers');renderPrinters()}catch(_){}}catch(err){toast(err.message);b.disabled=false}});
 $('#printerList').addEventListener('change',async e=>{const s=e.target.closest('select[data-slot]');if(!s)return;
   try{await api('/api/printers/assign',{printer:s.dataset.printer,slot:s.dataset.slot,spool:s.value});const p=printers.find(x=>x.id===s.dataset.printer);if(p){p.assign=p.assign||{};if(s.value)p.assign[s.dataset.slot]=s.value;else delete p.assign[s.dataset.slot]}toast('Zuordnung gespeichert');render()}catch(err){toast(err.message)}});
+/* 1.7.4: Düsen */
+const nzTxt=n=>`${n.name} · ${String(n.diameter).replace('.',',')} mm${n.material?' · '+n.material:''}`;
+function nzSel(p,sl){const l=p.nozzles||[];if(l.length<2)return '';const cur=(p.nozzleOf||{})[sl.key]||'';
+  return `<select class="f" data-nz="${esc(sl.key)}" data-printer="${esc(p.id)}" aria-label="Düse für ${esc(sl.label)}"><option value="">Düse: keine Angabe</option>${l.map(n=>`<option value="${esc(n.id)}" ${n.id===cur?'selected':''}>Düse: ${esc(nzTxt(n))}</option>`).join('')}</select>`}
+$('#printerList').addEventListener('change',async e=>{const s=e.target.closest('select[data-nz]');if(!s)return;
+  try{await api('/api/printers/nozzle',{printer:s.dataset.printer,slot:s.dataset.nz,nozzle:s.value});const p=printers.find(x=>x.id===s.dataset.printer);if(p){p.nozzleOf=p.nozzleOf||{};if(s.value)p.nozzleOf[s.dataset.nz]=s.value;else delete p.nozzleOf[s.dataset.nz]}toast('Düse gespeichert')}catch(err){toast(err.message)}});
+const NZ_MAT=['Messing','gehärtet','Edelstahl','Wolframcarbid'];
+function nzRows(l){return l.map((n,i)=>`<div class="nRow" data-nid="${esc(n.id||'')}"><input class="f" data-nn value="${esc(n.name||'')}" placeholder="z. B. Düse links" aria-label="Name der Düse" maxlength="30"><input class="f" data-nd type="number" min="0.1" max="2" step="0.05" value="${esc(n.diameter??0.4)}" aria-label="Durchmesser in mm"><select class="f" data-nm aria-label="Material der Düse"><option value="">Material</option>${NZ_MAT.map(m=>`<option ${m===n.material?'selected':''}>${m}</option>`).join('')}</select><button type="button" class="btn sm ghost" data-nzdel="${i}" aria-label="Düse entfernen">×</button></div>`).join('')}
+function nzRead(){return [...document.querySelectorAll('#nzRows .nRow')].map(r=>({id:r.dataset.nid,name:r.querySelector('[data-nn]').value.trim(),diameter:num(r.querySelector('[data-nd]').value,0.4),material:r.querySelector('[data-nm]').value}))}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#nzAdd')){e.preventDefault();const l=nzRead();l.push({id:'',name:'Düse '+(l.length+1),diameter:0.4,material:''});$('#nzRows').innerHTML=nzRows(l)}
+  const d=e.target.closest('[data-nzdel]');if(d){e.preventDefault();const l=nzRead();l.splice(+d.dataset.nzdel,1);$('#nzRows').innerHTML=nzRows(l)}
+});
 $('#printerList').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;if(b.dataset.p==='add')printerForm({});if(b.dataset.p==='edit')printerForm(printers.find(p=>p.id===b.dataset.id)||{})});
 $('#addPrinter').addEventListener('click',()=>printerForm({}));
 function printerForm(p){
@@ -907,6 +925,9 @@ function printerForm(p){
    <label class="snm">API-Schlüssel (meist leer)<input class="f" name="code" type="password" autocomplete="off" placeholder="${p.hasCode?'gespeichert – leer lassen':'nur nötig, wenn Moonraker einen verlangt'}"></label>
    <label class="full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="enabled" ${p.enabled===false?'':'checked'}> Verbindung aktiv</label>
   </div>
+  <h3>Düsen</h3><p class="note" style="margin:0 0 8px">Welche Düsen hat der Drucker? Bei mehreren Düsen wählst du unter jedem Slot, welche Düse er versorgt. Der NFC-Wandleser zeigt dieselbe Liste.</p>
+  <div id="nzRows">${nzRows(p.nozzles&&p.nozzles.length?p.nozzles:[{id:'',name:'Düse',diameter:0.4,material:''}])}</div>
+  <div class="btns" style="margin-bottom:14px"><button type="button" class="btn sm" id="nzAdd">+ Düse</button></div>
   <p class="note bam">Für den genauen Verbrauch pro Slot holt Filamentor die Druckdatei per FTP vom Drucker. Das klappt sicher im LAN-only-Modus mit eingeschaltetem Entwicklermodus. Ohne ihn wird – soweit möglich – über den AMS-Restanteil gerechnet, sonst werden die Spulen zum Wiegen markiert.</p>
   <p class="note cre">Für K1, K1C, K1 Max, K1 SE, K2 und Hi: Filamentor liest die verbrauchte Filamentlänge und den aktiven CFS-Slot direkt vom Drucker (Port 9999, ohne Root). Ohne CFS zählt der Verbrauch für den Spulenhalter.</p>
   <p class="note snm">Filamentor verbindet sich über Moonraker (Port 7125 oder 80, wie Fluidd). Der Verbrauch wird dem gerade aktiven Werkzeugkopf zugerechnet; nach einem fertigen Druck nimmt Filamentor die genauen Gewichte aus der Druckdatei. Snapmaker-RFID-Spulen werden nach der ersten Zuordnung wiedererkannt.</p>
@@ -915,7 +936,7 @@ function printerForm(p){
   $('#pType').addEventListener('change',upd);upd();
 }
 $('#sheet').addEventListener('submit',async e=>{if(e.target.getAttribute('id')!=='fPrinter')return;e.preventDefault();e.stopImmediatePropagation();
-  const fd=Object.fromEntries(new FormData(e.target));fd.enabled=!!fd.enabled;
+  const fd=Object.fromEntries(new FormData(e.target));fd.enabled=!!fd.enabled;fd.nozzles=nzRead().filter(n=>n.name);
   try{await api('/api/printers',fd);closeOv();toast('Drucker gespeichert – verbinde …');printers=await api('/api/printers');renderPrinters()}catch(err){toast(err.message)}},true);
 $('#sheet').addEventListener('click',async e=>{if(!e.target.closest('[data-a=pdel]'))return;const id=$('#fPrinter [name=id]').value;
   try{await api('/api/printers/delete',{id});closeOv();toast('Drucker entfernt');printers=await api('/api/printers');renderPrinters()}catch(err){toast(err.message)}});

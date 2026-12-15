@@ -1124,6 +1124,40 @@ class SnapmakerConnector(Connector):
 CONNECTORS = {"bambu": BambuConnector, "creality": CrealityConnector, "snapmaker": SnapmakerConnector}
 
 
+NOZZLE_MATERIALS = ("Messing", "gehärtet", "Edelstahl", "Wolframcarbid")
+
+
+def default_nozzles(typ):
+    """Düsen, solange am Drucker keine eingetragen sind."""
+    if typ == "snapmaker":
+        return [{"id": f"K{i}", "name": f"Kopf {i}", "diameter": 0.4, "material": "gehärtet"} for i in range(1, 5)]
+    return [{"id": "N1", "name": "Düse", "diameter": 0.4, "material": "gehärtet" if typ == "bambu" else "Messing"}]
+
+
+def clean_nozzles(raw):
+    """Düsenliste aus dem Formular prüfen: höchstens 8, Durchmesser 0,1–2 mm."""
+    out, seen = [], set()
+    for i, n in enumerate(raw if isinstance(raw, list) else []):
+        if not isinstance(n, dict):
+            continue
+        name = str(n.get("name") or "").strip()[:30]
+        try:
+            d = round(float(str(n.get("diameter") or "0.4").replace(",", ".")), 2)
+        except ValueError:
+            d = 0.4
+        if not name or not 0.1 <= d <= 2:
+            continue
+        nid = re.sub(r"[^A-Za-z0-9_-]", "", str(n.get("id") or ""))[:12] or f"N{i + 1}"
+        while nid in seen:
+            nid += "x"
+        seen.add(nid)
+        mat = str(n.get("material") or "")
+        out.append({"id": nid, "name": name, "diameter": d, "material": mat if mat in NOZZLE_MATERIALS else ""})
+        if len(out) == 8:
+            break
+    return out
+
+
 class Hub:
     def __init__(self, store):
         self.store = store            # Objekt mit get_spool, all_spools, put_spool, setting, set_setting, lock, now_ms
@@ -1155,6 +1189,13 @@ class Hub:
             old = next((p for p in self.configs() if p["id"] == cfg["id"]), {})
             if not cfg.get("code") and old.get("code"):
                 cfg["code"] = old["code"]     # Zugangscode nicht erneut eingeben müssen
+            if "nozzles" not in cfg and old.get("nozzles"):
+                cfg["nozzles"] = old["nozzles"]
+            ids = {n["id"] for n in self.nozzles(cfg)}
+            sn = self.store.setting("slotNozzles", {}) or {}
+            if cfg["id"] in sn:                # Slots mit gelöschter Düse zurücksetzen
+                sn[cfg["id"]] = {k: v for k, v in sn[cfg["id"]].items() if v in ids}
+                self.store.set_setting("slotNozzles", sn)
             lst.append(cfg)
             self.store.set_setting("printers", lst)
         self.start(cfg)
@@ -1165,6 +1206,9 @@ class Hub:
             slots = self.store.setting("slots", {})
             slots.pop(pid, None)
             self.store.set_setting("slots", slots)
+            sn = self.store.setting("slotNozzles", {}) or {}
+            if sn.pop(pid, None) is not None:
+                self.store.set_setting("slotNozzles", sn)
             c = self.conns.pop(pid, None)
             if c:
                 c.stop()
@@ -1182,8 +1226,32 @@ class Hub:
             st = dict(c.status) if c else {"connected": False, "error": "deaktiviert" if not cfg.get("enabled", True) else ""}
             out.append({"id": cfg["id"], "name": cfg.get("name") or cfg["id"], "type": cfg.get("type"),
                         "host": cfg.get("host", ""), "serial": cfg.get("serial", ""), "hasCode": bool(cfg.get("code")),
-                        "enabled": cfg.get("enabled", True), "status": st, "assign": self.assignments(cfg["id"])})
+                        "enabled": cfg.get("enabled", True), "status": st, "assign": self.assignments(cfg["id"]),
+                        "nozzles": self.nozzles(cfg), "nozzleOf": self.slot_nozzles(cfg["id"])})
         return out
+
+    # ---------- Düsen ----------
+    def nozzles(self, cfg):
+        return [dict(n) for n in (cfg.get("nozzles") or default_nozzles(cfg.get("type")))]
+
+    def slot_nozzles(self, pid):
+        return dict((self.store.setting("slotNozzles", {}) or {}).get(pid) or {})
+
+    def set_nozzle(self, pid, key, nid):
+        """Merkt sich, welche Düse ein Slot versorgt. Leere ID = keine Angabe."""
+        cfg = next((p for p in self.configs() if p["id"] == pid), None)
+        if not cfg:
+            raise ValueError("Drucker nicht gefunden")
+        if nid and nid not in {n["id"] for n in self.nozzles(cfg)}:
+            raise ValueError("Düse gibt es an diesem Drucker nicht")
+        with self.lock, self.store.lock:
+            sn = self.store.setting("slotNozzles", {}) or {}
+            m = sn.setdefault(pid, {})
+            if nid:
+                m[str(key)[:20]] = nid
+            else:
+                m.pop(str(key)[:20], None)
+            self.store.set_setting("slotNozzles", sn)
 
     # ---------- Slots ----------
     def assignments(self, pid):
