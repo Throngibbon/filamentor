@@ -4,57 +4,75 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Filamentor – Webinstaller</title>
+<meta name="theme-color" content="#02070d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="module" src="https://cdn.jsdelivr.net/npm/esp-web-tools@10/dist/web/install-button.js"></script>
 <style>
-:root{--bg:#0d0e10;--card:#15171a;--ink:#ede9e1;--mute:#a7abb3;--line:#26292e;--soft:#1e2024;--acc:#ff4d1a;--warn:#ff8a5b;--ok:#3ddc84;color-scheme:dark}
+/* Jarvis-Design (HUD) in Makita-Blau – wie App und Waage */
+:root{--bg:#02070d;--card:rgba(10,30,32,.72);--ink:#e2f2f3;--mute:#86b3b6;--line:rgba(0,140,149,.28);--line2:rgba(0,140,149,.55);--soft:#061416;
+ --acc:#008c95;--acc2:#19b5bf;--warn:#ffaa28;--ok:#3cdc8c;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+ background:radial-gradient(1200px 600px at 15% -10%,rgba(0,120,128,.2),transparent 60%),radial-gradient(900px 500px at 110% 20%,rgba(0,80,90,.16),transparent 60%),
+ radial-gradient(circle,rgba(0,140,149,.16) 1px,transparent 1.6px) 0 0/22px 22px,var(--bg);min-height:100vh}
 .wrap{max-width:880px;margin:0 auto;padding:0 20px}
-header{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#16181b,var(--bg))}
-header .wrap{padding-top:44px;padding-bottom:34px}
-.kicker{color:var(--acc);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
-h1{font:900 clamp(52px,11vw,96px)/.9 'Big Shoulders Display',Impact,sans-serif;letter-spacing:.02em;margin:10px 0 14px;text-transform:uppercase}
-h1 span{color:var(--acc)}
-.lead{color:var(--mute);max-width:600px;margin:0}
-h2{font:800 30px/1 'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;margin:0 0 14px}
+header{border-bottom:1px solid var(--line);position:relative}
+header .wrap{padding-top:44px;padding-bottom:34px;position:relative}
+header .wrap::before,header .wrap::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--acc);opacity:.8}
+header .wrap::before{left:4px;top:24px;border-right:0;border-bottom:0}
+header .wrap::after{right:4px;bottom:16px;border-left:0;border-top:0}
+.kicker{color:var(--acc2);font:700 13px/1 Rajdhani,sans-serif;letter-spacing:.32em;text-transform:uppercase}
+.kicker::before{content:"// ";color:var(--mute)}
+h1{font:900 clamp(40px,9vw,78px)/1 Orbitron,'Segoe UI',sans-serif;letter-spacing:.12em;margin:14px 0 16px;text-transform:uppercase;color:var(--ink);
+ text-shadow:0 0 18px rgba(0,140,149,.55),0 0 2px rgba(0,140,149,.9)}
+h1 span{color:var(--acc2)}
+.lead{color:var(--mute);max-width:620px;margin:0}
+h2{font:700 22px/1.2 Orbitron,sans-serif;text-transform:uppercase;letter-spacing:.14em;margin:0 0 18px;color:var(--ink)}
 section{padding:34px 0;border-bottom:1px solid var(--line)}
-.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#0d0e10;font-weight:800;margin-right:10px;font-size:15px;vertical-align:3px}
+.num{display:inline-grid;place-items:center;width:32px;height:32px;margin-right:12px;font:700 15px Orbitron,sans-serif;color:var(--acc2);vertical-align:2px;
+ border:1px solid var(--acc);background:rgba(0,140,149,.12);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
 .variants{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:640px){.variants{grid-template-columns:1fr}}
-.variant{position:relative;display:block;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px 18px 16px;cursor:pointer;transition:border-color .15s}
-.variant:hover{border-color:#3a3e45}
+.variant{position:relative;display:block;background:var(--card);border:1px solid var(--line);padding:18px 18px 16px;cursor:pointer;transition:border-color .15s,box-shadow .15s;
+ clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.variant:hover{border-color:var(--line2)}
 .variant input{position:absolute;opacity:0}
-.variant:has(input:checked){border-color:var(--acc)}
-.variant:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:3px}
-.variant .t{font-weight:700;font-size:18px}
+.variant:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 28px rgba(0,140,149,.18)}
+.variant:has(input:focus-visible){outline:2px solid var(--acc2);outline-offset:3px}
+.variant .t{font:700 20px/1.2 Rajdhani,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .variant .d{color:var(--mute);font-size:14px;margin-top:4px}
-.variant .tag{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:var(--acc);border:1px solid #5a2a1a;background:#2a1710;border-radius:99px;padding:2px 10px}
-.variant .chk{position:absolute;top:16px;right:16px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
-.variant:has(input:checked) .chk{border-color:var(--acc);background:radial-gradient(circle,var(--acc) 45%,transparent 50%)}
+.variant .tag{display:inline-block;margin-top:10px;font:700 12px Rajdhani,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--acc2);border:1px solid var(--line2);background:rgba(0,140,149,.1);padding:2px 10px}
+.variant .tag.warn{color:var(--warn);border-color:rgba(255,170,40,.45);background:rgba(255,170,40,.08)}
+.variant .chk{position:absolute;top:16px;right:16px;width:20px;height:20px;border:1px solid var(--line2);transform:rotate(45deg)}
+.variant:has(input:checked) .chk{border-color:var(--acc2);background:radial-gradient(circle,var(--acc2) 38%,transparent 44%);box-shadow:0 0 10px rgba(0,140,149,.7)}
 .install{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:22px}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 28px;border:0;border-radius:12px;background:var(--acc);color:#0d0e10;font:800 18px Inter,sans-serif;cursor:pointer}
-.btn:hover{filter:brightness(1.08)}
-.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.ver{color:var(--mute);font-size:14px}
-.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:12px;padding:14px 16px;margin-top:18px;font-size:15px}
-.note.ok{border-left-color:var(--ok)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 30px;border:1px solid var(--acc2);background:rgba(0,140,149,.22);color:#eaf6f7;
+ font:700 16px Orbitron,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-shadow:0 0 8px rgba(0,140,149,.8);box-shadow:inset 0 0 22px rgba(0,140,149,.25),0 0 22px rgba(0,140,149,.25);
+ clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.btn:hover{background:rgba(0,140,149,.34)}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ver{color:var(--acc2);font:600 15px Rajdhani,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);padding:14px 16px;margin-top:18px;font-size:15px}
+.note.ok{border-left-color:var(--acc2)}
 .note b{color:var(--ink)}
 .hidden{display:none}
 esp-web-install-button:not(:defined) [slot=unsupported],esp-web-install-button:not(:defined) [slot=not-allowed]{display:none}
 ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
-ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 46px}
-ol.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--mute);font-size:14px}
-ol.steps b{display:block}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 48px}
+ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:0;width:32px;height:26px;display:grid;place-items:center;font:700 12px Orbitron,sans-serif;color:var(--acc2);border:1px solid var(--line2)}
+ol.steps li::after{content:"";position:absolute;left:16px;top:30px;bottom:4px;border-left:1px dashed var(--line)}
+ol.steps li:last-child::after{display:none}
+ol.steps b{display:block;font:700 17px Rajdhani,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 ol.steps span{color:var(--mute);font-size:15px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.card h3{margin:0 0 6px;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);padding:16px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.card h3{margin:0 0 6px;font:700 16px Rajdhani,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc2)}
 .card p{margin:0;color:var(--mute);font-size:15px}
-a{color:var(--acc)}
-code{background:var(--soft);border-radius:6px;padding:1px 6px;font-size:14px}
+a{color:var(--acc2)}
+code{background:var(--soft);border:1px solid var(--line);padding:1px 6px;font-size:14px;color:var(--ink)}
 footer{color:var(--mute);font-size:14px;padding:26px 0 50px}
 </style>
 </head>
@@ -80,8 +98,8 @@ footer{color:var(--mute);font-size:14px;padding:26px 0 50px}
       <input type="radio" name="variant" value="komplett">
       <span class="chk" aria-hidden="true"></span>
       <div class="t">Komplettversion</div>
-      <div class="d">Alles auf dem ESP32: Weboberfläche und Spulen-Datenbank liegen direkt auf der Waage. Kein Server nötig.</div>
-      <span class="tag">Ohne NAS</span>
+      <div class="d">Alles auf dem ESP32: Weboberfläche und Spulen-Datenbank liegen direkt auf der Waage. Kein Server nötig. Unterstützt das große Touch-Display nicht.</div>
+      <span class="tag warn">Ohne NAS · ohne 2,8″-Display</span>
     </label>
   </div>
 
@@ -104,9 +122,9 @@ footer{color:var(--mute);font-size:14px;padding:26px 0 50px}
 <section aria-labelledby="h-next">
   <h2 id="h-next"><span class="num">3</span>So geht's weiter</h2>
   <ol class="steps" id="steps-waage">
-    <li><b>Port auswählen</b><span>Im Fenster des Browsers den ESP32 wählen (meist „CP2102“ oder „USB-SERIAL CH340“). Beim ersten Mal „Gerät löschen“ bestätigen.</span></li>
-    <li><b>WLAN eingeben</b><span>Nach dem Flashen fragt der Installer nach deinem WLAN. Die Waage verbindet sich und speichert es.</span></li>
-    <li><b>Einrichtungsseite öffnen</b><span>„Gerät besuchen“ öffnet die Seite der Waage. Dort Server-Adresse des NAS (z. B. <code>http://192.168.1.20:8077</code>) und den Geräte-Token aus der <code>docker-compose.yml</code> eintragen.</span></li>
+    <li><b>Port auswählen</b><span>Im Fenster des Browsers den ESP32 wählen (meist „CP2102“ oder „USB-SERIAL CH340“). „Gerät löschen“ nur bei der allerersten Installation anhaken – sonst sind WLAN, Token und Kalibrierung weg.</span></li>
+    <li><b>WLAN eingeben</b><span>Nach dem Flashen fragt der Installer nach deinem WLAN (2,4 GHz). Die Waage verbindet sich und speichert es.</span></li>
+    <li><b>Einrichtungsseite öffnen</b><span>„Gerät besuchen“ öffnet die Seite der Waage. Dort Server-Adresse des NAS (z. B. <code>http://192.168.1.20:8077</code>) und den Geräte-Token eintragen (in der App unter Einstellungen → Waage einrichten → „Kopieren“).</span></li>
     <li><b>Kalibrieren</b><span>In der Filamentor-App unter „Waage“ tarieren und mit einem bekannten Gewicht kalibrieren – fertig.</span></li>
   </ol>
   <ol class="steps hidden" id="steps-komplett">
@@ -124,7 +142,7 @@ footer{color:var(--mute);font-size:14px;padding:26px 0 50px}
     <div class="card"><h3>Kein Port in der Liste</h3><p>USB-Treiber installieren: <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">CP210x (Silicon Labs)</a> oder <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html" target="_blank" rel="noopener">CH340 (WCH)</a>. Und ein USB-Kabel mit Datenleitungen benutzen – reine Ladekabel gehen nicht.</p></div>
     <div class="card"><h3>Verbindung bricht ab</h3><p>Taste <b>BOOT</b> am ESP32 gedrückt halten, auf „Installieren“ klicken und loslassen, sobald der Fortschritt startet. Serieller Monitor (Arduino/PlatformIO) vorher schließen.</p></div>
     <div class="card"><h3>Update statt Neuinstallation</h3><p>Ist die Waage schon eingerichtet, beim Flashen „Gerät löschen“ <b>nicht</b> anhaken – dann bleiben WLAN, Kalibrierung und Einstellungen erhalten.</p></div>
-    <div class="card"><h3>Display bleibt dunkel</h3><p>Verkabelung prüfen (CS 5, DC 2, RST 4, SCK 18, MOSI 23). Steht das Bild auf dem Kopf, auf der Einrichtungsseite „Display drehen“ wählen.</p></div>
+    <div class="card"><h3>Display bleibt dunkel oder weiß</h3><p>Weiß nach dem Update: meist wurde die Komplettversion installiert – „Filamentor-Waage“ wählen und neu installieren. Sonst Verkabelung prüfen (CS 5, DC 2, RST 4, SCK 18, MOSI 23). Steht das Bild auf dem Kopf, auf der Einrichtungsseite „Display drehen“ wählen.</p></div>
     <div class="card"><h3>Touch tippt daneben</h3><p>Touch: T_CLK 18, T_DIN 23, T_DO 19, T_CS 13. Auf der Einrichtungsseite „Touch neu einrichten“ wählen oder 6 Sekunden aufs Display drücken und die drei Kreuze antippen.</p></div>
   </div>
 </section>
