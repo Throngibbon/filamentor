@@ -35,7 +35,7 @@ Das Display bekommt seinen Strom über das DSI-Kabel (laut Waveshare etwa 1,2 W)
 
 Test: `i2cdetect -y 1` muss die Adresse `24` zeigen.
 
-Alle Teile mit Preisen und Links: Tabelle „Filamentor-Wandleser – Materialliste“ (rund 133 € ohne Filament, Stand 15.12.2026).
+Alle Teile mit Preisen und Links: Tabelle „Filamentor-Wandleser – Materialliste“ (rund 150 € ohne Filament, Stand 15.12.2026 – Preise schwanken, vor dem Kauf im Shop prüfen).
 
 ## 2. Installation
 
