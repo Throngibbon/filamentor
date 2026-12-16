@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de" data-skin="hud">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#02070d">
+<title>Filamentor – keine Verbindung</title>
+<style>
+:root{--bg:#02070d;--ink:#e2f2f3;--mute:#86b3b6;--acc:#008c95;--acc2:#19b5bf;--warn:#ffaa28;--line:rgba(0,140,149,.3);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg)}
+body{min-height:100vh;display:grid;place-items:center;padding:24px;color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+ background:radial-gradient(900px 500px at 20% -10%,rgba(0,120,128,.2),transparent 60%),radial-gradient(circle,rgba(0,140,149,.16) 1px,transparent 1.6px) 0 0/22px 22px,var(--bg)}
+.box{max-width:400px;width:100%;border:1px solid var(--line);background:rgba(10,30,32,.75);padding:26px 24px;
+ clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-shadow:inset 0 0 30px rgba(0,140,149,.12)}
+.logo{font:800 15px/1 ui-monospace,Consolas,monospace;letter-spacing:.32em;color:var(--acc2);text-shadow:0 0 10px rgba(0,140,149,.6);margin-bottom:18px}
+.ring{position:relative;width:64px;height:64px;margin:0 auto 14px}
+.ring i{position:absolute;inset:0;border:2px solid var(--warn);border-radius:50%;opacity:0;animation:p 2.4s infinite}
+.ring i:nth-child(2){animation-delay:.8s}.ring i:nth-child(3){animation-delay:1.6s}
+@keyframes p{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ring i{animation:none;opacity:.6}}
+.k{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--warn)}
+h1{margin:6px 0 8px;font-size:22px}
+p{margin:0 0 10px;color:var(--mute)}
+ul{margin:0 0 18px;padding-left:18px;color:var(--mute)}li{margin:4px 0}li b{color:var(--ink)}
+button{width:100%;min-height:48px;border:1px solid var(--acc2);background:rgba(0,140,149,.22);color:#eaf6f7;font:700 15px ui-monospace,Consolas,monospace;
+ letter-spacing:.12em;text-transform:uppercase;cursor:pointer;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.t{margin-top:10px;font-size:13px;color:var(--mute);text-align:center}
+</style>
+</head>
+<body>
+<main class="box" role="alert">
+  <div class="logo">FILAMENTOR</div>
+  <div class="ring" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="k">Verbindung // getrennt</div>
+  <h1>Kein Kontakt zum NAS</h1>
+  <p>Filamentor erreicht deinen Server gerade nicht.</p>
+  <ul>
+    <li><b>Unterwegs?</b> Tailscale auf dem Handy einschalten.</li>
+    <li><b>Zu Hause?</b> Prüfen, ob das NAS läuft und das Handy im WLAN ist.</li>
+  </ul>
+  <button id="b" type="button">Erneut versuchen</button>
+  <div class="t" id="t">Neuer Versuch alle 4 Sekunden</div>
+</main>
+<script>
+// Prüft eine Datei, die ohne Anmeldung geladen werden darf; klappt es, wird die App neu geladen.
+async function check(){
+  try{const r=await fetch('/manifest.webmanifest?ping='+Date.now(),{cache:'no-store'});if(r.ok){location.reload();return}}catch(e){}
+  setTimeout(check,4000);
+}
+document.getElementById('b').onclick=()=>{document.getElementById('t').textContent='Verbinde …';check()};
+setTimeout(check,4000);
+</script>
+</body>
+</html>

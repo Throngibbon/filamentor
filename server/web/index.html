@@ -976,6 +976,8 @@ $('#sheet').addEventListener('click',async e=>{if(!e.target.closest('[data-a=pde
   try{await api('/api/printers/delete',{id});closeOv();toast('Drucker entfernt');printers=await api('/api/printers');renderPrinters()}catch(err){toast(err.message)}});
 setInterval(()=>{if(!$('#vPrinters').hidden)loadJobs()},15000);
 render();load();poll();pollPrinters();
+// Hinweisseite ohne Verbindung: geht nur über HTTPS (z. B. Tailscale Serve), über http:// bleibt alles wie bisher
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 
 /* ---- 1.3.0: fast leer, Materialliste, Waagen einbinden ---- */
 $('#kpis').addEventListener('click',e=>{

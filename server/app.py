@@ -30,7 +30,7 @@ from urllib.parse import parse_qs, urlparse
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-VERSION = "1.7.5"
+VERSION = "1.7.6"
 import maintenance  # noqa: E402
 from maintenance import MaintError  # noqa: E402
 
@@ -51,7 +51,8 @@ INDEX = os.path.join(HERE, "web", "index.html")
 WEB_ASSETS = {"/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
               "/icon-180.png": ("icon-180.png", "image/png"), "/icon-192.png": ("icon-192.png", "image/png"),
               "/icon-512.png": ("icon-512.png", "image/png"), "/favicon.ico": ("icon-192.png", "image/png"),
-              "/apple-touch-icon.png": ("icon-180.png", "image/png"), "/apple-touch-icon-precomposed.png": ("icon-180.png", "image/png")}
+              "/apple-touch-icon.png": ("icon-180.png", "image/png"), "/apple-touch-icon-precomposed.png": ("icon-180.png", "image/png"),
+              "/sw.js": ("sw.js", "text/javascript; charset=utf-8"), "/offline.html": ("offline.html", "text/html; charset=utf-8")}
 
 MAX_LOG = 50            # Verlaufseinträge pro Spule
 STABLE_HOLD_S = 1.5     # so lange stabil, bevor automatisch gebucht wird
@@ -426,7 +427,8 @@ class Handler(BaseHTTPRequestHandler):
         if method == "GET" and path in WEB_ASSETS:   # App-Icon und Manifest: auch ohne Anmeldung (iOS lädt sie ohne Passwort)
             name, ctype = WEB_ASSETS[path]
             with open(os.path.join(HERE, "web", name), "rb") as f:
-                return self.send(200, f.read(), ctype, {"Cache-Control": "max-age=86400"})
+                cache = "no-cache" if name in ("sw.js", "offline.html") else "max-age=86400"
+                return self.send(200, f.read(), ctype, {"Cache-Control": cache})
         if path == "/api/device/report" and method == "POST":
             if not self.authorized_device():
                 raise ApiError(401, "Falscher Geräte-Token")
