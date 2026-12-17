@@ -93,6 +93,7 @@ bool calibrateTouch() {
 }
 
 void touchBegin() {
+  if (cfg.touchOff) { Serial.println("Touch: abgeschaltet (Einrichtungsseite)"); return; }
   ts.begin();
   int stuck = 0;
   for (int i = 0; i < 5; i++) {                // nicht angeschlossen? Dann meldet er dauerhaft Werte am Anschlag

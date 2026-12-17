@@ -9,6 +9,7 @@
 struct Cfg {
   String ssid, pass, server, token, name;
   int rot = TFT_ROTATION;
+  bool touchOff = false;        // Touch ganz abschalten (z. B. wenn er defekt ist und von selbst tippt)
 } cfg;
 
 extern Preferences prefs;
@@ -22,6 +23,7 @@ void loadCfg() {
   cfg.token = prefs.getString("token", DEVICE_TOKEN);
   cfg.name = prefs.getString("name", DEVICE_NAME);
   cfg.rot = prefs.getInt("rot", TFT_ROTATION);
+  cfg.touchOff = prefs.getBool("toff", false);
   if (cfg.server.endsWith("/")) cfg.server.remove(cfg.server.length() - 1);
 }
 
@@ -32,6 +34,7 @@ void saveCfg() {
   prefs.putString("token", cfg.token);
   prefs.putString("name", cfg.name);
   prefs.putInt("rot", cfg.rot);
+  prefs.putBool("toff", cfg.touchOff);
   prefs.remove("skin");
 }
 
@@ -109,7 +112,11 @@ String setupPage(const String &note) {
   if (cfg.rot == 3) h += F(" selected");
   h += F(">normal</option><option value=1");
   if (cfg.rot == 1) h += F(" selected");
-  h += F(">um 180° gedreht</option></select>"
+  h += F(">um 180° gedreht</option></select><label for=toff>Touch</label><select id=toff name=toff><option value=0");
+  if (!cfg.touchOff) h += F(" selected");
+  h += F(">an (Tara-Knopf auf dem Display)</option><option value=1");
+  if (cfg.touchOff) h += F(" selected");
+  h += F(">aus (Touch defekt oder tippt von selbst)</option></select>"
          "<label for=ssid>WLAN-Name</label><input id=ssid name=ssid value='");
   h += htmlEsc(cfg.ssid);
   h += F("'>");
@@ -138,6 +145,7 @@ void setupWeb() {
     if (web.hasArg("server")) cfg.server = web.arg("server");
     if (web.hasArg("token")) cfg.token = web.arg("token");
     if (web.hasArg("name") && web.arg("name").length()) cfg.name = web.arg("name");
+    if (web.hasArg("toff")) cfg.touchOff = web.arg("toff") == "1";
     if (web.hasArg("rot")) {
       int r = web.arg("rot").toInt() == 1 ? 1 : 3;
       if (r != cfg.rot) { prefs.remove("tcal"); prefs.putBool("tskip", false); }   // gedreht: Touch neu einrichten
