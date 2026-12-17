@@ -1,6 +1,7 @@
 // Touch des 2,8″-Displays (XPT2046, resistiv) – Tara-Knopf auf dem Display.
 // Beim ersten Start wird der Touch eingerichtet (dreimal aufs Kreuz tippen).
-// Neu einrichten: Einrichtungsseite der Waage → „Touch neu einrichten“ oder 6 Sekunden irgendwo aufs Display drücken.
+// Neu einrichten: Einrichtungsseite der Waage → „Touch neu einrichten“.
+// (Das frühere „6 Sekunden drücken“ ist entfallen: drückt der Gehäuserahmen auf den Touch, startete es sich ständig selbst.)
 #pragma once
 #if USE_TFT && USE_TOUCH
 #include <XPT2046_Touchscreen.h>
@@ -13,9 +14,11 @@ int calTx = -1, calTy = -1;           // aktuelles Ziel der Einrichtung
 static bool extreme(int16_t v) { return v <= 0 || v >= 4095; }
 
 // Rohwerte lesen; ein nicht angeschlossener Controller liefert „gedrückt“ mit Werten am Anschlag
+#define TOUCH_Z_MIN 700               // Mindestdruck; darunter sind es meist Störungen (Standard der Bibliothek: 400)
 bool rawTouch(int16_t &x, int16_t &y) {
   if (!ts.touched()) return false;
   TS_Point p = ts.getPoint();
+  if (p.z < TOUCH_Z_MIN) return false;
   if (extreme(p.x) && extreme(p.y)) return false;
   x = p.x; y = p.y;
   return true;
@@ -104,10 +107,14 @@ void touchBegin() {
 
 bool touchActive() { return touchOk && tcal.valid; }
 
+// Tara erst beim Loslassen und nur bei einem kurzen Tipp (60 ms bis 1,5 s).
+// Bleibt der Touch länger als 3 s „gedrückt“, ist es eine Störung (z. B. Rahmen drückt aufs Display):
+// dann wird er ignoriert, bis er wieder frei ist.
+bool touchStuck = false;
 void pollTouch() {
   if (!touchOk) return;
   static uint32_t last = 0, downAt = 0;
-  static bool down = false, handled = false;
+  static bool down = false, onTare = false;
   static int upCount = 0;
   if (touchCalReq) { touchCalReq = false; down = false; calibrateTouch(); return; }
   if (millis() - last < 30) return;
@@ -117,18 +124,17 @@ void pollTouch() {
   if (t) {
     upCount = 0;
     if (!down) {
-      down = true; downAt = millis(); handled = false;
+      down = true; downAt = millis();
       int sx, sy;
-      if (toScreen(rx, ry, sx, sy) && sx >= TB_X - 10 && sx <= TB_X + TB_W + 10 && sy >= TB_Y - 10 && sy <= TB_Y + TB_H + 10) {
-        handled = true;
-        touchTare();
-      }
-    } else if (!handled && millis() - downAt > 6000) {
-      handled = true;
-      touchCalReq = true;                       // lange gedrückt: Touch neu einrichten
+      onTare = toScreen(rx, ry, sx, sy) && sx >= TB_X - 10 && sx <= TB_X + TB_W + 10 && sy >= TB_Y - 10 && sy <= TB_Y + TB_H + 10;
+    } else if (!touchStuck && millis() - downAt > 3000) {
+      touchStuck = true;
+      Serial.println("Touch: Dauerdruck erkannt - wird ignoriert (drueckt der Rahmen aufs Display?)");
     }
   } else if (down && ++upCount >= 3) {
-    down = false;                               // erst nach mehreren Lesungen ohne Druck als losgelassen werten
+    uint32_t held = millis() - downAt;
+    if (onTare && !touchStuck && held >= 60 && held <= 1500) touchTare();
+    down = false; onTare = false; touchStuck = false;
   }
 }
 #else

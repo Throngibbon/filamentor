@@ -120,7 +120,7 @@ String setupPage(const String &note) {
          "<div class=m>Nach dem Speichern startet die Waage neu. Die Spulen verwaltest du in der Filamentor-App auf dem NAS.</div>"
 #if USE_TFT && USE_TOUCH
          "<form method=post action=/touchcal class=box><b>Touch</b><div class=m>Tippt der Tara-Knopf daneben? Hier neu einrichten "
-         "und danach dreimal auf das Kreuz auf dem Display tippen. Alternativ 6 Sekunden irgendwo aufs Display drücken.</div>"
+         "und danach dreimal auf das Kreuz auf dem Display tippen.</div>"
          "<button>Touch neu einrichten</button></form>"
 #endif
          "<form method=post action=/update enctype=multipart/form-data class=box>"
