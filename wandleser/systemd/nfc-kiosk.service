@@ -14,7 +14,7 @@ UtmpIdentifier=tty1
 UtmpMode=user
 Environment=XDG_SESSION_TYPE=wayland
 ExecStartPre=/bin/sleep 3
-Environment=ROTATE=90
+Environment=ROTATE=0
 Environment=CHROMIUM=__CHROMIUM__
 ExecStart=/usr/bin/cage -d -- __DIR__/scripts/kiosk.sh
 Restart=always

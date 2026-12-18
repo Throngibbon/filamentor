@@ -1,8 +1,8 @@
 #!/bin/sh
 # Startet die Anzeige im Vollbild. Läuft innerhalb von cage (Wayland).
-# ROTATE: 0, 90, 180 oder 270 – das 4,3-Zoll-Display arbeitet quer (800 x 480),
-# 90 bzw. 270 stellt es hochkant. Steht das Bild auf dem Kopf: anderen Wert nehmen.
-ROT="${ROTATE:-90}"
+# ROTATE: 0, 90, 180 oder 270 – das 4,3-Zoll-Display arbeitet quer (800 x 480), so ist es eingebaut;
+# 180, falls das Bild auf dem Kopf steht; 90 bzw. 270 für hochkant.
+ROT="${ROTATE:-0}"
 OUT=$(wlr-randr 2>/dev/null | awk '/^DSI/{print $1; exit}')
 if [ -n "$OUT" ] && [ "$ROT" != "0" ]; then
   wlr-randr --output "$OUT" --transform "$ROT"

@@ -49,7 +49,7 @@ main{flex:1;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;padding:
 body.land main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 @media (orientation:landscape) and (max-height:520px){body:not(.demo) main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}}
 </style>
-<header><b>Filamentor</b><small>NFC-Station</small>
+<header><span class="hsym"><svg class="nfcsym" viewBox="-6 -16 22 32" aria-hidden="true"><circle cx="-2.3" cy="0" r="2.3" stroke="none" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path class="a0" d="M3.08 -3.42A4.6 4.6 0 0 1 3.08 3.42"/><path class="a1" d="M6.09 -6.76A9.1 9.1 0 0 1 6.09 6.76"/><path class="a2" d="M9.10 -10.11A13.6 13.6 0 0 1 9.10 10.11"/></g></svg></span><b>Filamentor</b><small>NFC-Station</small>
 <span class="st"><span class="dot" id="dNfc"></span>NFC</span>
 <span class="st"><span class="dot" id="dApi"></span>Filamentor</span>
 <span id="clock"></span></header>
@@ -136,7 +136,7 @@ body.land main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-r
 <div id="demobar">
 <button class="p" id="bSim">Scan simulieren</button>
 <button id="bUnk">Unbekannter Tag</button>
-<button id="bRot">Hoch / Quer</button>
+<button id="bRot">Quer / Hoch</button>
 <small>Demomodus: 54 Beispieldrucker und Beispielspulen. Auf dem Gerät kommen die Daten aus Filamentor.</small>
 </div>
 </div>
@@ -188,6 +188,16 @@ header small{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;fo
 #demobar button.p{background:rgba(0,140,149,.24);border-color:var(--cy);color:#eaf6f7}
 #demobar small{color:var(--mute)}
 .unk{color:var(--warn)!important}
+/* Schriftzug und NFC-Zeichen wie auf dem Gehäuse */
+.nfcsym{display:block;color:var(--cy)}
+.hsym .nfcsym{width:14px;height:20px;filter:drop-shadow(0 0 4px var(--cy))}
+header{gap:8px}
+.waves .nfcsym{width:58px;height:84px;position:relative;left:6px;filter:drop-shadow(0 0 8px var(--cy))}
+.waves .nfcsym .a0,.waves .nfcsym .a1,.waves .nfcsym .a2{animation:arc 2.4s infinite;opacity:.25}
+.waves .nfcsym .a1{animation-delay:.3s}.waves .nfcsym .a2{animation-delay:.6s}
+@keyframes arc{0%,15%{opacity:.25}30%,60%{opacity:1}85%,100%{opacity:.25}}
+.brand{margin-top:14px;padding:6px 14px;font:700 15px/1 var(--disp);letter-spacing:.32em;text-indent:.32em;color:var(--cy);border:1px solid var(--cyd);background:rgba(0,140,149,.08);text-shadow:0 0 10px rgba(0,140,149,.6)}
+@media (prefers-reduced-motion:reduce){.waves .nfcsym path{opacity:1!important}}
 </style>
 <script>
 {
@@ -233,8 +243,8 @@ function renderScan(){
   <h2 class="unk">Spule nicht in Filamentor</h2><p>Tag-UID ${esc(u.uid)}</p>${u.tag&&u.tag.material?`<p>Auf dem Tag: ${esc(u.tag.brand||'')} ${esc(u.tag.material)} ${esc(u.tag.color_hex||'')}</p>`:''}<p style="margin-top:8px">Bitte die Spule zuerst in Filamentor anlegen und den Tag verknüpfen.</p>`;
   $('xS').onclick=reset;
  }else{
-  el.innerHTML=`<div class="waves"><i></i><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"><path d="M6 8.5a5 5 0 0 1 0 7M9.5 6a9 9 0 0 1 0 12M13 3.5a13 13 0 0 1 0 17"/></svg></div>
-  <h2>Spule an den Leser halten</h2><p>NFC-Tag an das Symbol unter dem Display halten</p>`;
+  el.innerHTML=`<div class="waves"><i></i><i></i><i></i><svg class="nfcsym" viewBox="-6 -16 22 32" aria-hidden="true"><circle cx="-2.3" cy="0" r="2.3" stroke="none" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path class="a0" d="M3.08 -3.42A4.6 4.6 0 0 1 3.08 3.42"/><path class="a1" d="M6.09 -6.76A9.1 9.1 0 0 1 6.09 6.76"/><path class="a2" d="M9.10 -10.11A13.6 13.6 0 0 1 9.10 10.11"/></g></svg></div>
+  <h2>Spule an den Leser halten</h2><p>NFC-Tag an das Zeichen unter dem Display halten</p><div class="brand">FILAMENTOR</div>`;
  }
 }
 function renderPicks(){
@@ -340,7 +350,7 @@ async function boot(){
   es.onmessage=m=>{const ev=JSON.parse(m.data);if(ev.type=='scan')onScan(ev);if(ev.type=='status'){setDot('dNfc',ev.nfc);setDot('dApi',ev.filamentor)}if(ev.type=='printers'){S.printers=ev.printers;if(S.printer)S.printer=S.printers.find(p=>p.id==S.printer.id)||null;renderPicks()}};
   es.onerror=()=>setDot('dApi',false);
  }catch(e){
-  S.demo=true;document.body.classList.add('demo');S.printers=demoPrinters();setDot('dNfc',true);setDot('dApi',true);
+  S.demo=true;document.body.classList.add('demo','land');S.printers=demoPrinters();setDot('dNfc',true);setDot('dApi',true);
   let k=0;
   $('bSim').onclick=()=>{const sp=Object.assign({},DEMO_SPOOLS[k++%DEMO_SPOOLS.length]);
    const loc=S.printers.flatMap(p=>p.slots.filter(s=>s.spool&&s.spool.id==sp.id).map(s=>p.name+' · '+s.name))[0];if(loc)sp.location=loc;

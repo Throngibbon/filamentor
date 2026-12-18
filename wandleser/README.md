@@ -8,17 +8,18 @@ per Auswahlliste wählen → **Zuweisen**. Die Zuweisung wird direkt in Filament
 | Teil | Empfehlung | Hinweis |
 |---|---|---|
 | Rechner | Raspberry Pi 5 (2 GB) | gleiche Größe und gleiches Lochbild wie der Pi 4B (der passt auch); Display an DISP 1 |
-| Display | Waveshare 4.3inch DSI LCD, 4,3 Zoll, 800 × 480, kapazitiver Touch (Berrybase WS-16239) | treiberfrei, arbeitet quer und wird per Software hochkant gedreht; das 12-cm-Kabel für den Pi 5 liegt bei. **Am Pi 5 nur Platine Rev2.2 oder neuer** (aufgedruckt), ältere starten nicht |
+| Display | Waveshare 4.3inch DSI LCD, 4,3 Zoll, 800 × 480, kapazitiver Touch (Berrybase WS-16239) | treiberfrei, wird quer eingebaut (800 × 480, wie das Display von Haus aus arbeitet); das 12-cm-Kabel für den Pi 5 liegt bei. **Am Pi 5 nur Platine Rev2.2 oder neuer** (aufgedruckt), ältere starten nicht |
 | NFC-Leser | PN532-Modul (z. B. Elechouse NFC Module V3) | liest NTAG213/215/216 und MIFARE Classic |
 | Kühlung | Raspberry Pi Active Cooler | Pflicht im geschlossenen Gehäuse; am Lüfteranschluss (FAN) des Pi 5 |
 | Strom | offizielles USB-C-Netzteil 27 W (5,1 V / 5 A) | Kabel unten aus dem Gehäuse oder durch die Rückwand aus der Unterputzdose |
 | Gehäuse | `gehaeuse/` (3D-Druck) | der NFC-Leser sitzt **unter** dem Display, nicht dahinter, weil Platine und Metall des Displays die Funkwellen abschirmen |
 
 Das Installationsskript trägt für das Display `dtoverlay=vc4-kms-dsi-7inch` in die `config.txt` ein (laut Waveshare-Wiki
-ist das 4,3-Zoll-Display treiberfrei). Das Bild dreht `scripts/kiosk.sh` beim Start auf hochkant (`ROTATE=90` in
-`systemd/nfc-kiosk.service`). Steht es auf dem Kopf, dort `ROTATE=270` eintragen und `sudo systemctl restart nfc-kiosk`.
+ist das 4,3-Zoll-Display treiberfrei). Das Display ist quer eingebaut, das Bild bleibt ungedreht (`ROTATE=0` in `systemd/nfc-kiosk.service`). Steht es auf dem Kopf,
+dort `ROTATE=180` eintragen und `sudo systemctl restart nfc-kiosk`; für hochkant 90 oder 270.
 Der Touch dreht sich mit, weil die Anzeige (cage) ihn dem Display zuordnet.
-Die Oberfläche passt sich an Hoch- und Querformat an und nutzt das HUD-Design von Filamentor (Makita-Blau #008C95).
+Die Oberfläche zeigt im Querformat Spule links und Auswahl rechts, im HUD-Design von Filamentor (Makita-Blau #008C95),
+mit demselben Schriftzug „FILAMENTOR“ und NFC-Zeichen wie auf dem Gehäuse.
 
 ### PN532 anschließen (I2C)
 
@@ -108,7 +109,7 @@ Druckdateien in `gehaeuse/3mf/` (wie bei der Waage):
 | `Wandleser_Front.3mf` | „Front“ + „Einleger Akzentfarbe“ (Displayrahmen mit Schriftzug FILAMENTOR und NFC-Symbol) | Front unten (liegt schon richtig) |
 | `Wandleser_Rueckwand.3mf` | Rückwand mit Schlüssellöchern und Haltern | Wandseite unten |
 
-Außenmaß 83,4 × 182,4 × 44 mm. Der Einleger ist **bündig 1 mm tief in die Front eingelassen**, nichts wird geklebt.
+Außenmaß 121,4 × 144,4 × 44 mm (quer). Der Pi 5 liegt im Gehäuse quer hinter dem Display. Der Einleger ist **bündig 1 mm tief in die Front eingelassen**, nichts wird geklebt.
 Die Buchstaben sind im Einleger ausgespart und zeigen das Grau des Gehäuses.
 
 - **Farbig (empfohlen):** In Bambu Studio/OrcaSlicer in der Objektliste das Teil „Einleger Akzentfarbe“ anklicken und Teal
@@ -119,7 +120,7 @@ Dazu die Rohdaten: `wandgehaeuse.scad` (OpenSCAD, alle Maße als Variablen oben,
 `wandgehaeuse_shell.stl`, `wandgehaeuse_einleger.stl`, `wandgehaeuse_back.stl`. Ansichten: `ansicht_*.png`.
 Schriftzug ändern: `logo` und `logo_w` in der .scad-Datei.
 
-**Vor dem Druck messen und in der .scad-Datei anpassen:** sichtbare Fläche `act_w`/`act_h` (angenommen 54 × 95 mm)
+**Vor dem Druck messen und in der .scad-Datei anpassen:** sichtbare Fläche `act_w`/`act_h` (angenommen 95 × 54 mm)
 und ihre Lage (`win_dx`, `win_dy`), Displaydicke `disp_t` (14,05 mm laut Waveshare) und NFC-Platine (`nfc_w`, `nfc_h`).
 Die Druckstifte der Rückwand drücken Display und NFC-Platine gegen die Front. Ihre Länge
 berechnet sich aus `disp_t`, deshalb ist dieser Wert wichtig.
@@ -129,7 +130,7 @@ Frontschale mit der Front nach unten drucken, Rückwand mit der Wandseite nach u
 Die Front ist 2 mm dick. Mehr Material sollte nicht vor der NFC-Antenne sitzen.
 
 Schrauben: 4 × M3 × 8 Senkkopf (Rückwand an Schale), 4 × M2,5 × 6 (Pi),
-2 × Holzschraube 4 mm mit Dübel (Schlüssellöcher, Abstand 150,4 mm, senkrecht übereinander).
+2 × Holzschraube 4 mm mit Dübel (Schlüssellöcher, Abstand 112,4 mm, senkrecht übereinander).
 
 Montage: Pi auf die Rückwand schrauben, NFC-Platine (Antenne nach vorn) in den Rahmen der Front legen,
 Display in die Führung legen, Kabel stecken, Rückwand aufsetzen und verschrauben, an die Wand hängen.
