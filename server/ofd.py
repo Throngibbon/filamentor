@@ -145,6 +145,11 @@ class Catalog:
             new["temp"] = f"{lo}–{hi} °C"
         elif lo or hi:
             new["temp"] = f"{lo or hi} °C"
+        blo, bhi = fil.get("min_bed_temperature"), fil.get("max_bed_temperature")
+        if blo and bhi:
+            new["bedTemp"] = f"{blo}–{bhi} °C" if blo != bhi else f"{blo} °C"
+        elif blo or bhi:
+            new["bedTemp"] = f"{blo or bhi} °C"
         if size:
             if size.get("weight"):
                 new["net"] = float(size["weight"])

@@ -156,6 +156,10 @@ textarea.f{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 .steps li{background:var(--soft);border-radius:12px;padding:12px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:30;font-size:14px;max-width:calc(100% - 32px)}
 .toast.on{display:flex}.toast button{background:none;border:0;color:var(--acc);font-weight:700;min-height:36px}
+.labPrev{display:grid;place-items:center;padding:18px;margin:4px 0 14px;border:1px dashed var(--line);border-radius:10px;background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(127,127,127,.06) 8px 16px)}
+.labPrev svg{max-width:100%;height:auto;width:min(100%,calc(var(--w,62) * 4.2px));box-shadow:0 2px 14px rgba(0,0,0,.45);border-radius:2px}
+.grid2 label.chk{flex-direction:row;align-items:center;gap:10px;font-size:14px;font-weight:500;min-height:40px}label.chk input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--acc)}
+.labPrev svg,.labPrev svg *{letter-spacing:0!important;word-spacing:0!important;text-transform:none!important;font-family:Arial,Helvetica,sans-serif!important;text-shadow:none!important}
 .offline{position:fixed;inset:0;z-index:300;display:none;place-items:center;padding:24px;background:rgba(2,7,13,.92);backdrop-filter:blur(6px);color:var(--ink);font-size:15px;text-align:left}
 .offline.on{display:grid}
 .offBox{max-width:400px;width:100%;border:1px solid var(--line);padding:26px 24px;background:var(--card)}
@@ -547,7 +551,10 @@ async function api(p,body){
   const t=await r.text();let j={};try{j=t?JSON.parse(t):{}}catch(e){j={error:t}}
   if(!r.ok)throw new Error(j.error||j.msg||('HTTP '+r.status));return j;
 }
-async function load(){try{spools=await api('/api/spools');render();loadEvents();if(sheetMode==='detail'&&curId)openDetail(curId)}catch(e){}}
+async function load(){try{spools=await api('/api/spools');render();loadEvents();if(sheetMode==='detail'&&curId)openDetail(curId);openFromHash()}catch(e){}}
+// QR-Code auf dem Etikett: …/#s=<id> öffnet die Spule direkt
+function openFromHash(){const m=/^#s=([\w-]+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);if(spools.some(x=>x.id===m[1])){tab('shelf');openDetail(m[1])}else toast('Spule vom Etikett nicht gefunden')}
+window.addEventListener('hashchange',openFromHash);
 async function save(s){
   s.updated=Date.now();
   try{const r=await api('/api/spools',s);const i=spools.findIndex(x=>x.id===r.id);if(i<0)spools.push(r);else spools[i]=r;render();return r}
@@ -780,6 +787,171 @@ function openOv(html){$('#sheet').classList.remove('wide');$('#sheet').innerHTML
 function closeOv(){$('#ov').classList.remove('on');$('#sheet').classList.remove('wide');document.body.style.overflow='';curId=null;sheetMode=''}
 function logEntry(s,d,k){s.log=[...(s.log||[]),{t:Date.now(),d:Math.round(d),k}].slice(-15)}
 const kinds={druck:'Druck',import:'Import',filaman:'FilaMan',wiegen:'Gewogen',waage:'Waage',verbrauch:'Verbrauch',korrektur:'Korrektur',neu:'Angelegt'};
+/* ---------- QR-Code (Byte-Modus, Fehlerkorrektur M, Version 1–10), ohne fremde Bibliothek ---------- */
+const QR=(()=>{
+  // Level M: [EC-Codewörter je Block, Blöcke G1, Datenwörter G1, Blöcke G2, Datenwörter G2]
+  const TAB=[null,[10,1,16,0,0],[16,1,28,0,0],[26,1,44,0,0],[18,2,32,0,0],[24,2,43,0,0],
+    [16,4,27,0,0],[18,4,31,0,0],[22,2,38,2,39],[22,3,36,2,37],[26,4,43,1,44]];
+  const ALIGN=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  const EXP=new Array(512),LOG=new Array(256);
+  for(let i=0,x=1;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11d}
+  for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  function rsRem(data,n){
+    let g=[1];for(let i=0;i<n;i++){const ng=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){ng[j]^=g[j];ng[j+1]^=mul(g[j],EXP[i])}g=ng}
+    const r=new Array(n).fill(0);
+    for(const d of data){const f=d^r.shift();r.push(0);for(let j=0;j<n;j++)r[j]^=mul(g[j+1],f)}
+    return r}
+  const MASK=[(r,c)=>(r+c)%2===0,(r,c)=>r%2===0,(r,c)=>c%3===0,(r,c)=>(r+c)%3===0,(r,c)=>(Math.floor(r/2)+Math.floor(c/3))%2===0,
+    (r,c)=>(r*c)%2+(r*c)%3===0,(r,c)=>((r*c)%2+(r*c)%3)%2===0,(r,c)=>((r+c)%2+(r*c)%3)%2===0];
+  function bch(v,poly,deg){let x=v<<deg;const top=Math.floor(Math.log2(poly));for(let i=top+deg-0;i>=top;i--)if(x&(1<<i))x^=poly<<(i-top);return(v<<deg)|x}
+  function encode(text){
+    const bytes=[...new TextEncoder().encode(text)];
+    let ver=0;
+    for(let v=1;v<=10;v++){const t=TAB[v];if(4+(v<10?8:16)+bytes.length*8<=(t[1]*t[2]+t[3]*t[4])*8){ver=v;break}}
+    if(!ver)throw new Error('Text zu lang für den QR-Code');
+    const [ecn,b1,d1,b2,d2]=TAB[ver],cap=b1*d1+b2*d2;
+    const bits=[];const put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push((v>>i)&1)};
+    put(4,4);put(bytes.length,ver<10?8:16);bytes.forEach(b=>put(b,8));
+    put(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);
+    const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b)}
+    for(let p=0;data.length<cap;p++)data.push(p%2?0x11:0xec);
+    const blocks=[],ecs=[];let k=0;
+    for(let i=0;i<b1+b2;i++){const len=i<b1?d1:d2;const b=data.slice(k,k+len);k+=len;blocks.push(b);ecs.push(rsRem(b,ecn))}
+    const cw=[];for(let i=0;i<Math.max(d1,d2);i++)for(const b of blocks)if(i<b.length)cw.push(b[i]);
+    for(let i=0;i<ecn;i++)for(const e of ecs)cw.push(e[i]);
+    const N=ver*4+17;
+    const M=[...Array(N)].map(()=>new Array(N).fill(0)),FN=[...Array(N)].map(()=>new Array(N).fill(false));
+    const set=(r,c,v)=>{if(r<0||c<0||r>=N||c>=N)return;M[r][c]=v?1:0;FN[r][c]=true};
+    const finder=(r0,c0)=>{for(let i=-1;i<=7;i++)for(let j=-1;j<=7;j++){
+      const on=i>=0&&i<=6&&j>=0&&j<=6&&(i===0||i===6||j===0||j===6||(i>=2&&i<=4&&j>=2&&j<=4));set(r0+i,c0+j,on)}};
+    finder(0,0);finder(0,N-7);finder(N-7,0);
+    for(let i=0;i<N;i++){if(!FN[6][i])set(6,i,i%2===0);if(!FN[i][6])set(i,6,i%2===0)}
+    const AL=ALIGN[ver],L=AL.length-1;for(let x=0;x<=L;x++)for(let y=0;y<=L;y++){if((x===0&&y===0)||(x===0&&y===L)||(x===L&&y===0))continue;const r=AL[x],c=AL[y];
+      for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)set(r+i,c+j,Math.max(Math.abs(i),Math.abs(j))!==1)}
+    for(let i=0;i<9;i++){FN[8][i]=true;FN[i][8]=true}
+    for(let i=0;i<8;i++){FN[8][N-1-i]=true;FN[N-1-i][8]=true}
+    set(N-8,8,1);
+    if(ver>=7)for(let i=0;i<6;i++)for(let j=0;j<3;j++){FN[i][N-11+j]=true;FN[N-11+j][i]=true}
+    // Daten im Zickzack einsetzen
+    let bi=0;const total=cw.length*8;
+    for(let c=N-1,up=true;c>0;c-=2,up=!up){if(c===6)c=5;
+      for(let n=0;n<N;n++){const r=up?N-1-n:n;
+        for(let j=0;j<2;j++){const cc=c-j;if(FN[r][cc])continue;M[r][cc]=bi<total?(cw[bi>>3]>>(7-(bi&7)))&1:0;bi++}}}
+    const fmt=m=>bch((0<<3)|m,0x537,10)^0x5412;       // Level M = 00
+    function build(m){
+      const A=M.map((row,r)=>row.map((v,c)=>FN[r][c]?v:v^(MASK[m](r,c)?1:0)));
+      const f=fmt(m);
+      for(let i=0;i<15;i++){const b=(f>>i)&1;
+        // erste Kopie (oben links)
+        if(i<6)A[i][8]=b;else if(i<8)A[i+1][8]=b;else if(i===8)A[8][7]=b;else A[8][14-i]=b;
+        // zweite Kopie
+        if(i<8)A[8][N-1-i]=b;else A[N-15+i][8]=b}
+      A[N-8][8]=1;
+      if(ver>=7){const v=bch(ver,0x1f25,12);for(let i=0;i<18;i++){const b=(v>>i)&1,a=Math.floor(i/3),c=i%3;A[a][N-11+c]=b;A[N-11+c][a]=b}}
+      return A}
+    function penalty(A){let s=0;
+      for(let t=0;t<2;t++)for(let a=0;a<N;a++){let run=1;for(let b=1;b<N;b++){const x=t?A[b][a]:A[a][b],y=t?A[b-1][a]:A[a][b-1];if(x===y){run++;if(run===5)s+=3;else if(run>5)s++}else run=1}}
+      for(let r=0;r<N-1;r++)for(let c=0;c<N-1;c++){const v=A[r][c];if(v===A[r][c+1]&&v===A[r+1][c]&&v===A[r+1][c+1])s+=3}
+      const P1='10111010000',P2='00001011101';
+      for(let a=0;a<N;a++){const row=A[a].join(''),col=A.map(r=>r[a]).join('');
+        for(const str of[row,col]){let i=-1;while((i=str.indexOf(P1,i+1))!==-1)s+=40;i=-1;while((i=str.indexOf(P2,i+1))!==-1)s+=40}}
+      let dark=0;A.forEach(r=>r.forEach(v=>dark+=v));s+=Math.floor(Math.abs(dark*100/(N*N)-50)/5)*10;return s}
+    let best=null,bs=1e9;for(let m=0;m<8;m++){const A=build(m),p=penalty(A);if(p<bs){bs=p;best=A}}
+    return best}
+  // SVG-Pfad der dunklen Module (ohne Ruhezone)
+  function path(text){const A=encode(text),N=A.length;let d='';
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(A[r][c])d+=`M${c} ${r}h1v1h-1z`;return{N,d}}
+  return {encode,path};
+})();
+
+/* ---------- Etiketten ---------- */
+// Richtwerte, falls an der Spule keine Temperatur steht (nur fürs Etikett)
+const TEMP_DEF={PLA:['190–220 °C','50–60 °C'],'PLA+':['200–230 °C','55–65 °C'],PETG:['230–250 °C','70–85 °C'],ABS:['240–260 °C','95–110 °C'],
+  ASA:['240–260 °C','90–105 °C'],TPU:['210–230 °C','40–60 °C'],PA:['250–280 °C','70–90 °C'],PC:['260–300 °C','100–115 °C'],PVA:['185–215 °C','45–60 °C'],HIPS:['230–250 °C','90–110 °C']};
+const LABELS=[
+  {id:'62x29',n:'Brother DK-11209 · 62 × 29 mm',w:62,h:29},{id:'62x40',n:'Brother Endlos 62 mm · 62 × 40 mm',w:62,h:40},
+  {id:'54x17',n:'Brother DK-11204 · 54 × 17 mm',w:54,h:17},{id:'57x32',n:'Dymo 11354 · 57 × 32 mm',w:57,h:32},
+  {id:'54x25',n:'Dymo 11352 · 54 × 25 mm',w:54,h:25},{id:'89x36',n:'Dymo 99012 · 89 × 36 mm',w:89,h:36},
+  {id:'50x30',n:'Niimbot / Phomemo · 50 × 30 mm',w:50,h:30},{id:'40x30',n:'Niimbot / Phomemo · 40 × 30 mm',w:40,h:30},
+  {id:'40x20',n:'Klein · 40 × 20 mm',w:40,h:20},{id:'own',n:'Eigene Größe',w:60,h:30}];
+let labCfg={id:'62x29',w:62,h:29,qr:true,temp:true,n:1};
+try{Object.assign(labCfg,JSON.parse(localStorage.getItem('filamentor.label')||'{}'))}catch(e){}
+const saveLab=()=>{try{localStorage.setItem('filamentor.label',JSON.stringify(labCfg))}catch(e){}};
+const spoolLink=s=>location.origin+'/#s='+encodeURIComponent(s.id);
+function labelTemps(s){const d=TEMP_DEF[s.material]||[];return{noz:s.temp||d[0]||'',bed:s.bedTemp||d[1]||'',def:!s.temp||!s.bedTemp}}
+// Etikett als SVG in Millimetern; schwarz auf weiß (Thermodrucker), nur das Farbfeld ist farbig
+let measCtx=null;
+function textW(t,weight,fs){                        // Breite in mm für Schriftgröße fs (mm), gemessen im Browser
+  try{measCtx=measCtx||document.createElement('canvas').getContext('2d');measCtx.font=`${weight} 100px Arial,Helvetica,sans-serif`;return measCtx.measureText(t).width/100*fs}
+  catch(e){return String(t).length*fs*.6}}
+// Etikett als SVG in Millimetern; schwarz auf weiß (Thermodrucker), nur das Farbfeld ist farbig
+function labelSvg(s,W,H,o){
+  const pad=Math.max(1.2,Math.min(W,H)*.06);
+  const qs=o.qr?Math.min(H-2*pad,W*.42):0,x0=o.qr?qs+pad*2:pad,tw=W-x0-pad;
+  const T=labelTemps(s);
+  const rows=[{t:(s.brand||'').toUpperCase(),fs:1,w:700},{t:[s.material,s.diameter&&s.diameter!=='1.75'?s.diameter+' mm':''].filter(Boolean).join(' · '),fs:2.1,w:800},
+    {t:colorLabel(s),fs:1.25,w:700,sw:true}];
+  if(o.temp&&(T.noz||T.bed)){
+    const one=[T.noz?'Düse '+T.noz:'',T.bed?'Bett '+T.bed:''].filter(Boolean).join('  ·  ');
+    rows.push({t:one,fs:.95,w:700,alt:[T.noz?'Düse '+T.noz:'',T.bed?'Bett '+T.bed:''].filter(Boolean)})}
+  rows.forEach(r=>{if(!r.t)r.fs=0});
+  const gap=1.22,hAvail=H-2*pad;
+  let unit=hAvail/rows.reduce((a,r)=>a+r.fs*gap,0);
+  // jede Zeile so groß wie die Höhe erlaubt, aber nie breiter als der Platz
+  const size=r=>{const base=r.fs*unit,sw=r.sw?base*1.25:0;const w=textW(r.t,r.w,base)+sw;return w>tw?base*tw/w:base};
+  // zu schmal für die Temperaturzeile? Dann zweizeilig
+  const tr=rows.find(r=>r.alt);
+  if(tr&&tr.alt.length===2&&size(tr)<tr.fs*unit*.72){rows.splice(rows.indexOf(tr),1,{t:tr.alt[0],fs:.8,w:700},{t:tr.alt[1],fs:.8,w:700});unit=hAvail/rows.reduce((a,r)=>a+r.fs*gap,0)}
+  const fss=rows.map(r=>r.t?Math.min(size(r),r.fs*6):0);
+  const used=fss.reduce((a,f)=>a+f*gap,0)-(fss.at(-1)||0)*(gap-1);
+  let y=pad+Math.max(0,(hAvail-used)/2),out='';
+  rows.forEach((r,i)=>{const fs=fss[i];if(!fs)return;y+=fs*.86;let x=x0;
+    if(r.sw){const q=fs*.95;out+=`<rect x="${x0.toFixed(2)}" y="${(y-q*.84).toFixed(2)}" width="${q.toFixed(2)}" height="${q.toFixed(2)}" rx="${(q*.18).toFixed(2)}" fill="${esc(hexOk(s.hex))}" stroke="#000" stroke-width="${Math.max(.25,q*.07).toFixed(2)}"/>`;x+=q+fs*.3}
+    out+=`<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-size="${fs.toFixed(2)}" font-weight="${r.w}">${esc(r.t)}</text>`;
+    y+=fs*(gap-.86)});
+  let q='';
+  if(o.qr){try{const {N,d}=QR.path(spoolLink(s));q=`<g transform="translate(${pad.toFixed(2)} ${((H-qs)/2).toFixed(2)}) scale(${(qs/N).toFixed(4)})"><path d="${d}" fill="#000" shape-rendering="crispEdges"/></g>`}catch(e){}}
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" font-family="Arial,Helvetica,sans-serif" fill="#000"><rect width="${W}" height="${H}" fill="#fff"/>${q}${out}</svg>`}
+function openLabel(id){
+  const s=spools.find(x=>x.id===id);if(!s)return;
+  curId=id;sheetMode='label';
+  const L=LABELS.find(l=>l.id===labCfg.id)||LABELS[0];if(L.id!=='own'){labCfg.w=L.w;labCfg.h=L.h}
+  const T=labelTemps(s);
+  openOv(`<div class="shHead"><div><div class="sub">${esc(s.brand)} · ${esc(s.material)}</div><h2>Etikett drucken</h2></div><button class="x" data-a="back" aria-label="Zurück">×</button></div>
+  <div class="labPrev" id="labPrev"></div>
+  <div class="grid2">
+    <label class="full">Etikett<select class="f" id="labSize">${LABELS.map(l=>`<option value="${l.id}" ${l.id===labCfg.id?'selected':''}>${esc(l.n)}</option>`).join('')}</select></label>
+    <label>Breite (mm)<input class="f" id="labW" type="number" min="15" max="200" step="1" value="${labCfg.w}" ${labCfg.id==='own'?'':'disabled'}></label>
+    <label>Höhe (mm)<input class="f" id="labH" type="number" min="10" max="200" step="1" value="${labCfg.h}" ${labCfg.id==='own'?'':'disabled'}></label>
+    <label class="chk full"><input type="checkbox" id="labQr" ${labCfg.qr?'checked':''}> QR-Code (öffnet die Spule in der App)</label>
+    <label class="chk full"><input type="checkbox" id="labTemp" ${labCfg.temp?'checked':''}> Temperaturen</label>
+    <label>Anzahl<input class="f" id="labN" type="number" min="1" max="50" step="1" value="${labCfg.n||1}"></label>
+  </div>
+  ${labCfg.temp&&T.def?`<p class="note">${!s.temp&&!s.bedTemp?'Keine Temperaturen an der Spule hinterlegt':'Nicht alle Temperaturen hinterlegt'} – das Etikett nutzt Richtwerte für ${esc(s.material)}. Eigene Werte unter „Bearbeiten“.</p>`:''}
+  <p class="note">QR-Code führt zu ${esc(location.origin)}. Im Druckdialog den Etikettendrucker wählen, Ränder „Keine“ und Skalierung 100 %.</p>
+  <div class="btns"><button class="btn pri" data-a="labprint">Drucken</button><button class="btn ghost" data-a="back">Zurück</button></div>`);
+  const upd=()=>{const id2=$('#labSize').value,Ld=LABELS.find(l=>l.id===id2);labCfg.id=id2;
+    if(id2!=='own'){labCfg.w=Ld.w;labCfg.h=Ld.h;$('#labW').value=Ld.w;$('#labH').value=Ld.h}
+    else{labCfg.w=Math.min(200,Math.max(15,num($('#labW').value)||60));labCfg.h=Math.min(200,Math.max(10,num($('#labH').value)||30))}
+    $('#labW').disabled=$('#labH').disabled=id2!=='own';
+    labCfg.qr=$('#labQr').checked;labCfg.temp=$('#labTemp').checked;labCfg.n=Math.min(50,Math.max(1,Math.round(num($('#labN').value)||1)));
+    saveLab();$('#labPrev').style.setProperty('--w',labCfg.w);$('#labPrev').innerHTML=labelSvg(s,labCfg.w,labCfg.h,labCfg)};
+  ['#labSize','#labW','#labH','#labQr','#labTemp','#labN'].forEach(k=>$(k).addEventListener('input',upd));
+  upd();
+}
+function printLabel(id){
+  const s=spools.find(x=>x.id===id);if(!s)return;
+  const W=labCfg.w,H=labCfg.h,svg=labelSvg(s,W,H,labCfg);
+  const pages=Array.from({length:labCfg.n||1},()=>`<div class="pg">${svg}</div>`).join('');
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Etikett ${esc(colorLabel(s))}</title><style>@page{size:${W}mm ${H}mm;margin:0}html,body{margin:0;padding:0;background:#fff}
+    .pg{width:${W}mm;height:${H}mm;overflow:hidden;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}svg{display:block;width:${W}mm;height:${H}mm}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><bo`+`dy>${pages}</bo`+`dy></ht`+`ml>`;
+  const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Drucken nicht möglich: '+e.message)}setTimeout(()=>f.remove(),60000)},150)};
+  f.srcdoc=html}
+
 function openDetail(id){
   const s=spools.find(x=>x.id===id);if(!s)return closeOv();
   if(sheetMode==='detail'&&curId===id&&$('#sheet').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
@@ -792,12 +964,12 @@ function openDetail(id){
     <form id="fWeigh"><label for="gross">Manuell gewogen</label><div class="in"><input id="gross" inputmode="decimal" placeholder="Brutto g" required><button class="btn">OK</button></div><span class="hint">Abzüglich Leerspule ${fmt(s.tare)} g</span></form>
     <form id="fUse"><label for="used">Verbrauch buchen</label><div class="in"><input id="used" inputmode="decimal" placeholder="g aus Slicer" required><button class="btn">−</button></div><span class="hint">Druckauftrag abziehen</span></form>
   </div>
-  <dl class="meta">${s.temp?`<dt>Drucktemperatur</dt><dd>${esc(s.temp)}</dd>`:''}
+  <dl class="meta">${s.temp?`<dt>Düsentemperatur</dt><dd>${esc(s.temp)}</dd>`:''}${s.bedTemp?`<dt>Betttemperatur</dt><dd>${esc(s.bedTemp)}</dd>`:''}
    ${s.price?`<dt>Preis</dt><dd>${fmt(num(s.price),2)} € · ${fmt(s.net>0?num(s.price)/s.net*1000:0,2)} €/kg</dd>`:''}
    ${s.bought?`<dt>Gekauft</dt><dd>${esc(new Date(s.bought).toLocaleDateString('de-DE'))}</dd>`:''}
    ${slotOf(s.id)?`<dt>Steckt in</dt><dd>${esc(slotOf(s.id,true))}</dd>`:''}${s.weighPending?'<dt>Hinweis</dt><dd>Verbrauch des letzten Drucks unbekannt – bitte wiegen</dd>':''}<dt>NFC-Tag</dt><dd>${esc(s.nfc||'keiner')}</dd><dt>Katalog</dt><dd>${ofdLine(s)}</dd>${s.notes?`<dt>Notizen</dt><dd>${esc(s.notes)}</dd>`:''}<dt>Farbe</dt><dd><span class="sw" style="background:${esc(hexOk(s.hex))}"></span>${esc(colorWord(s.hex))}</dd></dl>
   ${log.length?`<h3>Verlauf</h3><ul class="log">${log.map(e=>`<li><span>${esc(kinds[e.k]||e.k)} · ${e.t?esc(new Date(e.t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})):'ohne Zeit'}</span><span>${e.d>0?'+':''}${fmt(e.d)} g</span></li>`).join('')}</ul>`:''}
-  <div class="btns"><button class="btn" data-a="edit">Bearbeiten</button><button class="btn" data-a="dup">Duplizieren</button><button class="btn ghost danger" data-a="del">Löschen</button></div>`);
+  <div class="btns"><button class="btn" data-a="edit">Bearbeiten</button><button class="btn" data-a="label">Etikett drucken</button><button class="btn" data-a="dup">Duplizieren</button><button class="btn ghost danger" data-a="del">Löschen</button></div>`);
 }
 function openForm(s,isNew,fromScale){
   sheetMode='form';curId=s.id;s={...s,price:num(s.price)>0?String(num(s.price)):''};
@@ -814,7 +986,8 @@ function openForm(s,isNew,fromScale){
     ${f('tare','Leerspule (g)','number','min="0" step="1"')}<input type="hidden" name="tareSrc" value="${esc(s.tareSrc||'')}">
     ${fromScale?'<label>Restgewicht<span class="note" style="font-weight:400;padding-top:10px">wird von der Waage übernommen</span></label>':f('remaining','Restgewicht (g)','number','min="0" step="1"')}
     ${f('location','Lagerort','text','list="dlLoc" placeholder="z. B. AMS Slot 2, Trockenbox A"')}
-    ${f('temp','Drucktemperatur','text','placeholder="z. B. 200–220 °C"')}
+    ${f('temp','Düsentemperatur','text','placeholder="z. B. 200–220 °C"')}
+    ${f('bedTemp','Betttemperatur','text','placeholder="z. B. 55–60 °C"')}
     ${f('price','Preis (€)','number','min="0" step="0.01"')}
     ${f('bought','Kaufdatum','date')}
     ${f('nfc','NFC-Tag-UID','text','placeholder="wird beim Zuweisen gesetzt"')}
@@ -822,7 +995,7 @@ function openForm(s,isNew,fromScale){
   </div><div class="btns"><button class="btn pri">${isNew?'Anlegen':'Speichern'}</button><button type="button" class="btn ghost" data-a="${isNew?'close':'back'}">Abbrechen</button></div></form>`);
   $('#fEdit').dataset.isNew=isNew?'1':'';$('#fEdit').dataset.fromScale=fromScale?'1':'';
 }
-const blank=()=>({id:uid(),brand:'',material:'PLA',colorName:'',hex:'#3a7bd5',diameter:'1.75',net:1000,tare:200,remaining:1000,location:'',temp:'',price:'',bought:new Date().toISOString().slice(0,10),nfc:'',notes:'',log:[]});
+const blank=()=>({id:uid(),brand:'',material:'PLA',colorName:'',hex:'#3a7bd5',diameter:'1.75',net:1000,tare:200,remaining:1000,location:'',temp:'',bedTemp:'',price:'',bought:new Date().toISOString().slice(0,10),nfc:'',notes:'',log:[]});
 
 function toast(t,undo){$('#toastT').textContent=t;undoFn=undo||null;$('#toastU').hidden=!undo;$('#toast').classList.add('on');clearTimeout(toastTm);toastTm=setTimeout(()=>{$('#toast').classList.remove('on');undoFn=null},5000)}
 $('#toastU').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on')});
@@ -843,6 +1016,8 @@ $('#sheet').addEventListener('click',async e=>{
     case 'back':openDetail(curId);break;
     case 'tare':await api('/api/tare'+dq(),{});toast('Tara gesetzt');break;
     case 'edit':openForm({...s},false,false);break;
+    case 'label':openLabel(s.id);break;
+    case 'labprint':printLabel(s.id);break;
     case 'dup':{const c={...JSON.parse(JSON.stringify(s)),id:uid(),remaining:s.net,nfc:'',log:[]};logEntry(c,c.net,'neu');await save(c);openDetail(c.id);toast('Neue volle Spule angelegt');break}
     case 'scalebook':{const r=await api('/api/book'+dq(),{id:s.id});toast(r.msg);break}
     case 'assign':await api('/api/nfc/assign'+dq(),{id:s.id});toast('Tag zugewiesen');break;

@@ -30,7 +30,7 @@ from urllib.parse import parse_qs, urlparse
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-VERSION = "1.7.6"
+VERSION = "1.8.0"
 import maintenance  # noqa: E402
 from maintenance import MaintError  # noqa: E402
 
@@ -190,7 +190,7 @@ def sanitize(o):
     s = {k: v for k, v in o.items() if isinstance(k, str) and len(k) < 40}
     sid = str(s.get("id") or "")
     s["id"] = sid if ID_RE.match(sid) else secrets.token_hex(6)
-    for k in ("brand", "material", "colorName", "location", "temp", "bought", "nfc", "notes"):
+    for k in ("brand", "material", "colorName", "location", "temp", "bedTemp", "bought", "nfc", "notes"):
         s[k] = str(s.get(k) or "")[:2000]
     s["nfc"] = s["nfc"].strip().upper()
     s["material"] = s["material"] or "PLA"
@@ -759,7 +759,7 @@ class Handler(BaseHTTPRequestHandler):
 
 CSV_COLS = [("id", "ID"), ("brand", "Hersteller"), ("material", "Material"), ("colorName", "Farbe"), ("hex", "Farbcode"),
             ("diameter", "Durchmesser mm"), ("net", "Netto g"), ("tare", "Leerspule g"), ("remaining", "Rest g"),
-            ("percent", "Füllstand %"), ("location", "Lagerort"), ("temp", "Drucktemperatur"), ("price", "Preis €"),
+            ("percent", "Füllstand %"), ("location", "Lagerort"), ("temp", "Düsentemperatur"), ("bedTemp", "Betttemperatur"), ("price", "Preis €"),
             ("bought", "Kaufdatum"), ("nfc", "NFC-Tag"), ("notes", "Notizen"), ("updated", "Geändert")]
 
 
