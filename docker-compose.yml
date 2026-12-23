@@ -17,4 +17,9 @@ services:
       - APP_PASSWORD=                                   # optional: Passwort für die Weboberfläche
       - UPDATE_REPO=                                    # optional: dein GitHub-Repository für App-Updates, z. B. deinname/filamentor
       - EVENTS_MAX_GB=100                               # Protokoll: erst ab dieser Größe (GB) werden die ältesten Einträge gelöscht
+    # Etikettendrucker Brother QL-800 per USB am NAS (optional): die zwei Zeilen unten aktivieren (# entfernen).
+    # Vorher am Drucker „Editor Lite“ ausschalten (Taste halten, bis die grüne LED aus ist).
+    # Nur eintragen, wenn der Drucker angeschlossen ist – sonst startet der Container nicht.
+    # devices:
+    #   - /dev/usb/lp0:/dev/usb/lp0
     restart: unless-stopped

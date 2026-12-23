@@ -115,6 +115,15 @@ Weg wie Fluidd). Einen API-Schlüssel braucht es nur, wenn am Drucker eine Anmel
 - Ein Slot ohne zugeordnete Spule wird dort als „keine Spule zugeordnet“ angezeigt – nichts wird falsch abgebucht.
 - Die Waage bleibt die Kontrolle: Wiegen überschreibt immer den gerechneten Wert.
 
+## Etiketten drucken (Brother QL-800)
+
+In jeder Spule: **Etikett drucken**. Auf dem Etikett stehen Hersteller, Material, Farbe (mit Farbfeld), Düsen- und Betttemperatur und ein QR-Code, der die Spule in der App öffnet.
+
+- **Direkt aus der App:** Den QL-800 per USB an den NAS anschließen, am Drucker **„Editor Lite“ ausschalten** (Taste gedrückt halten, bis die grüne LED aus ist) und in der `docker-compose.yml` die Zeilen `devices: - /dev/usb/lp0:/dev/usb/lp0` aktivieren. Danach in der App unter Einstellungen → Etikettendrucker „Speichern & prüfen“.
+- Die App erkennt die eingelegte Rolle und wählt das passende Etikett. Unterstützt: DK-11209 (62 × 29), DK-22205 (62 mm endlos), DK-11202 (62 × 100), DK-11201 (29 × 90), DK-11203 (29 × 42), DK-22210 (29 mm endlos), DK-11204 (17 × 54).
+- **Drehen:** 0°, 90°, 180° oder 270° – schmale Etiketten (29 × 90, 17 × 54) werden standardmäßig um 90° gedreht bedruckt.
+- **Ohne USB am NAS:** „Drucken über → Druckdialog“ nutzt den Brother-Treiber am PC.
+
 ## Open Filament Database (Katalog)
 
 Filamentor kann jede Spule mit der [Open Filament Database](https://openfilamentdatabase.org) verknüpfen – einem offenen, gemeinschaftlich gepflegten Filament-Katalog (MIT-Lizenz). Verknüpfte Spulen übernehmen Hersteller, Material, Farbname und Farbcode, Dichte, Drucktemperatur, Spulengewicht, Durchmesser und Leerspulengewicht und werden bei jedem Abgleich aktualisiert. **Das Restgewicht wird nie verändert.**

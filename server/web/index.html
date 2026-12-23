@@ -160,6 +160,7 @@ textarea.f{min-height:120px;font:13px/1.4 ui-monospace,monospace}
 .labPrev svg{max-width:100%;height:auto;width:min(100%,calc(var(--w,62) * 4.2px));box-shadow:0 2px 14px rgba(0,0,0,.45);border-radius:2px}
 .grid2 label.chk{flex-direction:row;align-items:center;gap:10px;font-size:14px;font-weight:500;min-height:40px}label.chk input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--acc)}
 .labPrev svg,.labPrev svg *{letter-spacing:0!important;word-spacing:0!important;text-transform:none!important;font-family:Arial,Helvetica,sans-serif!important;text-shadow:none!important}
+.note.bad{color:var(--warn)}
 .offline{position:fixed;inset:0;z-index:300;display:none;place-items:center;padding:24px;background:rgba(2,7,13,.92);backdrop-filter:blur(6px);color:var(--ink);font-size:15px;text-align:left}
 .offline.on{display:grid}
 .offBox{max-width:400px;width:100%;border:1px solid var(--line);padding:26px 24px;background:var(--card)}
@@ -645,6 +646,10 @@ $('#setBtn').addEventListener('click',async()=>{
    <label>Mindeständerung zum Buchen (g)<input class="f" type="number" name="minDelta" min="0" max="100" value="${esc(s.minDelta)}"></label>
   </div><div class="btns" style="margin-bottom:22px"><button class="btn pri">Speichern</button></div></form>
   <h3>Waagen</h3><div class="mbox" id="scBox">${scalesHtml(s)}</div>
+  <h3>Etikettendrucker</h3><div class="mbox" id="lpBox">
+   <p class="note">Brother QL-800 per USB am NAS. „Editor Lite“ am Drucker ausschalten (grüne LED aus) und in der docker-compose.yml unter <code>devices</code> eintragen.</p>
+   <div class="grid2"><label class="full">Gerät<input class="f" id="lpDev" value="${esc(s.labelDevice||'/dev/usb/lp0')}" spellcheck="false"></label></div>
+   <div class="btns"><button class="btn" type="button" data-a="lpsave">Speichern &amp; prüfen</button></div><p class="note" id="lpSt"></p></div>
   <h3>Leerspulen für Refills</h3><div class="mbox" id="tareBox">${tareBox(s.tarePresets||[])}</div>
   <h3>Open Filament Database</h3><div class="mbox" id="ofdBox"><p class="note">Lade …</p></div>
   <h3>Backups</h3><div class="mbox" id="bkBox"><p class="note">Lade …</p></div>
@@ -869,18 +874,45 @@ const QR=(()=>{
 // Richtwerte, falls an der Spule keine Temperatur steht (nur fürs Etikett)
 const TEMP_DEF={PLA:['190–220 °C','50–60 °C'],'PLA+':['200–230 °C','55–65 °C'],PETG:['230–250 °C','70–85 °C'],ABS:['240–260 °C','95–110 °C'],
   ASA:['240–260 °C','90–105 °C'],TPU:['210–230 °C','40–60 °C'],PA:['250–280 °C','70–90 °C'],PC:['260–300 °C','100–115 °C'],PVA:['185–215 °C','45–60 °C'],HIPS:['230–250 °C','90–110 °C']};
+// Brother QL-800: Breite quer zum Druckkopf (mm), Länge (0 = Endlosband), bedruckbare Punkte bei 300 dpi
 const LABELS=[
-  {id:'62x29',n:'Brother DK-11209 · 62 × 29 mm',w:62,h:29},{id:'62x40',n:'Brother Endlos 62 mm · 62 × 40 mm',w:62,h:40},
-  {id:'54x17',n:'Brother DK-11204 · 54 × 17 mm',w:54,h:17},{id:'57x32',n:'Dymo 11354 · 57 × 32 mm',w:57,h:32},
-  {id:'54x25',n:'Dymo 11352 · 54 × 25 mm',w:54,h:25},{id:'89x36',n:'Dymo 99012 · 89 × 36 mm',w:89,h:36},
-  {id:'50x30',n:'Niimbot / Phomemo · 50 × 30 mm',w:50,h:30},{id:'40x30',n:'Niimbot / Phomemo · 40 × 30 mm',w:40,h:30},
-  {id:'40x20',n:'Klein · 40 × 20 mm',w:40,h:20},{id:'own',n:'Eigene Größe',w:60,h:30}];
-let labCfg={id:'62x29',w:62,h:29,qr:true,temp:true,n:1};
+  {id:'62x29',n:'DK-11209 · 62 × 29 mm',w:62,l:29,d:[696,271]},{id:'62',n:'DK-22205 · 62 mm endlos',w:62,l:0,d:[696,0]},
+  {id:'62x100',n:'DK-11202 · 62 × 100 mm',w:62,l:100,d:[696,1109]},{id:'29x90',n:'DK-11201 · 29 × 90 mm',w:29,l:90,d:[306,991]},
+  {id:'29x42',n:'DK-11203 · 29 × 42 mm',w:29,l:42,d:[306,425]},{id:'29',n:'DK-22210 · 29 mm endlos',w:29,l:0,d:[306,0]},
+  {id:'17x54',n:'DK-11204 · 17 × 54 mm',w:17,l:54,d:[165,566]}];
+const ROTS=[0,90,180,270];
+let labCfg={id:'62x29',len:40,qr:true,temp:true,n:1,out:'ql',rot:{}};
 try{Object.assign(labCfg,JSON.parse(localStorage.getItem('filamentor.label')||'{}'))}catch(e){}
+if(!LABELS.some(l=>l.id===labCfg.id))labCfg.id='62x29';
+if(typeof labCfg.rot!=='object'||!labCfg.rot)labCfg.rot={};
 const saveLab=()=>{try{localStorage.setItem('filamentor.label',JSON.stringify(labCfg))}catch(e){}};
 const spoolLink=s=>location.origin+'/#s='+encodeURIComponent(s.id);
 function labelTemps(s){const d=TEMP_DEF[s.material]||[];return{noz:s.temp||d[0]||'',bed:s.bedTemp||d[1]||'',def:!s.temp||!s.bedTemp}}
-// Etikett als SVG in Millimetern; schwarz auf weiß (Thermodrucker), nur das Farbfeld ist farbig
+// Geometrie des gewählten Etiketts: bedruckbarer Bereich in Punkten und mm, Drehung (Hochformat-Etiketten standardmäßig 90°)
+function labGeo(){const L=LABELS.find(l=>l.id===labCfg.id)||LABELS[0];
+  const len=L.l||Math.min(500,Math.max(12,num(labCfg.len)||40));
+  const pw=L.d[0],ph=L.d[1]||Math.round(len/25.4*300);
+  const rot=ROTS.includes(labCfg.rot[L.id])?labCfg.rot[L.id]:(ph>pw*1.4?90:0);
+  return{L,len,pw,ph,PW:pw/300*25.4,PH:ph/300*25.4,W:L.w,H:len,rot}}
+// fertiges Etikett (gedreht) im bedruckbaren Bereich; px=true für die Rastergrafik
+function labelOut(s,g,px){const side=g.rot%180!==0;const dw=side?g.PH:g.PW,dh=side?g.PW:g.PH;
+  const inner=labelSvg(s,dw,dh,labCfg).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
+  const tr={0:'',90:`translate(${g.PW} 0) rotate(90)`,180:`translate(${g.PW} ${g.PH}) rotate(180)`,270:`translate(0 ${g.PH}) rotate(270)`}[g.rot];
+  const sz=px?`width="${g.pw}" height="${g.ph}"`:`width="${g.PW.toFixed(2)}mm" height="${g.PH.toFixed(2)}mm"`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${g.PW.toFixed(3)} ${g.PH.toFixed(3)}" ${sz} font-family="Arial,Helvetica,sans-serif" fill="#000"><rect width="100%" height="100%" fill="#fff"/><g transform="${tr}">${inner}</g></svg>`}
+// SVG → 1-Bit-Raster (Zeilen MSB zuerst, 1 = schwarz) für den QL-800
+async function labelBits(s,g){
+  const svg=labelOut(s,g,true);const img=new Image();
+  await new Promise((ok,err)=>{img.onload=ok;img.onerror=()=>err(new Error('Etikett konnte nicht gezeichnet werden'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+  const c=document.createElement('canvas');c.width=g.pw;c.height=g.ph;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,g.pw,g.ph);x.drawImage(img,0,0,g.pw,g.ph);
+  const px=x.getImageData(0,0,g.pw,g.ph).data,rb=Math.ceil(g.pw/8),out=new Uint8Array(rb*g.ph);
+  const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];      // farbige Flächen (Farbfeld) als Raster, Text scharf
+  for(let y=0;y<g.ph;y++)for(let i=0;i<g.pw;i++){const k=(y*g.pw+i)*4,r=px[k],gg=px[k+1],bb=px[k+2];const lum=.299*r+.587*gg+.114*bb;
+    const col=Math.max(r,gg,bb)-Math.min(r,gg,bb)>40;
+    if(col?lum*.85<(BAY[(y&3)*4+(i&3)]+.5)*16:lum<140)out[y*rb+(i>>3)]|=0x80>>(i&7)}
+  let bin='';for(let i=0;i<out.length;i+=8192)bin+=String.fromCharCode.apply(null,out.subarray(i,i+8192));
+  return btoa(bin)}
 let measCtx=null;
 function textW(t,weight,fs){                        // Breite in mm für Schriftgröße fs (mm), gemessen im Browser
   try{measCtx=measCtx||document.createElement('canvas').getContext('2d');measCtx.font=`${weight} 100px Arial,Helvetica,sans-serif`;return measCtx.measureText(t).width/100*fs}
@@ -916,42 +948,58 @@ function labelSvg(s,W,H,o){
 function openLabel(id){
   const s=spools.find(x=>x.id===id);if(!s)return;
   curId=id;sheetMode='label';
-  const L=LABELS.find(l=>l.id===labCfg.id)||LABELS[0];if(L.id!=='own'){labCfg.w=L.w;labCfg.h=L.h}
   const T=labelTemps(s);
   openOv(`<div class="shHead"><div><div class="sub">${esc(s.brand)} · ${esc(s.material)}</div><h2>Etikett drucken</h2></div><button class="x" data-a="back" aria-label="Zurück">×</button></div>
   <div class="labPrev" id="labPrev"></div>
+  <p class="note" id="labSt">Brother QL-800: frage Drucker ab …</p>
   <div class="grid2">
     <label class="full">Etikett<select class="f" id="labSize">${LABELS.map(l=>`<option value="${l.id}" ${l.id===labCfg.id?'selected':''}>${esc(l.n)}</option>`).join('')}</select></label>
-    <label>Breite (mm)<input class="f" id="labW" type="number" min="15" max="200" step="1" value="${labCfg.w}" ${labCfg.id==='own'?'':'disabled'}></label>
-    <label>Höhe (mm)<input class="f" id="labH" type="number" min="10" max="200" step="1" value="${labCfg.h}" ${labCfg.id==='own'?'':'disabled'}></label>
+    <label id="labLenW">Länge (mm)<input class="f" id="labLen" type="number" min="12" max="500" step="1" value="${esc(labCfg.len||40)}"></label>
+    <label>Drehen<select class="f" id="labRot">${ROTS.map(r=>`<option value="${r}">${r} °</option>`).join('')}</select></label>
+    <label>Anzahl<input class="f" id="labN" type="number" min="1" max="50" step="1" value="${labCfg.n||1}"></label>
+    <label>Drucken über<select class="f" id="labOut"><option value="ql" ${labCfg.out!=='dlg'?'selected':''}>QL-800 am NAS</option><option value="dlg" ${labCfg.out==='dlg'?'selected':''}>Druckdialog</option></select></label>
     <label class="chk full"><input type="checkbox" id="labQr" ${labCfg.qr?'checked':''}> QR-Code (öffnet die Spule in der App)</label>
     <label class="chk full"><input type="checkbox" id="labTemp" ${labCfg.temp?'checked':''}> Temperaturen</label>
-    <label>Anzahl<input class="f" id="labN" type="number" min="1" max="50" step="1" value="${labCfg.n||1}"></label>
   </div>
   ${labCfg.temp&&T.def?`<p class="note">${!s.temp&&!s.bedTemp?'Keine Temperaturen an der Spule hinterlegt':'Nicht alle Temperaturen hinterlegt'} – das Etikett nutzt Richtwerte für ${esc(s.material)}. Eigene Werte unter „Bearbeiten“.</p>`:''}
-  <p class="note">QR-Code führt zu ${esc(location.origin)}. Im Druckdialog den Etikettendrucker wählen, Ränder „Keine“ und Skalierung 100 %.</p>
-  <div class="btns"><button class="btn pri" data-a="labprint">Drucken</button><button class="btn ghost" data-a="back">Zurück</button></div>`);
-  const upd=()=>{const id2=$('#labSize').value,Ld=LABELS.find(l=>l.id===id2);labCfg.id=id2;
-    if(id2!=='own'){labCfg.w=Ld.w;labCfg.h=Ld.h;$('#labW').value=Ld.w;$('#labH').value=Ld.h}
-    else{labCfg.w=Math.min(200,Math.max(15,num($('#labW').value)||60));labCfg.h=Math.min(200,Math.max(10,num($('#labH').value)||30))}
-    $('#labW').disabled=$('#labH').disabled=id2!=='own';
+  <p class="note">QR-Code führt zu ${esc(location.origin)}.</p>
+  <div class="btns"><button class="btn pri" data-a="labprint" id="labGo">Drucken</button><button class="btn ghost" data-a="back">Zurück</button></div>`);
+  const upd=()=>{labCfg.id=$('#labSize').value;const L=LABELS.find(l=>l.id===labCfg.id);
+    $('#labLenW').hidden=!!L.l;labCfg.len=Math.min(500,Math.max(12,num($('#labLen').value)||40));
     labCfg.qr=$('#labQr').checked;labCfg.temp=$('#labTemp').checked;labCfg.n=Math.min(50,Math.max(1,Math.round(num($('#labN').value)||1)));
-    saveLab();$('#labPrev').style.setProperty('--w',labCfg.w);$('#labPrev').innerHTML=labelSvg(s,labCfg.w,labCfg.h,labCfg)};
-  ['#labSize','#labW','#labH','#labQr','#labTemp','#labN'].forEach(k=>$(k).addEventListener('input',upd));
+    labCfg.out=$('#labOut').value;
+    const g=labGeo();$('#labRot').value=String(g.rot);
+    saveLab();$('#labPrev').style.setProperty('--w',g.PW);$('#labPrev').innerHTML=labelOut(s,g,false)};
+  $('#labRot').addEventListener('input',()=>{labCfg.rot[labCfg.id]=+$('#labRot').value;upd()});
+  ['#labSize','#labLen','#labQr','#labTemp','#labN','#labOut'].forEach(k=>$(k).addEventListener('input',upd));
   upd();
+  // eingelegte Rolle erkennen und passend auswählen
+  api('/api/labels/printer').then(r=>{if(sheetMode!=='label')return;
+    let t=(r.ok?'✓ ':'✗ ')+'Brother QL-800: '+r.msg;
+    const hit=r.mediaWidth&&LABELS.find(l=>l.w===r.mediaWidth&&l.l===(r.mediaLength||0));
+    if(hit&&hit.id!==labCfg.id){$('#labSize').value=hit.id;upd();t+=' – Etikett automatisch gewählt'}
+    $('#labSt').textContent=t;$('#labSt').classList.toggle('bad',!r.ok)}).catch(e=>{$('#labSt').textContent='Drucker nicht abfragbar: '+e.message});
 }
-function printLabel(id){
-  const s=spools.find(x=>x.id===id);if(!s)return;
-  const W=labCfg.w,H=labCfg.h,svg=labelSvg(s,W,H,labCfg);
-  const pages=Array.from({length:labCfg.n||1},()=>`<div class="pg">${svg}</div>`).join('');
+async function printLabel(id){
+  const s=spools.find(x=>x.id===id);if(!s)return;const g=labGeo();
+  if(labCfg.out!=='dlg'){
+    const b=$('#labGo');b.disabled=true;b.textContent='Drucke …';
+    try{const data=await labelBits(s,g);
+      await api('/api/labels/print',{label:g.L.id,w:g.pw,h:g.ph,length:g.L.l?null:g.len,copies:labCfg.n,data});
+      toast(labCfg.n>1?labCfg.n+' Etiketten gedruckt':'Etikett gedruckt')}
+    catch(e){toast('Druck fehlgeschlagen: '+e.message)}
+    finally{b.disabled=false;b.textContent='Drucken'}
+    return}
+  // Druckdialog: Seite = ganzes Etikett, Inhalt mittig im bedruckbaren Bereich
+  const W=g.W,H=g.H,svg=labelOut(s,g,false),mx=((W-g.PW)/2).toFixed(2),my=((H-g.PH)/2).toFixed(2);
+  const pages=Array.from({length:labCfg.n||1},()=>`<div class="pg"><div style="position:absolute;left:${mx}mm;top:${my}mm">${svg}</div></div>`).join('');
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>Etikett ${esc(colorLabel(s))}</title><style>@page{size:${W}mm ${H}mm;margin:0}html,body{margin:0;padding:0;background:#fff}
-    .pg{width:${W}mm;height:${H}mm;overflow:hidden;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}svg{display:block;width:${W}mm;height:${H}mm}
+    .pg{position:relative;width:${W}mm;height:${H}mm;overflow:hidden;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}svg{display:block}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><bo`+`dy>${pages}</bo`+`dy></ht`+`ml>`;
   const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
   document.body.appendChild(f);
   f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Drucken nicht möglich: '+e.message)}setTimeout(()=>f.remove(),60000)},150)};
   f.srcdoc=html}
-
 function openDetail(id){
   const s=spools.find(x=>x.id===id);if(!s)return closeOv();
   if(sheetMode==='detail'&&curId===id&&$('#sheet').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
@@ -1017,6 +1065,7 @@ $('#sheet').addEventListener('click',async e=>{
     case 'tare':await api('/api/tare'+dq(),{});toast('Tara gesetzt');break;
     case 'edit':openForm({...s},false,false);break;
     case 'label':openLabel(s.id);break;
+    case 'lpsave':{await api('/api/settings',{labelDevice:$('#lpDev').value});$('#lpSt').textContent='Prüfe …';const r=await api('/api/labels/printer');$('#lpSt').textContent=(r.ok?'✓ ':'✗ ')+r.msg;break}
     case 'labprint':printLabel(s.id);break;
     case 'dup':{const c={...JSON.parse(JSON.stringify(s)),id:uid(),remaining:s.net,nfc:'',log:[]};logEntry(c,c.net,'neu');await save(c);openDetail(c.id);toast('Neue volle Spule angelegt');break}
     case 'scalebook':{const r=await api('/api/book'+dq(),{id:s.id});toast(r.msg);break}

@@ -245,6 +245,7 @@
                     sum: {out: sum(e => e.d < 0), in: sum(e => e.d > 0), printed: sum(e => e.k === 'druck')},
                     all: D.events.length, oldest: D.events.length ? D.events[0].t : null, bytes: 49152 + D.events.length * 180, maxBytes: 100 * 1024 ** 3, pruned: 0});
         }
+        case '/api/labels/printer': return J({ok: true, found: true, device: '/dev/usb/lp0', msg: 'Bereit – eingelegt: 62 mm Einzeletiketten, 29 mm lang (Demo)', mediaWidth: 62, mediaLength: 29, roll: '62 mm Einzeletiketten'});
         case '/api/scale': return J(scaleStatus());
         case '/api/printers': return J(D.printers);
         case '/api/jobs': return J(D.jobs.slice(0, 50));
@@ -264,6 +265,7 @@
       case '/api/settings': if (typeof b.autoBook === 'boolean') D.auto = b.autoBook; if (b.minDelta != null) D.minDelta = +b.minDelta; return J({});
       case '/api/book': { const [ok, m] = book(b.id || sc.spool, false); say(m); return ok ? J({msg: m}) : E(m); }
       case '/api/tare': say('Tara gesetzt'); return J({});
+      case '/api/labels/print': return J({ok: true, copies: b.copies || 1});
       case '/api/calibrate': say('Kalibriert'); return J({});
       case '/api/nfc/assign': { if (!sc.uid) return E('Kein Tag auf dem Leser'); const s = get(b.id); if (!s) return E('Spule nicht gefunden', 404);
         D.spools.forEach(o => { if (o.nfc === sc.uid) o.nfc = ''; }); s.nfc = sc.uid; sc.spool = s.id; sc.booked = false; changed(); say('Tag zugewiesen'); return J({}); }

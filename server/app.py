@@ -30,7 +30,7 @@ from urllib.parse import parse_qs, urlparse
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-VERSION = "1.8.0"
+VERSION = "1.9.0"
 import maintenance  # noqa: E402
 from maintenance import MaintError  # noqa: E402
 
@@ -38,6 +38,7 @@ maintenance.bootstrap(__file__, VERSION)   # startet ein installiertes, neueres 
 from importers import ImportFormatError, detect_and_convert  # noqa: E402
 import printers  # noqa: E402
 import ofd  # noqa: E402
+import labelprint  # noqa: E402
 from colors import color_label  # noqa: E402
 from events import EventLog  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
@@ -522,11 +523,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, updater.check())
             if path == "/api/devices/token":
                 return self.send(200, {"token": DEVICE_TOKEN})
+            if path == "/api/labels/printer":
+                dev_path = label_device()
+                return self.send(200, dict(labelprint.status(dev_path), device=dev_path, labels=labelprint.label_info()))
             if path == "/api/settings":
                 devs = device_list()
                 return self.send(200, {"autoBook": setting("autoBook", True), "minDelta": setting("minDelta", 2),
                                        "spools": len(all_spools()), "devices": devs, "token": bool(DEVICE_TOKEN),
-                                       "tarePresets": tare_presets(),
+                                       "tarePresets": tare_presets(), "labelDevice": label_device(),
                                        "password": bool(APP_PASSWORD), "version": VERSION})
             raise ApiError(404, "Nicht gefunden")
 
@@ -679,7 +683,18 @@ class Handler(BaseHTTPRequestHandler):
                 set_setting("minDelta", max(0, min(100, int(num(b["minDelta"], 2)))))
             if "tarePresets" in b:
                 set_setting("tarePresets", tare_presets(b["tarePresets"]))
+            if "labelDevice" in b:
+                v = str(b["labelDevice"] or "").strip() or labelprint.DEFAULT_DEVICE
+                if not re.fullmatch(r"/dev/[\w./-]{1,60}", v) or ".." in v:
+                    raise ApiError(400, "Gerätepfad muss mit /dev/ beginnen, z. B. /dev/usb/lp0")
+                set_setting("labelDevice", v)
             return self.send(200, {})
+        if path == "/api/labels/print":
+            try:
+                return self.send(200, labelprint.print_label(label_device(), str(b.get("label", "")), b.get("data"),
+                                                             b.get("w"), b.get("h"), b.get("copies", 1), b.get("length")))
+            except (labelprint.LabelError, ValueError, TypeError) as e:
+                raise ApiError(400, str(e))
 
         # Befehle an eine Waage
         d, _ = pick_device(dev)
@@ -936,6 +951,10 @@ def ofd_auto():
 
 
 DEFAULT_TARES = [{"name": "Bambu Lab Mehrwegspule (Refill)", "g": 250}, {"name": "Sunlu Mehrwegspule (Refill)", "g": 200}]
+
+
+def label_device():
+    return os.environ.get("LABEL_DEVICE") or setting("labelDevice", labelprint.DEFAULT_DEVICE)
 
 
 def tare_presets(v=None):
