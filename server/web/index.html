@@ -647,6 +647,7 @@ $('#setBtn').addEventListener('click',async()=>{
    <label>Mindeständerung zum Buchen (g)<input class="f" type="number" name="minDelta" min="0" max="100" value="${esc(s.minDelta)}"></label>
   </div><div class="btns" style="margin-bottom:22px"><button class="btn pri">Speichern</button></div></form>
   <h3>Waagen</h3><div class="mbox" id="scBox">${scalesHtml(s)}</div>
+  <h3>Bestellungen per E-Mail</h3><div class="mbox" id="mailBox">${mailBox(s.mail||{})}</div>
   <h3>Etikettendrucker</h3><div class="mbox" id="lpBox">
    <div class="grid2"><label class="full">Brother QL-800 hängt an<select class="f" id="lpMode"><option value="bridge" ${s.labelMode!=='nas'?'selected':''}>meinem PC (Druck-Brücke)</option><option value="nas" ${s.labelMode==='nas'?'selected':''}>dem NAS (USB)</option></select></label></div>
    <div id="lpBridge" ${s.labelMode==='nas'?'hidden':''}>
@@ -1080,6 +1081,11 @@ $('#sheet').addEventListener('click',async e=>{
     case 'tare':await api('/api/tare'+dq(),{});toast('Tara gesetzt');break;
     case 'edit':openForm({...s},false,false);break;
     case 'label':openLabel(s.id);break;
+    case 'mailsave':case 'mailcheck':{const m={host:$('#mHost').value,port:$('#mPort').value,user:$('#mUser').value,folder:$('#mFolder').value,since:$('#mSince').value,auto:$('#mAuto').checked};if($('#mPw').value)m.password=$('#mPw').value;
+      await api('/api/settings',{mail:m});$('#mPw').value='';$('#mPw').placeholder='gespeichert – leer lassen = unverändert';
+      if(a.dataset.a==='mailsave'){toast('Postfach gespeichert');break}
+      $('#mailSt').classList.remove('bad');$('#mailSt').textContent='Rufe Mails ab …';
+      try{const r=await api('/api/mail/check',{});$('#mailSt').textContent=r.msg;if(r.added&&r.added.length)load()}catch(e){$('#mailSt').classList.add('bad');$('#mailSt').textContent=e.message}break}
     case 'lpzip':{const v=$('#lpSrv').value.trim();if(!/^https?:\/\/\S+$/.test(v))return toast('Bitte die Adresse eintragen, z. B. http://192.168.178.92:8077');const a2=document.createElement('a');a2.href='/api/labels/bridge.zip?server='+encodeURIComponent(v.replace(/\/+$/,''));a2.download='Filamentor-Druckbruecke.zip';document.body.appendChild(a2);a2.click();a2.remove();break}
     case 'lpsave':{await api('/api/settings',{labelMode:$('#lpMode').value,labelDevice:$('#lpDev').value});$('#lpSt').textContent='Prüfe …';const r=await api('/api/labels/printer');$('#lpSt').textContent=(r.ok?'✓ ':'✗ ')+r.msg;break}
     case 'labprint':printLabel(s.id);break;
@@ -1398,6 +1404,17 @@ document.addEventListener('input',e=>{
   if(e.target.matches&&e.target.matches('#fEdit [name=tare]')){$('#fEdit [name=tareSrc]').value='manual';if($('#tarePre'))$('#tarePre').value=''}
 });
 function tareRows(l){return l.map((p,i)=>`<div class="tRow"><input class="f" data-tn="${i}" value="${esc(p.name)}" aria-label="Name" placeholder="z. B. Eigene Mehrwegspule"><input class="f" data-tg="${i}" type="number" min="0" step="1" value="${p.g}" aria-label="Gewicht in g"><span class="tU">g</span><button class="btn sm" data-t="weigh" data-i="${i}" title="Leere Spule auf die Waage legen">Wiegen</button><button class="btn sm ghost" data-t="del" data-i="${i}" aria-label="Entfernen">×</button></div>`).join('')}
+function mailBox(m){const L=m.last||{};
+  return `<p class="note" style="margin-top:0">Bambu-Lab-Bestellbestätigungen aus deinem Postfach übernehmen: jede bestellte Spule wird angelegt (Lagerort „Bestellt“), bei der Zustellmail ist sie eingetroffen. Bei Gmail ein <b>App-Passwort</b> verwenden (Google-Konto → Sicherheit → App-Passwörter).</p>
+   <div class="grid2"><label>Mailserver<input class="f" id="mHost" value="${esc(m.host||'imap.gmail.com')}" spellcheck="false"></label>
+   <label>Port<input class="f" id="mPort" type="number" value="${esc(m.port||993)}"></label>
+   <label class="full">E-Mail-Adresse<input class="f" id="mUser" type="email" autocomplete="off" value="${esc(m.user||'')}" spellcheck="false"></label>
+   <label class="full">App-Passwort<input class="f" id="mPw" type="password" autocomplete="new-password" placeholder="${m.passwordSet?'gespeichert – leer lassen = unverändert':'16 Zeichen von Google'}"></label>
+   <label>Ordner<input class="f" id="mFolder" value="${esc(m.folder||'INBOX')}" spellcheck="false"></label>
+   <label>Bestellungen ab<input class="f" id="mSince" type="date" value="${esc(m.since||'')}"></label>
+   <label class="chk"><input type="checkbox" id="mAuto" ${m.auto!==false?'checked':''}> alle 15 Minuten prüfen</label></div>
+   <div class="btns"><button class="btn" type="button" data-a="mailsave">Speichern</button><button class="btn pri" type="button" data-a="mailcheck">Jetzt abrufen</button></div>
+   <p class="note${L.ok===false?' bad':''}" id="mailSt">${L.t?`Zuletzt ${esc(new Date(L.t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))}: ${esc(L.msg||'')}`:''}</p>`}
 function tareBox(l){return `<p class="note" style="margin-top:0">Für Refills auf eigener Mehrwegspule. Im Menü „Neue Spule“ wählbar; Leerspulen aus dieser Liste überschreibt der Katalog-Abgleich nie. Die Werte sind Schätzwerte – am besten die leere Spule einmal mit „Wiegen“ übernehmen.</p>
   <div id="tRows">${tareRows(l)}</div><div class="btns"><button class="btn sm" data-t="add">+ Leerspule</button><button class="btn sm pri" data-t="save">Speichern</button></div>`}
 function tareRead(){return [...document.querySelectorAll('[data-tn]')].map(x=>({name:x.value,g:num(document.querySelector(`[data-tg="${x.dataset.tn}"]`).value,0)}))}

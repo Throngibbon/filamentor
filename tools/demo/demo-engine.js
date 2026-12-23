@@ -266,6 +266,7 @@
       case '/api/book': { const [ok, m] = book(b.id || sc.spool, false); say(m); return ok ? J({msg: m}) : E(m); }
       case '/api/tare': say('Tara gesetzt'); return J({});
       case '/api/labels/print': return J({ok: true, copies: b.copies || 1});
+      case '/api/mail/check': return J({ok: true, added: [], msg: 'Demo: keine echte Verbindung zum Postfach'});
       case '/api/calibrate': say('Kalibriert'); return J({});
       case '/api/nfc/assign': { if (!sc.uid) return E('Kein Tag auf dem Leser'); const s = get(b.id); if (!s) return E('Spule nicht gefunden', 404);
         D.spools.forEach(o => { if (o.nfc === sc.uid) o.nfc = ''; }); s.nfc = sc.uid; sc.spool = s.id; sc.booked = false; changed(); say('Tag zugewiesen'); return J({}); }

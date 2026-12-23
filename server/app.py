@@ -17,6 +17,9 @@ import csv
 import io
 import tempfile
 import hmac
+import imaplib
+import socket
+import ssl
 import json
 import os
 import re
@@ -30,7 +33,7 @@ from urllib.parse import parse_qs, urlparse
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-VERSION = "1.9.1"
+VERSION = "1.10.0"
 import maintenance  # noqa: E402
 from maintenance import MaintError  # noqa: E402
 
@@ -39,6 +42,7 @@ from importers import ImportFormatError, detect_and_convert  # noqa: E402
 import printers  # noqa: E402
 import ofd  # noqa: E402
 import labelprint  # noqa: E402
+import mailorders  # noqa: E402
 from colors import color_label  # noqa: E402
 from events import EventLog  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
@@ -549,7 +553,7 @@ class Handler(BaseHTTPRequestHandler):
                 devs = device_list()
                 return self.send(200, {"autoBook": setting("autoBook", True), "minDelta": setting("minDelta", 2),
                                        "spools": len(all_spools()), "devices": devs, "token": bool(DEVICE_TOKEN),
-                                       "tarePresets": tare_presets(), "labelDevice": label_device(), "labelMode": label_mode(),
+                                       "tarePresets": tare_presets(), "labelDevice": label_device(), "labelMode": label_mode(), "mail": mail_cfg(public=True),
                                        "password": bool(APP_PASSWORD), "version": VERSION})
             raise ApiError(404, "Nicht gefunden")
 
@@ -702,6 +706,8 @@ class Handler(BaseHTTPRequestHandler):
                 set_setting("minDelta", max(0, min(100, int(num(b["minDelta"], 2)))))
             if "tarePresets" in b:
                 set_setting("tarePresets", tare_presets(b["tarePresets"]))
+            if isinstance(b.get("mail"), dict):
+                set_mail_cfg(b["mail"])
             if b.get("labelMode") in ("bridge", "nas"):
                 set_setting("labelMode", b["labelMode"])
             if "labelDevice" in b:
@@ -710,6 +716,11 @@ class Handler(BaseHTTPRequestHandler):
                     raise ApiError(400, "Gerätepfad muss mit /dev/ beginnen, z. B. /dev/usb/lp0")
                 set_setting("labelDevice", v)
             return self.send(200, {})
+        if path == "/api/mail/check":
+            try:
+                return self.send(200, mail_check())
+            except (OSError, ValueError, imaplib.IMAP4.error, ssl.SSLError) as e:
+                raise ApiError(400, mail_error(e))
         if path == "/api/labels/print":
             try:
                 if label_mode() == "bridge":
@@ -977,6 +988,125 @@ def ofd_auto():
 DEFAULT_TARES = [{"name": "Bambu Lab Mehrwegspule (Refill)", "g": 250}, {"name": "Sunlu Mehrwegspule (Refill)", "g": 200}]
 
 
+
+# ---------- Bestellungen per E-Mail (Bambu Lab) ----------
+MAIL_DEFAULT = {"host": "imap.gmail.com", "port": 993, "user": "", "password": "", "folder": "INBOX", "auto": True, "since": ""}
+mail_lock = threading.Lock()
+
+
+def mail_cfg(public=False):
+    c = dict(MAIL_DEFAULT, **(setting("mail", {}) or {}))
+    if public:
+        c["passwordSet"] = bool(c.pop("password", ""))
+        c["last"] = setting("mailLast", {})
+    return c
+
+
+def set_mail_cfg(v):
+    c = mail_cfg()
+    for k in ("host", "user", "folder"):
+        if k in v:
+            c[k] = str(v[k] or "").strip()[:200]
+    if "port" in v:
+        c["port"] = int(num(v["port"], 993)) or 993
+    if "auto" in v:
+        c["auto"] = bool(v["auto"])
+    if "since" in v:
+        c["since"] = str(v["since"] or "")[:10] if re.fullmatch(r"(\d{4}-\d{2}-\d{2})?", str(v["since"] or "")) else c.get("since", "")
+    if not c.get("since"):    # beim Einrichten: nur Bestellungen der letzten 14 Tage, ältere stehen meist schon im Bestand
+        c["since"] = time.strftime("%Y-%m-%d", time.localtime(time.time() - 14 * 86400))
+    if v.get("password"):
+        c["password"] = str(v["password"]).replace(" ", "")[:200]   # Google zeigt App-Passwörter mit Leerzeichen an
+    if v.get("clearPassword"):
+        c["password"] = ""
+    set_setting("mail", c)
+
+
+def mail_error(e):
+    t = str(e)
+    if "AUTHENTICATIONFAILED" in t.upper() or "Invalid credentials" in t or "authentication failed" in t.lower():
+        return "Anmeldung am Postfach fehlgeschlagen – bei Gmail ein App-Passwort verwenden (Google-Konto → Sicherheit → App-Passwörter)"
+    if isinstance(e, (socket.gaierror, TimeoutError, ConnectionError)):
+        return f"Mailserver nicht erreichbar: {t}"
+    return t or e.__class__.__name__
+
+
+def mail_apply(found):
+    """Legt Spulen aus Bestellbestätigungen an und aktualisiert Zustellung/Storno. Gibt eine Zusammenfassung zurück."""
+    orders = setting("mailOrders", {}) or {}
+    presets = tare_presets()
+    tare = presets[0]["g"] if presets else 250
+    res = {"added": [], "delivered": [], "cancelled": []}
+    since = mail_cfg().get("since", "")
+    # Bestätigungen zuerst (älteste zuerst), dann Zustellungen/Stornos
+    found = sorted(found, key=lambda o: (o["kind"] != "confirm", str(o.get("date") or "")))
+    for o in found:
+        if not o["order"]:
+            continue
+        d = o.get("date")
+        day = d.strftime("%Y-%m-%d") if hasattr(d, "strftime") else str(d or "")[:10]
+        if o["kind"] == "confirm" and since and day and day < since:
+            res["older"] = res.get("older", 0) + 1
+            continue
+        if o["kind"] == "confirm" and o["order"] not in orders and o["items"]:
+            n = 0
+            for sp in mailorders.spools_from(o, tare, 250):
+                s = sanitize(sp)
+                put_spool(s, ev={"k": "neu", "src": "Bestellung", "ref": o["order"], "note": f"Bambu Lab Bestellung {o['order']}"})
+                n += 1
+            orders[o["order"]] = {"date": str(o.get("date") or "")[:19], "spools": n}
+            res["added"].append({"order": o["order"], "spools": n})
+        elif o["kind"] in ("delivered", "cancelled"):
+            loc = "" if o["kind"] == "delivered" else "Storniert"
+            n = 0
+            for s in all_spools():
+                if s.get("order") == o["order"] and s.get("location") == "Bestellt":
+                    s["location"] = loc
+                    put_spool(s)
+                    n += 1
+            if n:
+                res[o["kind"]].append({"order": o["order"], "spools": n})
+    set_setting("mailOrders", orders)
+    return res
+
+
+def mail_check():
+    with mail_lock:
+        cfg = mail_cfg()
+        seen = set(setting("mailSeen", []) or [])
+        try:
+            found, new = mailorders.fetch(cfg, 120, seen)
+        except Exception as e:
+            set_setting("mailLast", {"t": now_ms(), "ok": False, "msg": mail_error(e)})
+            raise
+        res = mail_apply(found)
+        set_setting("mailSeen", (list(seen) + new)[-2000:])
+        parts = []
+        if res["added"]:
+            parts.append(", ".join(f"{a['order']}: {a['spools']} Spulen angelegt" for a in res["added"]))
+        if res["delivered"]:
+            parts.append(", ".join(f"{a['order']}: {a['spools']} eingetroffen" for a in res["delivered"]))
+        if res["cancelled"]:
+            parts.append(", ".join(f"{a['order']}: {a['spools']} storniert" for a in res["cancelled"]))
+        msg = "; ".join(parts) or f"Keine neuen Bestellungen ({len(found)} Bambu-Lab-Mails geprüft"
+        if not parts:
+            msg += f", {res['older']} ältere vor dem {cfg.get('since')} übersprungen)" if res.get("older") else ")"
+        set_setting("mailLast", {"t": now_ms(), "ok": True, "msg": msg})
+        return dict(res, ok=True, msg=msg, checked=len(found))
+
+
+def mail_auto():
+    time.sleep(90)
+    while True:
+        try:
+            c = mail_cfg()
+            if c.get("auto") and c.get("user") and c.get("password"):
+                mail_check()
+        except Exception as e:  # noqa: BLE001
+            print("Bestellungen per E-Mail:", mail_error(e), flush=True)
+        time.sleep(900)
+
+
 def label_mode():
     return setting("labelMode", "bridge")
 
@@ -997,6 +1127,7 @@ if __name__ == "__main__":
     hub.start_all()
     backups.start()
     threading.Thread(target=ofd_auto, daemon=True, name="ofd").start()
+    threading.Thread(target=mail_auto, daemon=True, name="mail").start()
     srv = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     maintenance.started_ok(DATA_DIR)
     print(f"Filamentor {VERSION} läuft auf Port {PORT} – Daten in {DATA_DIR}"

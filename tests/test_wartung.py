@@ -61,7 +61,7 @@ def wait_version(v, t=40):
         time.sleep(0.5)
     return False
 try:
-    check(wait_version("1.9.1"), "Server startet (1.9.1)")
+    check(wait_version("1.10.0"), "Server startet (1.10.0)")
     print("== Backups")
     for i, (sid, name) in enumerate((("s1", "Schwarz"), ("s2", "Orange"))):
         req("/api/spools", {"id": sid, "brand": "Test", "material": "PLA", "colorName": name, "net": 1000, "tare": 200, "remaining": 900 - i * 100, "price": "20"})
@@ -110,7 +110,7 @@ try:
     c, _ = req(cmd["url"], token="falsch", auth=False); check(c == 401, "ohne richtigen Token kein Download")
 
     print("== App-Update")
-    c, i = req("/api/update"); check(i["version"] == "1.9.1" and i["online"], "Update-Quelle eingerichtet")
+    c, i = req("/api/update"); check(i["version"] == "1.10.0" and i["online"], "Update-Quelle eingerichtet")
     make_update("9.9.3")
     c, r = req("/api/update/check"); check(r.get("available") and r["latest"] == "9.9.3", f"neue Version gefunden: {r}")
     c, r = req("/api/update/install", {}); check(c == 200 and r["installed"] == "9.9.3", f"Update installiert: {r}")
@@ -127,12 +127,12 @@ try:
     print("== Rückfall bei kaputtem Update")
     z = make_update("9.9.5", crash=True, name="upload.zip")
     c, r = req("/api/update/upload", raw=z, ctype="application/zip"); check(c == 200, "fehlerhaftes Update installiert (startet nicht)")
-    check(wait_version("1.9.1", 60), "nach gescheitertem Start läuft automatisch wieder die Version aus dem Projektordner")
+    check(wait_version("1.10.0", 60), "nach gescheitertem Start läuft automatisch wieder die Version aus dem Projektordner")
     check(any(f.startswith("app-fehlgeschlagen") for f in os.listdir(D)), "kaputtes Update beiseitegelegt")
     c, i = req("/api/update"); check(i.get("failed", "").startswith("app-fehlgeschlagen"), "Hinweis in der Oberfläche")
     print("== Zurück zur Originalversion")
     make_update("9.9.6"); req("/api/update/install", {}); check(wait_version("9.9.6"), "Update 9.9.6 läuft")
-    c, r = req("/api/update/reset", {}); check(c == 200 and wait_version("1.9.1"), "Zurücksetzen auf die Version aus dem Projektordner")
+    c, r = req("/api/update/reset", {}); check(c == 200 and wait_version("1.10.0"), "Zurücksetzen auf die Version aus dem Projektordner")
 finally:
     os.killpg(wrapper.pid, 9)
     log.close()
