@@ -30,7 +30,7 @@ from urllib.parse import parse_qs, urlparse
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-VERSION = "1.9.0"
+VERSION = "1.9.1"
 import maintenance  # noqa: E402
 from maintenance import MaintError  # noqa: E402
 
@@ -434,6 +434,14 @@ class Handler(BaseHTTPRequestHandler):
             if not self.authorized_device():
                 raise ApiError(401, "Falscher Geräte-Token")
             return self.send(200, handle_report(self.body(), self.client_address[0]))
+        if path in ("/api/labels/next", "/api/labels/done") and method == "POST":   # Druck-Brücke am PC
+            if not self.authorized_device():
+                raise ApiError(401, "Falscher Geräte-Token")
+            b = self.body()
+            if path == "/api/labels/next":
+                j = labelprint.bridge.next(b)
+                return self.send(200, j or {"id": None})
+            return self.send(200, {"ok": labelprint.bridge.done(str(b.get("id", "")), bool(b.get("ok")), b.get("msg", ""))})
         if path == "/api/firmware/waage.bin" and method == "GET":
             if not (self.authorized_device() if DEVICE_TOKEN else True) and not (APP_PASSWORD and self.authorized_user()):
                 raise ApiError(401, "Falscher Geräte-Token")
@@ -524,13 +532,24 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/devices/token":
                 return self.send(200, {"token": DEVICE_TOKEN})
             if path == "/api/labels/printer":
+                if label_mode() == "bridge":
+                    return self.send(200, dict(labelprint.bridge.status(), mode="bridge", labels=labelprint.label_info()))
                 dev_path = label_device()
-                return self.send(200, dict(labelprint.status(dev_path), device=dev_path, labels=labelprint.label_info()))
+                return self.send(200, dict(labelprint.status(dev_path), mode="nas", device=dev_path, labels=labelprint.label_info()))
+            if path == "/api/labels/bridge.zip":
+                srv = (qs.get("server") or [""])[0].strip() or f"http://{self.headers.get('Host', '')}"
+                if not re.fullmatch(r"https?://[\w.\-:\[\]]{1,120}", srv):
+                    raise ApiError(400, "Server-Adresse ungültig")
+                data = labelprint.bridge_zip(srv, DEVICE_TOKEN, (qs.get("printer") or [""])[0][:80])
+                return self.send(200, data, "application/zip",
+                                 {"Content-Disposition": 'attachment; filename="Filamentor-Druckbruecke.zip"'})
+            if path == "/api/labels/job":
+                return self.send(200, labelprint.bridge.job((qs.get("id") or [""])[0]))
             if path == "/api/settings":
                 devs = device_list()
                 return self.send(200, {"autoBook": setting("autoBook", True), "minDelta": setting("minDelta", 2),
                                        "spools": len(all_spools()), "devices": devs, "token": bool(DEVICE_TOKEN),
-                                       "tarePresets": tare_presets(), "labelDevice": label_device(),
+                                       "tarePresets": tare_presets(), "labelDevice": label_device(), "labelMode": label_mode(),
                                        "password": bool(APP_PASSWORD), "version": VERSION})
             raise ApiError(404, "Nicht gefunden")
 
@@ -683,6 +702,8 @@ class Handler(BaseHTTPRequestHandler):
                 set_setting("minDelta", max(0, min(100, int(num(b["minDelta"], 2)))))
             if "tarePresets" in b:
                 set_setting("tarePresets", tare_presets(b["tarePresets"]))
+            if b.get("labelMode") in ("bridge", "nas"):
+                set_setting("labelMode", b["labelMode"])
             if "labelDevice" in b:
                 v = str(b["labelDevice"] or "").strip() or labelprint.DEFAULT_DEVICE
                 if not re.fullmatch(r"/dev/[\w./-]{1,60}", v) or ".." in v:
@@ -691,6 +712,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, {})
         if path == "/api/labels/print":
             try:
+                if label_mode() == "bridge":
+                    return self.send(200, labelprint.bridge.submit(str(b.get("label", "")), b.get("data"), b.get("w"), b.get("h"),
+                                                                   b.get("copies", 1), b.get("length")))
                 return self.send(200, labelprint.print_label(label_device(), str(b.get("label", "")), b.get("data"),
                                                              b.get("w"), b.get("h"), b.get("copies", 1), b.get("length")))
             except (labelprint.LabelError, ValueError, TypeError) as e:
@@ -951,6 +975,10 @@ def ofd_auto():
 
 
 DEFAULT_TARES = [{"name": "Bambu Lab Mehrwegspule (Refill)", "g": 250}, {"name": "Sunlu Mehrwegspule (Refill)", "g": 200}]
+
+
+def label_mode():
+    return setting("labelMode", "bridge")
 
 
 def label_device():

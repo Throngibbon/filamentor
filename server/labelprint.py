@@ -175,3 +175,120 @@ def print_label(device, label_id, data_b64, pw, ph, copies=1, length_mm=None):
         finally:
             os.close(fd)
     return {"ok": True, "bytes": len(job), "copies": max(1, min(50, int(copies or 1)))}
+
+
+# ------------------------------------------------------------------ Druck-Brücke (Drucker am PC)
+# Der PC holt fertige Druckaufträge beim NAS ab (Programm tools/druckbruecke/filamentor-druckbruecke.ps1)
+# und schickt sie unverändert an den Brother-Treiber (RAW). So geht der Druck von jedem Gerät aus.
+import time as _time
+import uuid as _uuid
+
+BRIDGE_PICKUP_S = 45                   # so lange wartet ein Auftrag auf die Abholung
+BRIDGE_ONLINE_S = 15                   # Brücke gilt als verbunden, wenn sie sich zuletzt vor so vielen Sekunden gemeldet hat
+
+
+class Bridge:
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.jobs = {}                 # id → Auftrag
+        self.seen = 0.0
+        self.info = {}
+
+    def _expire(self):
+        now = _time.time()
+        for j in self.jobs.values():
+            if j["state"] == "wait" and now - j["created"] > BRIDGE_PICKUP_S:
+                j.update(state="error", msg="Druck-Brücke hat den Auftrag nicht abgeholt – läuft das Programm auf dem PC?", data=None)
+        for k in [k for k, j in self.jobs.items() if now - j["created"] > 600]:
+            del self.jobs[k]
+
+    def submit(self, label_id, data_b64, pw, ph, copies=1, length_mm=None):
+        bits = base64.b64decode(data_b64 or "", validate=False)
+        job = build_job(label_id, bits, int(pw), int(ph), copies, length_mm)
+        jid = _uuid.uuid4().hex[:12]
+        with self.lock:
+            self._expire()
+            if sum(1 for j in self.jobs.values() if j["state"] == "wait") >= 20:
+                raise LabelError("Zu viele Aufträge in der Warteschlange")
+            self.jobs[jid] = {"id": jid, "state": "wait", "msg": "", "created": _time.time(), "data": job,
+                              "label": label_id, "copies": max(1, min(50, int(copies or 1)))}
+        return {"queued": jid, "online": self.online()}
+
+    def next(self, info=None):
+        with self.lock:
+            self.seen = _time.time()
+            if info:
+                self.info = {k: str(v)[:80] for k, v in info.items() if k in ("pc", "printer", "version")}
+            self._expire()
+            for j in sorted(self.jobs.values(), key=lambda j: j["created"]):
+                if j["state"] == "wait":
+                    j["state"] = "printing"
+                    return {"id": j["id"], "label": j["label"], "copies": j["copies"],
+                            "data": base64.b64encode(j["data"]).decode()}
+        return None
+
+    def done(self, jid, ok, msg=""):
+        with self.lock:
+            j = self.jobs.get(jid)
+            if not j:
+                return False
+            j.update(state="done" if ok else "error", msg=str(msg or "")[:300], data=None)
+            return True
+
+    def job(self, jid):
+        with self.lock:
+            self._expire()
+            j = self.jobs.get(jid)
+            return {k: j[k] for k in ("id", "state", "msg")} if j else {"id": jid, "state": "error", "msg": "Auftrag unbekannt"}
+
+    def online(self):
+        return _time.time() - self.seen < BRIDGE_ONLINE_S
+
+    def status(self):
+        on = self.online()
+        ago = int(_time.time() - self.seen) if self.seen else None
+        if on:
+            msg = f"Druck-Brücke verbunden – {self.info.get('printer') or 'Drucker'} am PC {self.info.get('pc') or ''}".strip()
+        elif self.seen:
+            msg = f"Druck-Brücke zuletzt vor {ago} s gemeldet – Programm auf dem PC starten"
+        else:
+            msg = "Druck-Brücke noch nie verbunden – Programm auf dem PC einrichten (Einstellungen → Etikettendrucker)"
+        return {"ok": on, "found": on, "bridge": True, "msg": msg, **self.info}
+
+
+bridge = Bridge()
+
+
+def bridge_zip(server, token, printer=""):
+    """Fertig eingerichtetes Paket der Druck-Brücke für Windows (Adresse und Token schon eingetragen)."""
+    import io
+    import zipfile
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "web", "druckbruecke.ps1"), encoding="utf-8-sig") as f:
+        ps = f.read()
+    q = lambda v: str(v or "").replace("'", "''")
+    ps = ps.replace("%%SERVER%%", q(server)).replace("%%TOKEN%%", q(token)).replace("%%PRINTER%%", q(printer))
+    start = ('@echo off\r\ntitle Filamentor Druck-Bruecke\r\n'
+             'powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0filamentor-druckbruecke.ps1"\r\npause\r\n')
+    auto = ('@echo off\r\nrem Legt eine Verknuepfung in den Autostart: die Druck-Bruecke startet dann unsichtbar mit Windows.\r\n'
+            'powershell -NoProfile -ExecutionPolicy Bypass -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut('
+            '[Environment]::GetFolderPath(\'Startup\')+\'\\Filamentor Druck-Bruecke.lnk\');'
+            '$s.TargetPath=\'powershell.exe\';'
+            '$s.Arguments=\'-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \\\"%~dp0filamentor-druckbruecke.ps1\\\"\';'
+            '$s.WorkingDirectory=\'%~dp0\';$s.Save()"\r\n'
+            'echo Autostart eingerichtet. Die Druck-Bruecke startet ab jetzt mit Windows.\r\npause\r\n')
+    readme = ("Filamentor Druck-Bruecke (Windows)\r\n\r\n"
+              "1. Ordner an einen festen Platz kopieren, z. B. Dokumente\\Filamentor-Druckbruecke.\r\n"
+              "2. Brother-Treiber fuer den QL-800 installieren (brother.de) und den Drucker per USB anschliessen.\r\n"
+              "   Am Drucker \"Editor Lite\" ausschalten (Taste halten, bis die gruene LED aus ist).\r\n"
+              "3. Start.bat doppelklicken. Im Fenster muss \"Mit Filamentor verbunden\" stehen.\r\n"
+              "4. Optional: \"Autostart einrichten.bat\" - dann laeuft die Bruecke unsichtbar mit Windows.\r\n\r\n"
+              "Server und Token stehen oben in filamentor-druckbruecke.ps1 und koennen dort geaendert werden.\r\n")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        d = "Filamentor-Druckbruecke/"
+        z.writestr(d + "filamentor-druckbruecke.ps1", "\ufeff" + ps)
+        z.writestr(d + "Start.bat", start)
+        z.writestr(d + "Autostart einrichten.bat", auto)
+        z.writestr(d + "LIESMICH.txt", readme)
+    return buf.getvalue()

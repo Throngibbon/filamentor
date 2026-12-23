@@ -119,7 +119,8 @@ Weg wie Fluidd). Einen API-Schlüssel braucht es nur, wenn am Drucker eine Anmel
 
 In jeder Spule: **Etikett drucken**. Auf dem Etikett stehen Hersteller, Material, Farbe (mit Farbfeld), Düsen- und Betttemperatur und ein QR-Code, der die Spule in der App öffnet.
 
-- **Direkt aus der App:** Den QL-800 per USB an den NAS anschließen, am Drucker **„Editor Lite“ ausschalten** (Taste gedrückt halten, bis die grüne LED aus ist) und in der `docker-compose.yml` die Zeilen `devices: - /dev/usb/lp0:/dev/usb/lp0` aktivieren. Danach in der App unter Einstellungen → Etikettendrucker „Speichern & prüfen“.
+- **Drucker am Windows-PC (Druck-Brücke):** Einstellungen → Etikettendrucker → „meinem PC (Druck-Brücke)“ → **Druck-Brücke herunterladen**. ZIP auf dem PC entpacken, `Start.bat` starten (Adresse und Geräte-Token sind schon eingetragen), optional `Autostart einrichten.bat`. Das Programm holt die Etiketten beim NAS ab und schickt sie unverändert (RAW) an den Brother-Treiber – Druck von jedem Gerät aus, solange der PC an ist. Kein Python nötig, nur Windows PowerShell.
+- **Drucker am NAS (USB):** Den QL-800 per USB an den NAS anschließen, am Drucker **„Editor Lite“ ausschalten** (Taste gedrückt halten, bis die grüne LED aus ist) und in der `docker-compose.yml` die Zeilen `devices: - /dev/usb/lp0:/dev/usb/lp0` aktivieren. Danach in der App unter Einstellungen → Etikettendrucker „Speichern & prüfen“.
 - Die App erkennt die eingelegte Rolle und wählt das passende Etikett. Unterstützt: DK-11209 (62 × 29), DK-22205 (62 mm endlos), DK-11202 (62 × 100), DK-11201 (29 × 90), DK-11203 (29 × 42), DK-22210 (29 mm endlos), DK-11204 (17 × 54).
 - **Drehen:** 0°, 90°, 180° oder 270° – schmale Etiketten (29 × 90, 17 × 54) werden standardmäßig um 90° gedreht bedruckt.
 - **Ohne USB am NAS:** „Drucken über → Druckdialog“ nutzt den Brother-Treiber am PC.
