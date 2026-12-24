@@ -33,7 +33,7 @@ from urllib.parse import parse_qs, urlparse
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-VERSION = "1.10.0"
+VERSION = "1.10.1"
 import maintenance  # noqa: E402
 from maintenance import MaintError  # noqa: E402
 
@@ -414,6 +414,8 @@ class Handler(BaseHTTPRequestHandler):
     def authorized_user(self):
         if not APP_PASSWORD:
             return True
+        if session_ok(self.cookie(SESSION_COOKIE)):
+            return True
         h = self.headers.get("Authorization", "")
         if h.startswith("Basic "):
             try:
@@ -422,6 +424,13 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 return False
         return False
+
+    def cookie(self, name):
+        for part in (self.headers.get("Cookie") or "").split(";"):
+            k, _, v = part.strip().partition("=")
+            if k == name:
+                return v
+        return ""
 
     def authorized_device(self):
         return not DEVICE_TOKEN or hmac.compare_digest(self.headers.get("X-Token", ""), DEVICE_TOKEN)
@@ -454,7 +463,27 @@ class Handler(BaseHTTPRequestHandler):
             with open(firmware.bin, "rb") as f:
                 return self.send(200, f.read(), "application/octet-stream",
                                  {"X-Firmware-Version": firmware.meta()["version"], "X-Firmware-MD5": firmware.meta()["md5"]})
+        if path == "/api/login" and method == "POST":
+            b = self.body()
+            ip = self.client_address[0]
+            if not login_allowed(ip):
+                return self.send(429, {"error": "Zu viele Versuche – bitte kurz warten"})
+            if not APP_PASSWORD or hmac.compare_digest(str(b.get("password", "")), APP_PASSWORD):
+                login_fails.pop(ip, None)
+                days = 180 if b.get("keep", True) else 0
+                return self.send(200, {"ok": True}, extra={"Set-Cookie": session_cookie(days)})
+            login_fails.setdefault(ip, []).append(time.time())
+            time.sleep(0.8)
+            return self.send(401, {"error": "Passwort falsch"})
+        if path == "/api/logout" and method == "POST":
+            return self.send(200, {"ok": True}, extra={"Set-Cookie": f"{SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax"})
         if not self.authorized_user():
+            # Browser: sofort die eigene Anmeldeseite (kein Warten auf die Passwort-Abfrage des Browsers)
+            if method == "GET" and not path.startswith("/api/"):
+                with open(os.path.join(HERE, "web", "login.html"), "rb") as f:
+                    return self.send(200, f.read(), "text/html; charset=utf-8")
+            if self.headers.get("X-Filamentor"):
+                return self.send(401, {"error": "Anmeldung nötig"})
             return self.send(401, {"error": "Anmeldung nötig"}, extra={"WWW-Authenticate": 'Basic realm="Filamentor"'})
 
         dev = (qs.get("device") or [""])[0]
@@ -987,6 +1016,41 @@ def ofd_auto():
 
 DEFAULT_TARES = [{"name": "Bambu Lab Mehrwegspule (Refill)", "g": 250}, {"name": "Sunlu Mehrwegspule (Refill)", "g": 200}]
 
+
+
+# ---------- Anmeldung (Sitzungs-Cookie statt Passwort-Abfrage des Browsers) ----------
+SESSION_COOKIE = "filamentor_s"
+login_fails = {}
+
+
+def _session_key():
+    k = setting("sessionKey", "")
+    if not k:
+        k = secrets.token_hex(32)
+        set_setting("sessionKey", k)
+    # Passwort fließt mit ein: wird es in der docker-compose.yml geändert, sind alle alten Anmeldungen ungültig
+    return hmac.new(k.encode(), APP_PASSWORD.encode(), "sha256").digest()
+
+
+def session_cookie(days=180):
+    exp = int(time.time() + (days or 1) * 86400)
+    sig = hmac.new(_session_key(), str(exp).encode(), "sha256").hexdigest()
+    age = f"; Max-Age={days * 86400}" if days else ""
+    return f"{SESSION_COOKIE}={exp}.{sig}; Path=/; HttpOnly; SameSite=Lax{age}"
+
+
+def session_ok(v):
+    try:
+        exp, sig = v.split(".", 1)
+        return int(exp) > time.time() and hmac.compare_digest(sig, hmac.new(_session_key(), exp.encode(), "sha256").hexdigest())
+    except (ValueError, AttributeError):
+        return False
+
+
+def login_allowed(ip):
+    t = time.time()
+    login_fails[ip] = [x for x in login_fails.get(ip, []) if t - x < 300]
+    return len(login_fails[ip]) < 10
 
 
 # ---------- Bestellungen per E-Mail (Bambu Lab) ----------

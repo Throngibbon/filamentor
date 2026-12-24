@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de" data-skin="hud">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#02070d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Filamentor – Anmelden</title>
+<style>
+:root{--bg:#02070d;--ink:#e2f2f3;--mute:#86b3b6;--acc:#008c95;--acc2:#19b5bf;--warn:#ffaa28;--line:rgba(0,140,149,.3);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg)}
+body{min-height:100vh;display:grid;place-items:center;padding:24px;color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+ background:radial-gradient(900px 500px at 20% -10%,rgba(0,120,128,.2),transparent 60%),radial-gradient(circle,rgba(0,140,149,.16) 1px,transparent 1.6px) 0 0/22px 22px,var(--bg)}
+form{max-width:360px;width:100%;border:1px solid var(--line);background:rgba(10,30,32,.75);padding:28px 24px;
+ clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-shadow:inset 0 0 30px rgba(0,140,149,.12)}
+.logo{font:800 20px/1 ui-monospace,Consolas,monospace;letter-spacing:.32em;color:var(--acc2);text-shadow:0 0 12px rgba(0,140,149,.6);margin-bottom:6px}
+.k{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:22px}
+label{display:block;font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+input[type=password]{width:100%;min-height:48px;border:1px solid #00565c;background:#061416;color:var(--ink);padding:10px 12px;font-size:17px;border-radius:2px}
+input:focus{outline:1px solid var(--acc2);box-shadow:0 0 10px rgba(0,140,149,.4)}
+.chk{display:flex;align-items:center;gap:10px;margin:14px 0 18px;font:500 14px system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink)}
+.chk input{width:20px;height:20px;margin:0;accent-color:var(--acc)}
+button{width:100%;min-height:50px;border:1px solid var(--acc2);background:rgba(0,140,149,.22);color:#eaf6f7;font:700 15px ui-monospace,Consolas,monospace;
+ letter-spacing:.14em;text-transform:uppercase;cursor:pointer;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+button:disabled{opacity:.6}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.err{min-height:22px;margin-top:12px;color:var(--warn);font-size:14px}
+</style>
+</head>
+<body>
+<form id="f" autocomplete="on">
+  <div class="logo">FILAMENTOR</div>
+  <div class="k">Zugang // gesichert</div>
+  <input type="text" name="username" value="filamentor" autocomplete="username" hidden>
+  <label for="pw">Passwort</label>
+  <input id="pw" name="password" type="password" autocomplete="current-password" autofocus required>
+  <label class="chk"><input type="checkbox" id="keep" checked> Angemeldet bleiben</label>
+  <button id="b" type="submit">Anmelden</button>
+  <div class="err" id="e" role="alert"></div>
+</form>
+<script>
+document.getElementById('f').addEventListener('submit',async ev=>{
+  ev.preventDefault();const b=document.getElementById('b'),e=document.getElementById('e');b.disabled=true;e.textContent='';
+  try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json','X-Filamentor':'1'},
+      body:JSON.stringify({password:document.getElementById('pw').value,keep:document.getElementById('keep').checked})});
+    if(r.ok){location.reload();return}
+    e.textContent=r.status===429?'Zu viele Versuche – bitte kurz warten':'Passwort falsch';document.getElementById('pw').select()}
+  catch(x){e.textContent='Keine Verbindung zum NAS'}
+  b.disabled=false});
+</script>
+</body>
+</html>
