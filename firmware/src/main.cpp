@@ -7,6 +7,7 @@
 #include <esp_system.h>
 #include <WiFi.h>
 #include <esp_wps.h>
+#include <esp_idf_version.h>
 #include <HTTPClient.h>
 #include <Preferences.h>
 #include <Wire.h>
@@ -408,6 +409,14 @@ void startAp() {
   Serial.printf("Hotspot \"%s\" – Einrichtung unter http://%s/\n", AP_SSID, WiFi.softAPIP().toString().c_str());
 }
 
+static esp_err_t wpsBegin() {
+#if ESP_IDF_VERSION_MAJOR >= 5
+  return esp_wifi_wps_start();
+#else
+  return esp_wifi_wps_start(0);
+#endif
+}
+
 // WPS-Taste: Waage holt sich WLAN-Name und Passwort vom Router (dort innerhalb von 2 Minuten WPS drücken)
 void wpsStart() {
   if (wpsState == 1) return;
@@ -423,7 +432,7 @@ void wpsStart() {
   strcpy(c.factory_info.model_number, "WAAGE");
   strcpy(c.factory_info.model_name, "Filamentor-Waage");
   strcpy(c.factory_info.device_name, "Filamentor");
-  if (esp_wifi_wps_enable(&c) != ESP_OK || esp_wifi_wps_start(0) != ESP_OK) {
+  if (esp_wifi_wps_enable(&c) != ESP_OK || wpsBegin() != ESP_OK) {
     Serial.println("WPS: konnte nicht gestartet werden");
     esp_wifi_wps_disable();
     wpsState = -1; wpsAt = millis();
