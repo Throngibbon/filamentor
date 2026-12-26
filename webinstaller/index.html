@@ -123,7 +123,7 @@ footer{color:var(--mute);font-size:14px;padding:26px 0 50px}
   <h2 id="h-next"><span class="num">3</span>So geht's weiter</h2>
   <ol class="steps" id="steps-waage">
     <li><b>Port auswählen</b><span>Im Fenster des Browsers den ESP32 wählen (meist „CP2102“ oder „USB-SERIAL CH340“). „Gerät löschen“ nur bei der allerersten Installation anhaken – sonst sind WLAN, Token und Kalibrierung weg.</span></li>
-    <li><b>WLAN eingeben</b><span>Nach dem Flashen fragt der Installer nach deinem WLAN (2,4 GHz). Die Waage verbindet sich und speichert es.</span></li>
+    <li><b>WLAN wählen</b><span>Nach dem Flashen zeigt der Installer die gefundenen WLAN-Netze – deins auswählen (2,4 GHz) und das Passwort eingeben. Ohne Passwort geht es per <b>WPS</b>: auf dem Display der Waage „WPS starten“ antippen und dann die WPS-Taste am Router drücken.</span></li>
     <li><b>Einrichtungsseite öffnen</b><span>„Gerät besuchen“ öffnet die Seite der Waage. Dort Server-Adresse des NAS (z. B. <code>http://192.168.1.20:8077</code>) und den Geräte-Token eintragen (in der App unter Einstellungen → Waage einrichten → „Kopieren“).</span></li>
     <li><b>Kalibrieren</b><span>In der Filamentor-App unter „Waage“ tarieren und mit einem bekannten Gewicht kalibrieren – fertig.</span></li>
   </ol>
@@ -141,9 +141,10 @@ footer{color:var(--mute);font-size:14px;padding:26px 0 50px}
   <div class="grid2">
     <div class="card"><h3>Kein Port in der Liste</h3><p>USB-Treiber installieren: <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">CP210x (Silicon Labs)</a> oder <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html" target="_blank" rel="noopener">CH340 (WCH)</a>. Und ein USB-Kabel mit Datenleitungen benutzen – reine Ladekabel gehen nicht.</p></div>
     <div class="card"><h3>Verbindung bricht ab</h3><p>Taste <b>BOOT</b> am ESP32 gedrückt halten, auf „Installieren“ klicken und loslassen, sobald der Fortschritt startet. Serieller Monitor (Arduino/PlatformIO) vorher schließen.</p></div>
+    <div class="card"><h3>WLAN per WPS</h3><p>Steht die Waage im Hotspot, zeigt das Display „WPS starten“. Antippen, dann innerhalb von 2 Minuten am Router WPS drücken (FRITZ!Box: Taste „Connect/WPS“ kurz drücken). Geht auch auf der Einrichtungsseite unter „WLAN per WPS“.</p></div>
     <div class="card"><h3>Update statt Neuinstallation</h3><p>Ist die Waage schon eingerichtet, beim Flashen „Gerät löschen“ <b>nicht</b> anhaken – dann bleiben WLAN, Kalibrierung und Einstellungen erhalten.</p></div>
     <div class="card"><h3>Display bleibt dunkel oder weiß</h3><p>Weiß nach dem Update: meist wurde die Komplettversion installiert – „Filamentor-Waage“ wählen und neu installieren. Sonst Verkabelung prüfen (CS 5, DC 2, RST 4, SCK 18, MOSI 23). Steht das Bild auf dem Kopf, auf der Einrichtungsseite „Display drehen“ wählen.</p></div>
-    <div class="card"><h3>Touch tippt daneben</h3><p>Touch: T_CLK 18, T_DIN 23, T_DO 19, T_CS 13. Auf der Einrichtungsseite „Touch neu einrichten“ wählen oder 6 Sekunden aufs Display drücken und die drei Kreuze antippen.</p></div>
+    <div class="card"><h3>Touch tippt daneben</h3><p>Touch: T_CLK 18, T_DIN 23, T_DO 19, T_CS 13. Auf der Einrichtungsseite „Touch neu einrichten“ wählen und die drei Kreuze antippen. Tippt der Touch von selbst, auf der Einrichtungsseite „Touch → aus“ wählen.</p></div>
   </div>
 </section>
 </main>
