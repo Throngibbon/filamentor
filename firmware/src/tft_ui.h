@@ -17,6 +17,8 @@ GFXcanvas16 *wCanvas = nullptr;            // flimmerfreie Gewichtsanzeige
 
 static inline uint16_t rgb(uint8_t r, uint8_t g, uint8_t b) { return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3); }
 // Farben: Makita-Blau (#008C95) auf Schwarz, feines Punktraster
+// WPS-Knopf im Feld unten (nur im Hotspot sichtbar)
+const int WPS_X = 114, WPS_Y = 172, WPS_W = 170, WPS_H = 32;
 const uint16_t C_BG = rgb(2, 8, 14), C_CARD = rgb(10, 30, 32), C_LINE = rgb(0, 80, 86), C_INK = rgb(226, 242, 243),
                C_MUTE = rgb(120, 175, 178), C_ACC = rgb(0, 140, 149), C_OK = rgb(60, 220, 140), C_TRACK = rgb(18, 40, 42),
                C_WARN = rgb(255, 170, 40), C_GRID = rgb(16, 38, 40);
@@ -241,11 +243,34 @@ void tftSpool() {
   String sig = writeCmdId + "|" + curUid + "|";
   sig += (weight >= MIN_SPOOL_WEIGHT_G) ? "L|" : "E|";
   if (haveSpool) sig += srvBrand + "|" + srvName + "|" + String(srvRemaining) + "|" + srvHex + "|" + String(srvPct) + (srvBooked ? "|B" : "|-");
+  sig += String(apMode ? "A" : "-") + String((int)wpsState) + (touchActive() ? "T" : "-");
   if (sig == lastSpoolSig) return;
   lastSpoolSig = sig;
   tftClear(0, 104, 320, 113);
   hudBrackets(tft, 6, 106, 313, 213, 9);
   const int cx = 58, cy = 160, tx = 114;
+  if (wpsState != 0 || (apMode && curUid.isEmpty())) {          // WLAN einrichten: Hotspot oder WPS
+    hudRadar(cx, cy, wpsState == -1 ? C_WARN : C_ACC);
+    if (wpsState == 1 || wpsState == 2) {
+      hudLabel(tft, tx, 114, C_ACC, "WPS // aktiv");
+      tftText(&FreeSansBold12pt7b, tx, 146, C_INK, "WPS am Router", 196);
+      tftText(&FreeSans9pt7b, tx, 170, C_ACC, wpsState == 2 ? "verbinde ..." : "jetzt Taste druecken", 196);
+      tftText(&FreeSans9pt7b, tx, 192, C_MUTE, "(2 Minuten Zeit)", 196);
+    } else if (wpsState == 3) {
+      hudLabel(tft, tx, 114, C_OK, "WPS // verbunden");
+      tftText(&FreeSansBold12pt7b, tx, 150, C_INK, "WLAN gespeichert", 196);
+    } else {
+      hudLabel(tft, tx, 114, wpsState == -1 ? C_WARN : C_MUTE, wpsState == -1 ? "WPS fehlgeschlagen" : "WLAN einrichten");
+      tftText(&FreeSans9pt7b, tx, 138, C_INK, "Hotspot Filamentor-Waage", 196);
+      tftText(&FreeSans9pt7b, tx, 158, C_ACC, "-> 192.168.4.1", 196);
+      if (touchActive()) {                                       // WPS-Knopf (Tippen startet WPS)
+        tft.drawRect(WPS_X, WPS_Y, WPS_W, WPS_H, C_ACC);
+        tft.drawRect(WPS_X + 1, WPS_Y + 1, WPS_W - 2, WPS_H - 2, C_LINE);
+        tftText(&FreeMonoBold9pt7b, WPS_X + 14, WPS_Y + 20, C_ACC, "WPS starten");
+      } else tftText(&FreeSans9pt7b, tx, 182, C_MUTE, "oder dort WPS starten", 196);
+    }
+    return;
+  }
   if (!writeCmdId.isEmpty()) {
     hudReticle(cx, cy, 40, 30, 100, C_ACC);
     hudLabel(tft, tx, 114, C_MUTE, "Schreibmodus // NFC");

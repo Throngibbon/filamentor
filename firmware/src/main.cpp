@@ -6,6 +6,7 @@
 #include <Arduino.h>
 #include <esp_system.h>
 #include <WiFi.h>
+#include <esp_wps.h>
 #include <HTTPClient.h>
 #include <Preferences.h>
 #include <Wire.h>
@@ -228,6 +229,10 @@ void runCommand(JsonObject c) {
   }
 }
 
+// WPS: 0 aus, 1 wartet auf den Router, 2 Daten erhalten (verbindet), 3 verbunden, -1 fehlgeschlagen
+volatile int8_t wpsState = 0;
+uint32_t wpsAt = 0;
+void wpsStart();
 #include "setup_page.h"
 #include "improv.h"
 
@@ -403,6 +408,30 @@ void startAp() {
   Serial.printf("Hotspot \"%s\" – Einrichtung unter http://%s/\n", AP_SSID, WiFi.softAPIP().toString().c_str());
 }
 
+// WPS-Taste: Waage holt sich WLAN-Name und Passwort vom Router (dort innerhalb von 2 Minuten WPS drücken)
+void wpsStart() {
+  if (wpsState == 1) return;
+  Serial.println("WPS: gestartet – jetzt am Router die WPS-Taste drücken");
+  if (apMode) { WiFi.softAPdisconnect(true); apMode = false; }
+  WiFi.disconnect();
+  WiFi.mode(WIFI_STA);
+  esp_wifi_wps_disable();
+  esp_wps_config_t c;
+  memset(&c, 0, sizeof c);
+  c.wps_type = WPS_TYPE_PBC;
+  strcpy(c.factory_info.manufacturer, "FILAMENTOR");
+  strcpy(c.factory_info.model_number, "WAAGE");
+  strcpy(c.factory_info.model_name, "Filamentor-Waage");
+  strcpy(c.factory_info.device_name, "Filamentor");
+  if (esp_wifi_wps_enable(&c) != ESP_OK || esp_wifi_wps_start(0) != ESP_OK) {
+    Serial.println("WPS: konnte nicht gestartet werden");
+    esp_wifi_wps_disable();
+    wpsState = -1; wpsAt = millis();
+    return;
+  }
+  wpsState = 1; wpsAt = millis();
+}
+
 void startWifi() {
   String host = "filamentor-" + cfg.name;
   host.replace(" ", "-");
@@ -411,6 +440,14 @@ void startWifi() {
   WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) { wifiReason = info.wifi_sta_disconnected.reason; },
                ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t) { wifiReason = 0; }, ARDUINO_EVENT_WIFI_STA_GOT_IP);
+  WiFi.onEvent([](WiFiEvent_t e, WiFiEventInfo_t) {
+    esp_wifi_wps_disable();
+    if (e == ARDUINO_EVENT_WPS_ER_SUCCESS) { Serial.println("WPS: Daten vom Router erhalten"); wpsState = 2; WiFi.begin(); }
+    else { Serial.println("WPS: fehlgeschlagen oder Zeit abgelaufen"); wpsState = -1; }
+    wpsAt = millis();
+  }, ARDUINO_EVENT_WPS_ER_SUCCESS);
+  WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t) { esp_wifi_wps_disable(); wpsState = -1; wpsAt = millis(); }, ARDUINO_EVENT_WPS_ER_FAILED);
+  WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t) { esp_wifi_wps_disable(); wpsState = -1; wpsAt = millis(); }, ARDUINO_EVENT_WPS_ER_TIMEOUT);
   if (cfg.ssid.isEmpty()) { startAp(); return; }
   WiFi.mode(WIFI_STA);
   WiFi.begin(cfg.ssid.c_str(), cfg.pass.c_str());
@@ -439,7 +476,19 @@ void loop() {
     Serial.printf("WLAN ok, IP %s – Server %s\n", WiFi.localIP().toString().c_str(), cfg.server.c_str());
     if (apMode) { WiFi.softAPdisconnect(true); WiFi.mode(WIFI_STA); apMode = false; }   // Hotspot aus, sobald das WLAN steht
   }
-  if (!c && !apMode && !cfg.ssid.isEmpty() && millis() - wifiStart > 30000) startAp();   // WLAN weg: Hotspot zusätzlich
+  // WPS: nach Erfolg WLAN-Daten speichern, nach Fehler zurück zum Hotspot
+  if (wpsState == 2 && c) {
+    cfg.ssid = WiFi.SSID(); cfg.pass = WiFi.psk(); saveCfg();
+    Serial.printf("WPS: verbunden mit %s – gespeichert\n", cfg.ssid.c_str());
+    wpsState = 3; wpsAt = millis();
+  }
+  if (wpsState == 1 && millis() - wpsAt > 130000) { esp_wifi_wps_disable(); wpsState = -1; wpsAt = millis(); }
+  if (wpsState == 2 && millis() - wpsAt > 30000) { wpsState = -1; wpsAt = millis(); }
+  if (wpsState == -1 && millis() - wpsAt > 1500 && !c && !apMode) {
+    if (cfg.ssid.isEmpty()) startAp(); else { WiFi.begin(cfg.ssid.c_str(), cfg.pass.c_str()); wifiStart = millis(); }
+  }
+  if ((wpsState == -1 || wpsState == 3) && millis() - wpsAt > 15000) wpsState = 0;
+  if (wpsState != 1 && wpsState != 2 && !c && !apMode && !cfg.ssid.isEmpty() && millis() - wifiStart > 30000) startAp();   // WLAN weg: Hotspot zusätzlich
   web.handleClient();
   improv::poll();
   wasConnected = c;

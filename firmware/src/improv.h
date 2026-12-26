@@ -95,8 +95,12 @@ inline void handle(const uint8_t *d, size_t len) {
     }
     case CMD_SCAN: {
       int n = WiFi.scanNetworks();
-      for (int i = 0; i < n && i < 20; i++) {
-        String r[3] = {WiFi.SSID(i), String(WiFi.RSSI(i)), WiFi.encryptionType(i) == WIFI_AUTH_OPEN ? "NO" : "YES"};
+      String sent = "\n";
+      for (int i = 0, k = 0; i < n && k < 20; i++) {
+        String ssid = WiFi.SSID(i);
+        if (ssid.isEmpty() || sent.indexOf("\n" + ssid + "\n") >= 0) continue;   // versteckte und doppelte Netze weglassen
+        sent += ssid + "\n"; k++;
+        String r[3] = {ssid, String(WiFi.RSSI(i)), WiFi.encryptionType(i) == WIFI_AUTH_OPEN ? "NO" : "YES"};
         sendResult(CMD_SCAN, r, 3);
       }
       sendResult(CMD_SCAN, nullptr, 0);   // Ende der Liste

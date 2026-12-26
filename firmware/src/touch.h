@@ -115,7 +115,7 @@ bool touchStuck = false;
 void pollTouch() {
   if (!touchOk) return;
   static uint32_t last = 0, downAt = 0;
-  static bool down = false, onTare = false;
+  static bool down = false, onTare = false, onWps = false;
   static int upCount = 0;
   if (touchCalReq) { touchCalReq = false; down = false; calibrateTouch(); return; }
   if (millis() - last < 30) return;
@@ -127,15 +127,18 @@ void pollTouch() {
     if (!down) {
       down = true; downAt = millis();
       int sx, sy;
-      onTare = toScreen(rx, ry, sx, sy) && sx >= TB_X - 10 && sx <= TB_X + TB_W + 10 && sy >= TB_Y - 10 && sy <= TB_Y + TB_H + 10;
+      bool in = toScreen(rx, ry, sx, sy);
+      onTare = in && sx >= TB_X - 10 && sx <= TB_X + TB_W + 10 && sy >= TB_Y - 10 && sy <= TB_Y + TB_H + 10;
+      onWps = in && (apMode || wpsState == -1) && sx >= WPS_X - 8 && sx <= WPS_X + WPS_W + 8 && sy >= WPS_Y - 8 && sy <= WPS_Y + WPS_H + 8;
     } else if (!touchStuck && millis() - downAt > 3000) {
       touchStuck = true;
       Serial.println("Touch: Dauerdruck erkannt - wird ignoriert (drueckt der Rahmen aufs Display?)");
     }
   } else if (down && ++upCount >= 3) {
     uint32_t held = millis() - downAt;
-    if (onTare && !touchStuck && held >= 60 && held <= 1500) touchTare();
-    down = false; onTare = false; touchStuck = false;
+    if (onWps && !touchStuck && held >= 60 && held <= 1500) wpsStart();
+    else if (onTare && !touchStuck && held >= 60 && held <= 1500) touchTare();
+    down = false; onTare = false; onWps = false; touchStuck = false;
   }
 }
 #else

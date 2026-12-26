@@ -93,7 +93,9 @@ String setupPage(const String &note) {
   h += stable ? "stabil" : "misst …";
   h += F(" · NFC ");
   h += nfcOk ? (curUid.length() ? "Tag " + htmlEsc(curUid) : String("bereit")) : String("<span class=bad>Leser fehlt</span>");
-  if (WiFi.status() != WL_CONNECTED && !cfg.ssid.isEmpty())
+  if (wpsState == 1) h += F(" · <span class=ok>WPS aktiv – WPS-Taste am Router drücken</span>");
+  else if (wpsState == -1) h += F(" · <span class=bad>WPS fehlgeschlagen</span>");
+  else if (WiFi.status() != WL_CONNECTED && !cfg.ssid.isEmpty())
     h += " · <span class=bad>WLAN „" + htmlEsc(cfg.ssid) + "“: " + (wifiReason ? wifiReasonText() : String("verbindet …")) + "</span>";
   h += F(" · Server ");
   if (online) h += F("<span class=ok>verbunden</span>");
@@ -119,12 +121,21 @@ String setupPage(const String &note) {
   h += F(">aus (Touch defekt oder tippt von selbst)</option></select>"
          "<label for=ssid>WLAN-Name</label><input id=ssid name=ssid value='");
   h += htmlEsc(cfg.ssid);
-  h += F("'>");
+  h += F("' list=nets autocomplete=off><datalist id=nets></datalist>"
+         "<button type=button id=scan style='margin-top:8px;min-height:40px;background:transparent'>WLAN-Netze suchen</button>"
+         "<script>document.getElementById('scan').onclick=async function(){var b=this;b.textContent='Suche …';"
+         "try{var l=await (await fetch('/scan')).json();var d=document.getElementById('nets');d.innerHTML='';"
+         "l.forEach(function(n){var o=document.createElement('option');o.value=n.s;o.label=(n.r>-60?'stark':n.r>-75?'mittel':'schwach');d.appendChild(o)});"
+         "b.textContent=l.length+' Netze gefunden – ins Feld tippen zum Auswählen';document.getElementById('ssid').focus()}"
+         "catch(e){b.textContent='Suche fehlgeschlagen – nochmal versuchen'}}</script>");
   h += cfg.pass.isEmpty() ? F("<label for=pass>WLAN-Passwort (noch keins gespeichert – bitte eintragen)</label>")
                           : F("<label for=pass>WLAN-Passwort (leer lassen = unverändert)</label>");
   h += F("<input id=pass name=pass type=password autocomplete=new-password>"
          "<button>Speichern &amp; neu starten</button></form>"
          "<div class=m>Nach dem Speichern startet die Waage neu. Die Spulen verwaltest du in der Filamentor-App auf dem NAS.</div>"
+         "<form method=post action=/wps class=box><b>WLAN per WPS</b><div class=m>Ohne Passwort eintippen: hier tippen und danach "
+         "innerhalb von 2 Minuten am Router die WPS-Taste drücken (FRITZ!Box: Taste „Connect/WPS“ kurz drücken).</div>"
+         "<button>WPS starten</button></form>"
 #if USE_TFT && USE_TOUCH
          "<form method=post action=/touchcal class=box><b>Touch</b><div class=m>Tippt der Tara-Knopf daneben? Hier neu einrichten "
          "und danach dreimal auf das Kreuz auf dem Display tippen.</div>"
@@ -141,6 +152,25 @@ String setupPage(const String &note) {
 
 void setupWeb() {
   web.on("/", HTTP_GET, [] { web.send(200, "text/html; charset=utf-8", setupPage("")); });
+  web.on("/wps", HTTP_POST, [] {
+    web.send(200, "text/html; charset=utf-8", setupPage("WPS gestartet: jetzt innerhalb von 2 Minuten am Router die WPS-Taste drücken. "
+                                                         "Die Waage verbindet sich dann von selbst – der Hotspot geht dabei aus."));
+    delay(300);
+    wpsStart();
+  });
+  web.on("/scan", HTTP_GET, [] {                 // WLAN-Liste für die Auswahl auf der Einrichtungsseite
+    int n = WiFi.scanNetworks();
+    String j = "[", sent = "\n";
+    for (int i = 0; i < n; i++) {
+      String s = WiFi.SSID(i);
+      if (s.isEmpty() || sent.indexOf("\n" + s + "\n") >= 0) continue;
+      sent += s + "\n";
+      s.replace("\\", "\\\\"); s.replace("\"", "\\\"");
+      j += String(j.length() > 1 ? "," : "") + "{\"s\":\"" + s + "\",\"r\":" + WiFi.RSSI(i) + "}";
+    }
+    WiFi.scanDelete();
+    web.send(200, "application/json", j + "]");
+  });
   web.on("/save", HTTP_POST, [] {
     if (web.hasArg("server")) cfg.server = web.arg("server");
     if (web.hasArg("token")) cfg.token = web.arg("token");
