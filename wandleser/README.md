@@ -43,11 +43,13 @@ Alle Teile mit Preisen und Links: Tabelle „Filamentor-Wandleser – Materialli
 1. Raspberry Pi OS Lite (64 Bit, Bookworm oder neuer) mit dem Raspberry Pi Imager aufspielen, WLAN und SSH dabei einstellen.
 2. Das Display mit dem mitgelieferten 12-cm-DSI-Kabel an den Anschluss **DISP 1** des Pi 5 stecken (Kontakte richtig herum, siehe Waveshare-Wiki).
    Den Active Cooler aufstecken und an FAN anschließen. Die `config.txt` erledigt das Skript.
-3. Ordner auf den Pi kopieren, dann:
+3. Per SSH auf den Pi und die Software aus GitHub holen:
    ```bash
-   cd nfc-wandleser
+   sudo apt install -y git
+   git clone --depth 1 https://github.com/Throngibbon/filamentor.git
+   cd filamentor/wandleser
    sudo ./scripts/install.sh
-   nano config.yaml        # Filamentor: http://192.168.178.92:8077, Anmeldung, Endpunkte
+   nano config.yaml        # unter filamentor: basic_password = APP_PASSWORD aus der docker-compose.yml
    sudo reboot
    ```
 Nach dem Neustart startet die Oberfläche automatisch im Vollbild.
@@ -141,7 +143,7 @@ Display in die Führung legen, Kabel stecken, Rückwand aufsetzen und verschraub
 app/main.py          Server (Flask), Live-Ereignisse an die Anzeige
 app/nfc_reader.py    PN532-Leser, Entprellung, NTAG-Auslesen
 app/ndef.py          NDEF-Auswertung (Text, URL, JSON/OpenSpool)
-app/filamentor.py    Filamentor-Anbindung (rest | mock)
+app/filamentor.py    Filamentor-Anbindung (filamentor | mock)
 app/web/index.html   Touch-Oberfläche (öffnet sich ohne Server im Demomodus)
 printers.example.json  54 Beispieldrucker für den Testmodus
 duesen.example.json  Düsen pro Drucker / Typ
