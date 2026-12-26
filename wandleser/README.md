@@ -15,8 +15,9 @@ per Auswahlliste wählen → **Zuweisen**. Die Zuweisung wird direkt in Filament
 | Gehäuse | `gehaeuse/` (3D-Druck) | der NFC-Leser sitzt **unter** dem Display, nicht dahinter, weil Platine und Metall des Displays die Funkwellen abschirmen |
 
 Das Installationsskript trägt für das Display `dtoverlay=vc4-kms-dsi-7inch` in die `config.txt` ein (laut Waveshare-Wiki
-ist das 4,3-Zoll-Display treiberfrei). Das Display ist quer eingebaut, das Bild bleibt ungedreht (`ROTATE=0` in `systemd/nfc-kiosk.service`). Steht es auf dem Kopf,
-dort `ROTATE=180` eintragen und `sudo systemctl restart nfc-kiosk`; für hochkant 90 oder 270.
+ist das 4,3-Zoll-Display treiberfrei). Das Display ist quer eingebaut, das Bild bleibt ungedreht (`ROTATE=0`). Steht es auf dem Kopf: mit
+`sudo nano /etc/systemd/system/nfc-kiosk.service` dort `ROTATE=180` eintragen, dann
+`sudo systemctl daemon-reload && sudo systemctl restart nfc-kiosk`; für hochkant 90 oder 270.
 Der Touch dreht sich mit, weil die Anzeige (cage) ihn dem Display zuordnet.
 Die Oberfläche zeigt im Querformat Spule links und Auswahl rechts, im HUD-Design von Filamentor (Makita-Blau #008C95),
 mit demselben Schriftzug „FILAMENTOR“ und NFC-Zeichen wie auf dem Gehäuse.
