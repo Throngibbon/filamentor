@@ -16,6 +16,9 @@ def xcursor():
 
 
 data = xcursor()
+for src in ("/usr/share/icons/Adwaita/cursors", "/usr/share/icons/DMZ-White/cursors", "/usr/share/icons/breeze_cursors/cursors"):
+    if os.path.isdir(src):                       # jeden Zeigernamen des Systems unsichtbar machen
+        NAMES += [n for n in os.listdir(src) if n not in NAMES]
 for d in DIRS:
     os.makedirs(d, exist_ok=True)
     for n in NAMES:

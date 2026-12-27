@@ -7,6 +7,6 @@ OUT=$(wlr-randr 2>/dev/null | awk '/^DSI/{print $1; exit}')
 if [ -n "$OUT" ] && [ "$ROT" != "0" ]; then
   wlr-randr --output "$OUT" --transform "$ROT"
 fi
-exec "${CHROMIUM:-chromium}" --kiosk --noerrdialogs --disable-infobars --no-first-run \
+exec "${CHROMIUM:-chromium}" --ozone-platform=wayland --kiosk --noerrdialogs --disable-infobars --no-first-run \
   --touch-events=enabled --overscroll-history-navigation=0 --disable-pinch \
   --password-store=basic --app=http://127.0.0.1:8080
