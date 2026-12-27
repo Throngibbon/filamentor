@@ -33,7 +33,7 @@ from urllib.parse import parse_qs, urlparse
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-VERSION = "1.11.3"
+VERSION = "1.11.4"
 import maintenance  # noqa: E402
 from maintenance import MaintError  # noqa: E402
 
@@ -150,10 +150,26 @@ def record_event(old, s, ev=None):
         print(f"Protokoll: {e}", flush=True)
 
 
+def mark_restock(old, s):
+    """Nachkaufliste: Eine Spule, die gerade leer geworden ist, kommt automatisch auf die Liste.
+    Wird sie wieder befüllt, fliegt sie von selbst herunter. restock = Zeitpunkt (ms) oder 0."""
+    rem = round(num(s.get("remaining")))
+    if "restock" not in s and old:
+        s["restock"] = num(old.get("restock"))
+    s["restock"] = num(s.get("restock"))
+    if rem > 0:
+        s["restock"] = 0
+    elif old is not None and round(num(old.get("remaining"))) > 0 and not s["restock"]:
+        s["restock"] = now_ms()
+    if not s["restock"]:
+        s.pop("restock", None)
+
+
 def put_spool(s, bump=True, ev=None):
     global rev
     with lock:
         old = get_spool(s["id"])
+        mark_restock(old, s)
         record_event(old, s, ev)
         con.execute("INSERT OR REPLACE INTO spools (id, data) VALUES (?, ?)", (s["id"], json.dumps(s, ensure_ascii=False)))
         con.commit()
@@ -615,6 +631,13 @@ class Handler(BaseHTTPRequestHandler):
             s["updated"] = now_ms()
             put_spool(s)
             return self.send(200, s)
+        if path == "/api/spools/restock":
+            sp = get_spool(str(b.get("id", "")))
+            if not sp:
+                raise ApiError(404, "Nicht gefunden")
+            sp["restock"] = now_ms() if b.get("on") else 0
+            put_spool(sp)
+            return self.send(200, sp)
         if path == "/api/spools/delete":
             if not delete_spool(str(b.get("id", ""))):
                 raise ApiError(404, "Nicht gefunden")
@@ -1221,7 +1244,28 @@ def tare_presets(v=None):
             out.append({"name": str(x["name"]).strip()[:60], "g": max(0, min(2000, round(num(x.get("g"), 0))))})
     return out[:20]
 
+def restock_migrate(days=14):
+    """Einmalig: Spulen, die in den letzten Tagen leer geworden sind (vor der Nachkaufliste), nachtragen."""
+    if setting("restockMigrated", False):
+        return
+    cut = now_ms() - days * 86400000
+    n = 0
+    for sp in all_spools():
+        if round(num(sp.get("remaining"))) <= 0 and not num(sp.get("restock")):
+            t = max([num(e.get("t")) for e in sp.get("log") or [] if isinstance(e, dict)] or [num(sp.get("updated"))])
+            if t >= cut:
+                sp["restock"] = t
+                with lock:
+                    con.execute("INSERT OR REPLACE INTO spools (id, data) VALUES (?, ?)", (sp["id"], json.dumps(sp, ensure_ascii=False)))
+                    con.commit()
+                n += 1
+    set_setting("restockMigrated", True)
+    if n:
+        print(f"Nachkaufliste: {n} kürzlich leer gewordene Spule(n) eingetragen", flush=True)
+
+
 if __name__ == "__main__":
+    restock_migrate()
     hub.start_all()
     backups.start()
     threading.Thread(target=ofd_auto, daemon=True, name="ofd").start()

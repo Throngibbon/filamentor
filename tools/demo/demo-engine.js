@@ -260,7 +260,9 @@
     }
     switch (path) {
       case '/api/spools': { const s = sanitize(b); s.updated = now(); const i = D.spools.findIndex(x => x.id === s.id);
+        { const o0 = i < 0 ? null : D.spools[i]; if (!('restock' in s) && o0) s.restock = o0.restock || 0; if (s.remaining > 0) s.restock = 0; else if (o0 && o0.remaining > 0 && !s.restock) s.restock = now(); if (!s.restock) delete s.restock; }
         { const o = i < 0 ? null : D.spools[i]; if (!o) pushEv(s, s.remaining, 'neu', {src: 'App', note: 'Neu angelegt'}); else if (Math.round(o.remaining) !== Math.round(s.remaining)) { const last = (s.log || []).length > (o.log || []).length ? s.log[s.log.length - 1].k : ''; const k = last === 'verbrauch' ? 'verbrauch' : last === 'wiegen' ? 'wiegen' : s.remaining > o.remaining ? 'nachgefuellt' : 'korrektur'; pushEv(s, s.remaining - o.remaining, k, {src: 'App (manuell)', note: k === 'verbrauch' ? 'Verbrauch von Hand gebucht' : k === 'wiegen' ? 'Von Hand gewogen' : `Rest von ${Math.round(o.remaining)} g auf ${Math.round(s.remaining)} g geändert`}); } } if (i < 0) D.spools.push(s); else D.spools[i] = s; changed(); return J(s); }
+      case '/api/spools/restock': { const sp = D.spools.find(x => x.id === b.id); if (!sp) return E('Nicht gefunden', 404); if (b.on) sp.restock = now(); else delete sp.restock; changed(); return J(sp); }
       case '/api/spools/delete': { const i = D.spools.findIndex(x => x.id === b.id); if (i < 0) return E('Nicht gefunden', 404); if (D.spools[i].remaining > 0) pushEv(D.spools[i], -D.spools[i].remaining, 'geloescht', {src: 'App', note: 'Spule gelöscht'}, now(), 0); D.spools.splice(i, 1); changed(); return J({}); }
       case '/api/settings': if (typeof b.autoBook === 'boolean') D.auto = b.autoBook; if (b.minDelta != null) D.minDelta = +b.minDelta; return J({});
       case '/api/book': { const [ok, m] = book(b.id || sc.spool, false); say(m); return ok ? J({msg: m}) : E(m); }
