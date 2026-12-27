@@ -69,11 +69,15 @@ def handle_tag(uid: str, info: dict):
 
 
 def heartbeat():
-    """Meldet den Wandleser alle 30 s bei Filamentor (Status in der App)."""
+    """Meldet den Wandleser bei Filamentor (Status in der App)."""
     name = CFG.get("filamentor", {}).get("station_name") or CFG.get("station_name") or "Wandleser"
-    while True:
-        fil.report(name, VERSION, bool(reader and reader.ok))
-        time.sleep(30)
+    last, sent = None, 0.0
+    while True:                      # sofort melden, wenn sich der NFC-Zustand ändert, sonst alle 30 s
+        ok = bool(reader and reader.ok)
+        if ok != last or time.time() - sent >= 30:
+            fil.report(name, VERSION, ok)
+            last, sent = ok, time.time()
+        time.sleep(2)
 
 # ---------------- HTTP ----------------
 @app.get("/")
