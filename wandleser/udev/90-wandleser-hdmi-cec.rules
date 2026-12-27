@@ -1,0 +1,3 @@
+# HDMI-CEC des Pi 5 (vc4-hdmi-0/1) meldet sich als Tastatur + Maus. cage zeigt den Mauszeiger,
+# sobald es irgendeine Maus gibt – deshalb diese Geräte für libinput ausblenden. Der Touch bleibt.
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="vc4-hdmi-[0-9]", ENV{LIBINPUT_IGNORE_DEVICE}="1"

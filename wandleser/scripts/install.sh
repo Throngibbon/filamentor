@@ -28,6 +28,10 @@ sudo -u "$USER_NAME" "$DIR/venv/bin/pip" install -q -r "$DIR/requirements.txt"
 [ -f "$DIR/printers.json" ] || sudo -u "$USER_NAME" cp "$DIR/printers.example.json" "$DIR/printers.json"
 [ -f "$DIR/duesen.json" ]   || sudo -u "$USER_NAME" cp "$DIR/duesen.example.json" "$DIR/duesen.json"
 
+echo "==> HDMI-CEC nicht als Maus verwenden (sonst zeigt cage einen Mauszeiger)"
+cp "$DIR/udev/90-wandleser-hdmi-cec.rules" /etc/udev/rules.d/
+udevadm control --reload && udevadm trigger --subsystem-match=input
+
 echo "==> Unsichtbarer Mauszeiger"
 python3 "$DIR/scripts/blank_cursor.py"
 
