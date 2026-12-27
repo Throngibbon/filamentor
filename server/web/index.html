@@ -421,6 +421,7 @@ html[data-skin=hud] .msg{color:var(--warn)!important}
 @media(max-width:700px){.evTbl .hideS{display:none}}
 .jbook{display:flex;gap:8px;margin:4px 0 8px;flex-wrap:wrap}.jbook .f{flex:1 1 220px;width:auto;padding:6px 10px;font-size:14px}
 .evFoot{margin-top:12px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#setBtn{display:inline-flex;align-items:center;justify-content:center;padding:6px 12px}#setBtn svg{width:30px!important;height:30px!important;display:block}#setBtn{min-width:52px}
 </style>
 </head>
 <body>
@@ -449,7 +450,7 @@ html[data-skin=hud] .msg{color:var(--warn)!important}
       <button role="tab" id="tabPrinters" aria-selected="false">Drucker</button>
       <button role="tab" id="tabStats" aria-selected="false">Übersicht</button>
     </div>
-    <button class="btn icon" id="setBtn" aria-label="Einstellungen" title="Einstellungen">⚙</button>
+    <button class="btn icon" id="setBtn" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button class="btn pri" id="addBtn">+ Spule</button>
   </div>
 </header>
