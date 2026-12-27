@@ -420,7 +420,7 @@ def main():
     geo.write_3mf(os.path.join(OUT, "Filamentor_M_Bodenplatte.3mf"), [("Bodenplatte", [("Bodenplatte", pr["Bodenplatte"])])], "Filamentor M – Bodenplatte")
     geo.write_3mf(os.path.join(OUT, "Filamentor_M_Gehaeuse.3mf"), [("Gehäuse", [("Gehäuse", pr["Gehaeuse"])])], "Filamentor M – Gehäuse (auf der Rückwand liegend)")
     geo.write_3mf(os.path.join(OUT, "Filamentor_M_Mulde.3mf"),
-                  [("Mulde", [("Mulde (Makita-Blau)", mul.moved(dx, dy, dz)), ("Schriftzug (grau)", txt.moved(dx, dy, dz)), ("Logo (weiß)", logo.moved(dx, dy, dz))])], "Filamentor M – Mulde")
+                  [("Mulde", [("Mulde (Makita-Blau)", mul.moved(dx, dy, dz)), ("Schriftzug + Logo (grau)", M(txt, logo).moved(dx, dy, dz))])], "Filamentor M – Mulde")
     small = [("Arm", [("Arm", pr["Arm"].moved(-45, 0, 0))]), ("Distanzstück", [("Distanzstück", pr["Distanzstueck"].moved(0, 0, 0))]),
              ("Display-Rahmen", [("Display-Rahmen (Makita-Blau)", pr["Display-Rahmen"].moved(0, 90, 0))])]
     geo.write_3mf(os.path.join(OUT, "Filamentor_M_Kleinteile.3mf"), small, "Filamentor M – Arm, Distanzstück, Display-Rahmen")

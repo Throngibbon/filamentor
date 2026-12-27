@@ -17,13 +17,13 @@ SZ = m.LOW + 100; SX0 = m.X0 + m.RIB_T
 spool = [(M2 := m.M(xt(m.CYS, SZ, 100, 28, SX0, SX0 + 3.5), xt(m.CYS, SZ, 100, 28, SX0 + 64.5, SX0 + 68)), '#26282c'),
          (xt(m.CYS, SZ, 93, 42, SX0 + 3.5, SX0 + 64.5), '#e53935'), (xt(m.CYS, SZ, 42, 28, SX0 + 3.5, SX0 + 64.5), '#2a2c30')]
 inside = [(cell, '#b9bec6'), (lcd, DARK), (pcb, '#b0182c'), (adp, '#1d6b3a'), (esp, '#1f2a36'), (hx, '#1d6b3a'), (pn, '#b0182c')]
-ass = [(bp, GREY), (gh, GREY), (arm, GREY), (mul, BLUE), (txt, GREY), (logo, WHITE), (dist, BLUE), (rah, BLUE)] + inside
+ass = [(bp, GREY), (gh, GREY), (arm, GREY), (mul, BLUE), (txt, GREY), (logo, GREY), (dist, BLUE), (rah, BLUE)] + inside
 R.render(ass + spool, '/tmp/v1.png', 20, 40, None, size=(1500, 1250), ss=2)
 R.render(ass, '/tmp/v2.png', 30, -50, None, size=(1500, 1250), ss=2)
 # Explosion
 E = [(bp, GREY), (cell, '#b9bec6'), (adp, '#1d6b3a'), (esp, '#1f2a36'), (hx, '#1d6b3a'),
      (gh.moved(0, 0, 60), GREY), (arm.moved(0, 0, 120), GREY), (pn.moved(0, 0, 120), '#b0182c'),
-     (dist.moved(0, 0, 30), BLUE), (mul.moved(0, 0, 150), BLUE), (txt.moved(0, 0, 150), GREY), (logo.moved(0, 0, 150), WHITE),
+     (dist.moved(0, 0, 30), BLUE), (mul.moved(0, 0, 150), BLUE), (txt.moved(0, 0, 150), GREY), (logo.moved(0, 0, 150), GREY),
      (rah.moved(0, 0, 60).moved(0, m.SNY * 40, m.SNZ * 40), BLUE), (lcd.moved(0, 0, 60), DARK), (pcb.moved(0, 0, 60), '#b0182c')]
 R.render(E, '/tmp/v3.png', 24, 40, None, size=(1500, 1500), ss=2)
 flip = lambda me: me.rotated_x(m.BP + m.PED_H, m.BL)
