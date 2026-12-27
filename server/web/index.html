@@ -105,6 +105,7 @@ html[data-skin=hud] .pstat.run b{text-shadow:0 0 10px rgba(0,140,149,.6)}
 .slot.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .slot .sw{display:flex;gap:8px;align-items:center;font-size:14px}
 .slot .sw i{width:22px;height:22px;border-radius:50%;border:1px solid #8886;flex:none}
+.slot .sw i.empty{background:repeating-linear-gradient(45deg,#8885 0 3px,transparent 3px 6px)!important;border-color:#8889}
 .slot .sw b{font-size:15px}.slot select{min-height:40px;font-size:14px;padding:6px 8px}
 .jobs li{flex-direction:column;align-items:stretch;gap:2px}
 .jobs .jh{display:flex;justify-content:space-between;gap:10px}.jobs .ju{font-size:13px;color:var(--mute)}
@@ -1217,7 +1218,7 @@ function renderPrinters(){
     <button class="btn" data-p="edit" data-id="${esc(p.id)}">Bearbeiten</button></div>
     ${run&&st.progress!=null?`<div class="pbar"><i style="width:${Math.max(0,Math.min(100,+st.progress||0))}%"></i></div>`:''}
     <div class="slots">${(st.slots||[]).length?(st.slots||[]).map(sl=>{const asg=spools.find(s=>s.id===(p.assign||{})[sl.key]);return `<div class="slot ${(st.active||[]).includes(sl.key)?'on':''}">
-      <div class="sw"><i style="background:${esc(asg?hexOk(asg.hex):(sl.color||'transparent'))}" title="${esc(asg?'Farbe der zugeordneten Spule':'Farbe laut Drucker')}"></i><div><b>${esc(sl.label)}</b><div class="note">${esc(sl.loaded?[sl.type,sl.brand].filter(Boolean).join(' · '):'leer')}${sl.remain!=null?' · '+esc(sl.remain)+' %':''}${sl.tag?' · RFID':''}</div></div></div>
+      <div class="sw"><i class="${asg?'':'empty'}" style="${asg?'background:'+esc(hexOk(asg.hex)):''}" title="${esc(asg?nameOf(asg):'keine Spule zugeordnet')}"></i><div><b>${esc(sl.label)}</b><div class="note">${asg?esc([asg.material,asg.brand].filter(Boolean).join(' · '))+(sl.tag?' · RFID':''):'keine Spule'}</div></div></div>
       <select class="f" data-slot="${esc(sl.key)}" data-printer="${esc(p.id)}" aria-label="Spule für ${esc(sl.label)}">${opts((p.assign||{})[sl.key])}</select>${nzSel(p,sl)}</div>`}).join(''):`<p class="note">${st.connected?'Warte auf Slot-Daten vom Drucker …':'Slots erscheinen, sobald der Drucker verbunden ist.'}</p>`}</div></div>`}).join('');
 }
 function jobOpts(u){
