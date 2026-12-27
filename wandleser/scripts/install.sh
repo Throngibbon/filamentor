@@ -7,7 +7,7 @@ USER_NAME="${SUDO_USER:-pi}"
 
 echo "==> Pakete installieren"
 apt-get update
-apt-get install -y python3-venv python3-pip i2c-tools cage wlr-randr
+apt-get install -y python3-venv python3-pip python3-dev build-essential i2c-tools cage wlr-randr
 apt-get install -y chromium-browser 2>/dev/null || apt-get install -y chromium
 CHROMIUM="$(command -v chromium-browser || command -v chromium)"
 
