@@ -35,7 +35,7 @@ Am PN532 die DIP-Schalter auf **I2C** stellen (bei Elechouse V3: Schalter 1 = ON
 
 Das Display bekommt seinen Strom über das DSI-Kabel (laut Waveshare etwa 1,2 W), es braucht keine Kabel am GPIO.
 
-Test: `i2cdetect -y 1` muss die Adresse `24` zeigen.
+Test: `sudo i2cdetect -y 1` (über SSH direkt: `ssh -t … "sudo /usr/sbin/i2cdetect -y 1"`) muss die Adresse `24` zeigen.
 
 Alle Teile mit Preisen und Links: Tabelle „Filamentor-Wandleser – Materialliste“ (rund 150 € ohne Filament, Stand 15.12.2026 – Preise schwanken, vor dem Kauf im Shop prüfen).
 

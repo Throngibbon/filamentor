@@ -38,6 +38,6 @@ systemctl enable nfc-station nfc-kiosk
 systemctl set-default graphical.target
 
 echo
-echo "Fertig. Jetzt config.yaml anpassen (Filamentor-Adresse, API-Schlüssel)"
+echo "Fertig. Jetzt config.yaml anpassen (basic_password = APP_PASSWORD aus Filamentor)"
 echo "und neu starten:  sudo reboot"
-echo "PN532 prüfen:     i2cdetect -y 1   (Adresse 24 muss erscheinen)"
+echo "PN532 prüfen:     sudo i2cdetect -y 1   (Adresse 24 muss erscheinen)"
