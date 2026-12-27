@@ -6,6 +6,7 @@ Touch-Oberfläche (web/index.html) an den Kiosk-Browser aus.
 import json
 import logging
 import queue
+import subprocess
 import sys
 import threading
 import time
@@ -16,7 +17,7 @@ from flask import Flask, Response, jsonify, request, send_from_directory
 
 from filamentor import Filamentor, FilamentorError
 
-VERSION = "1.2.2"
+VERSION = "1.3.0"
 BASE = Path(__file__).resolve().parent.parent
 CFG = yaml.safe_load((BASE / "config.yaml").read_text("utf-8"))
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -108,6 +109,23 @@ def status():
 @app.get("/api/printers")
 def printers():
     return jsonify(printers=load_printers(force=request.args.get("refresh") == "1"))
+
+
+RESTART = {"software": ["/usr/bin/systemctl", "restart", "nfc-kiosk", "nfc-station"],
+           "geraet": ["/usr/bin/systemctl", "reboot"]}
+
+
+@app.post("/api/restart")
+def restart():
+    """Neustart-Knopf auf dem Display. Braucht die sudo-Regel aus dem Installationsskript."""
+    cmd = RESTART.get((request.get_json(silent=True) or {}).get("what"))
+    if not cmd:
+        return jsonify(error="Unbekannter Neustart"), 400
+    if subprocess.run(["sudo", "-n", "-l", *cmd], capture_output=True).returncode != 0:
+        return jsonify(error="Neustart nicht erlaubt – Installationsskript erneut ausführen"), 403
+    log.info("Neustart über das Display: %s", " ".join(cmd[1:]))
+    threading.Timer(1.0, lambda: subprocess.Popen(["sudo", "-n", *cmd])).start()
+    return jsonify(ok=True)
 
 
 @app.post("/api/assign")

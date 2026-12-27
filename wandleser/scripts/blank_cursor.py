@@ -9,10 +9,16 @@ NAMES = ["left_ptr", "default", "arrow", "pointer", "hand2", "text", "xterm", "w
 
 
 def xcursor():
-    size, w = 24, 1
-    image = struct.pack("<9I", 36, 0xFFFD0002, size, 1, w, w, 0, 0, 0) + struct.pack("<I", 0)  # 1×1 transparent
-    toc = struct.pack("<3I", 0xFFFD0002, size, 16 + 12)
-    return b"Xcur" + struct.pack("<3I", 16, 0x10000, 1) + toc + image
+    """Durchsichtige Zeiger in den Größen 24, 32, 48 und 64 (ein 1×1-Bild verwerfen manche Systeme)."""
+    sizes = [24, 32, 48, 64]
+    head = 16 + 12 * len(sizes)
+    toc, chunks, pos = b"", b"", head
+    for n in sizes:
+        chunk = struct.pack("<9I", 36, 0xFFFD0002, n, 1, n, n, 0, 0, 0) + bytes(4 * n * n)
+        toc += struct.pack("<3I", 0xFFFD0002, n, pos)
+        chunks += chunk
+        pos += len(chunk)
+    return b"Xcur" + struct.pack("<3I", 16, 0x10000, len(sizes)) + toc + chunks
 
 
 data = xcursor()

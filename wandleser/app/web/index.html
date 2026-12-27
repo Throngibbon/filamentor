@@ -53,7 +53,7 @@ body.land main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-r
 <header><span class="hsym"><svg class="nfcsym" viewBox="-6 -16 22 32" aria-hidden="true"><circle cx="-2.3" cy="0" r="2.3" stroke="none" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path class="a0" d="M3.08 -3.42A4.6 4.6 0 0 1 3.08 3.42"/><path class="a1" d="M6.09 -6.76A9.1 9.1 0 0 1 6.09 6.76"/><path class="a2" d="M9.10 -10.11A13.6 13.6 0 0 1 9.10 10.11"/></g></svg></span><b>Filamentor</b><small>NFC-Station</small>
 <span class="st"><span class="dot" id="dNfc"></span>NFC</span>
 <span class="st"><span class="dot" id="dApi"></span>Filamentor</span>
-<span id="clock"></span></header>
+<span id="clock"></span><button id="bPow" aria-label="Neustart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></button></header>
 
 <main>
 <style>
@@ -132,6 +132,7 @@ body.land main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-r
 #done button{margin-top:20px;border:2px solid #fff;background:none;border-radius:12px;min-height:52px;padding:0 24px;font-weight:600}
 </style>
 <div id="done"></div>
+<div id="pow"><div class="pbox"><h2>Neustart</h2><p id="powMsg">Was soll neu gestartet werden?</p><button data-w="software">Software neu starten</button><button data-w="geraet">Gerät neu starten</button><button data-w="">Abbrechen</button></div></div>
 
 </div>
 <div id="demobar">
@@ -208,6 +209,15 @@ header{gap:8px}
 #scan .spool .tags span{font-size:15px!important;padding:3px 9px}
 #scan .spool .meta{font-size:17px!important;margin-top:8px}
 #scan .spool .bar{height:10px}
+#bPow{flex:none;width:44px;height:36px;margin-left:10px;display:grid;place-items:center;background:rgba(0,140,149,.06);border:1px solid var(--cyd);border-radius:2px;color:var(--cy)}
+#bPow svg{width:20px;height:20px}
+#pow{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(2,8,12,.82)}
+#pow.open{display:flex}
+#pow .pbox{min-width:min(420px,90vw);padding:22px;border:1px solid var(--cy);background:#03121a;display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 0 24px rgba(0,140,149,.25)}
+#pow h2{margin:0;font:700 22px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--cy)}
+#pow p{margin:0 0 6px;color:var(--mute)}
+#pow button{min-height:52px;font:600 13px var(--disp);letter-spacing:.1em;text-transform:uppercase;background:rgba(0,140,149,.08);border:1px solid var(--cyd);color:var(--ink);border-radius:2px}
+#pow button[data-w=""]{border-color:var(--line);color:var(--mute)}
 </style>
 <script>
 {
@@ -359,6 +369,15 @@ async function assign(){
 ['pPrinter','pSlot','pNozzle'].forEach(id=>$(id).onclick=()=>openSheet($(id).dataset.k));
 $('shX').onclick=closeSheet;$('sheet').onclick=e=>{if(e.target.id=='sheet')closeSheet()};
 $('go').onclick=assign;
+$('bPow').onclick=()=>{$('powMsg').textContent='Was soll neu gestartet werden?';$('pow').querySelectorAll('button').forEach(b=>b.disabled=false);$('pow').classList.add('open')};
+$('pow').onclick=async e=>{const b=e.target.closest('button');if(e.target.id==='pow'||(b&&!b.dataset.w)){$('pow').classList.remove('open');return}
+ if(!b)return;const w=b.dataset.w;
+ if(S.demo){$('powMsg').textContent='Im Demomodus wird nichts neu gestartet.';return}
+ $('pow').querySelectorAll('button').forEach(x=>x.disabled=true);
+ $('powMsg').textContent=w==='geraet'?'Gerät startet neu – etwa eine Minute …':'Software startet neu …';
+ try{const r=await fetch('/api/restart',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({what:w})});
+  if(!r.ok){const j=await r.json().catch(()=>({}));$('powMsg').textContent=j.error||'Neustart nicht möglich';$('pow').querySelectorAll('button').forEach(x=>x.disabled=false)}}
+ catch(err){}};
 setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})},1000);
 $('clock').textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 function restorePrinter(){let id=null;try{id=localStorage.getItem('fs-printer')}catch(e){}const p=S.printers.find(x=>x.id==id);if(p)choosePrinter(p)}

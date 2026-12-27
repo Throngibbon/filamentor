@@ -31,6 +31,11 @@ sudo -u "$USER_NAME" "$DIR/venv/bin/pip" install -q -r "$DIR/requirements.txt"
 echo "==> Unsichtbarer Mauszeiger"
 python3 "$DIR/scripts/blank_cursor.py"
 
+echo "==> Neustart-Knopf erlauben"
+echo "$USER_NAME ALL=(root) NOPASSWD: /usr/bin/systemctl reboot, /usr/bin/systemctl restart nfc-kiosk nfc-station" > /etc/sudoers.d/nfc-wandleser
+chmod 440 /etc/sudoers.d/nfc-wandleser
+visudo -cf /etc/sudoers.d/nfc-wandleser >/dev/null || rm -f /etc/sudoers.d/nfc-wandleser
+
 echo "==> Dienste einrichten"
 for s in nfc-station nfc-kiosk; do
   sed -e "s#__USER__#$USER_NAME#g" -e "s#__DIR__#$DIR#g" -e "s#__CHROMIUM__#$CHROMIUM#g" \
