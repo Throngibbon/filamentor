@@ -18,6 +18,8 @@ import threading
 import time
 from pathlib import Path
 
+from colors import color_label  # Farbname wie in Filamentor (Farbcode → deutscher Name)
+
 import requests
 
 TYPE_LABEL = {"bambu": "Bambu Lab", "creality": "Creality", "snapmaker": "Snapmaker"}
@@ -94,7 +96,7 @@ class Filamentor:
         return {
             "id": s.get("id"), "tag_uid": s.get("nfc") or None,
             "brand": s.get("brand", ""), "material": s.get("material", ""),
-            "color_name": s.get("colorName") or "", "color_hex": s.get("hex") or "#888888",
+            "color_name": color_label(s), "color_hex": s.get("hex") or "#888888",
             "remaining_g": round(float(s.get("remaining") or 0)), "total_g": round(float(s.get("net") or 0)),
             "diameter": s.get("diameter"),
             "location": self._slot_of(s.get("id")) or s.get("location") or "",

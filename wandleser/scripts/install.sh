@@ -28,6 +28,9 @@ sudo -u "$USER_NAME" "$DIR/venv/bin/pip" install -q -r "$DIR/requirements.txt"
 [ -f "$DIR/printers.json" ] || sudo -u "$USER_NAME" cp "$DIR/printers.example.json" "$DIR/printers.json"
 [ -f "$DIR/duesen.json" ]   || sudo -u "$USER_NAME" cp "$DIR/duesen.example.json" "$DIR/duesen.json"
 
+echo "==> Unsichtbarer Mauszeiger"
+python3 "$DIR/scripts/blank_cursor.py"
+
 echo "==> Dienste einrichten"
 for s in nfc-station nfc-kiosk; do
   sed -e "s#__USER__#$USER_NAME#g" -e "s#__DIR__#$DIR#g" -e "s#__CHROMIUM__#$CHROMIUM#g" \

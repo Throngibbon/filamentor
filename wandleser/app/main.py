@@ -16,7 +16,7 @@ from flask import Flask, Response, jsonify, request, send_from_directory
 
 from filamentor import Filamentor, FilamentorError
 
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 BASE = Path(__file__).resolve().parent.parent
 CFG = yaml.safe_load((BASE / "config.yaml").read_text("utf-8"))
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -63,6 +63,7 @@ def handle_tag(uid: str, info: dict):
         log.error("Spulensuche fehlgeschlagen: %s", e)
     if spool is not None:
         spool.setdefault("tag_uid", uid)
+    broadcast({"type": "printers", "printers": load_printers(force=True)})  # Slots frisch aus Filamentor
     broadcast({"type": "scan", "uid": uid, "spool": spool, "tag": info.get("tag") or {}})
     threading.Thread(target=fil.scan, args=(uid, (spool or {}).get("id")), daemon=True).start()
 
@@ -78,6 +79,18 @@ def heartbeat():
             fil.report(name, VERSION, ok)
             last, sent = ok, time.time()
         time.sleep(2)
+
+
+def refresh_printers():
+    """Druckerliste alle 30 s neu holen; Änderungen (z. B. in Filamentor zugewiesene Spulen) gleich anzeigen."""
+    last = None
+    while True:
+        time.sleep(30)
+        pr = load_printers(force=True)
+        key = json.dumps(pr, sort_keys=True, default=str)
+        if last is not None and key != last:
+            broadcast({"type": "printers", "printers": pr})
+        last = key
 
 # ---------------- HTTP ----------------
 @app.get("/")
@@ -149,5 +162,6 @@ if __name__ == "__main__":
         reader = NfcReader(handle_tag, CFG.get("nfc", {}))
         reader.start()
     threading.Thread(target=heartbeat, daemon=True).start()
+    threading.Thread(target=refresh_printers, daemon=True).start()
     load_printers(force=True)
     app.run(host=CFG.get("listen", "127.0.0.1"), port=int(CFG.get("port", 8080)), threaded=True)
