@@ -625,7 +625,7 @@ function renderTag(s){
   if(!st.nfc){box.innerHTML='<div><div class="k">NFC</div><h2>Kein NFC-Leser gefunden</h2><div class="k">Verkabelung und I2C-Modus des PN532 prüfen, dann neu starten.</div></div>';return}
   if(st.pending){const p=spools.find(x=>x.id===st.pending);box.innerHTML=`<div><div class="k">Tag beschreiben</div><h2>Jetzt Tag auflegen</h2><div class="k">${esc(p?nameOf(p):'')}</div><div class="row"><button class="btn" data-t="cancel">Abbrechen</button></div></div>`;return}
   if(!st.uid){box.innerHTML='<div><div class="k">NFC</div><h2>Kein Tag erkannt</h2><div class="k">Spule mit dem NFC-Tag kurz ans NFC-Feld rechts vorne halten, dann auflegen. Bekannte Spulen werden automatisch gebucht, sobald das Gewicht stabil ist.</div></div>';return}
-  if(s){box.innerHTML=`${spoolPic(s,88)}<div><div class="k">Tag ${esc(st.uid)}${st.booked?' · gebucht':''}</div><h2>${esc(nameOf(s))}</h2><div class="big">Gespeichert: ${fmt(s.remaining)} g</div><div class="k" id="tagLive"></div><div class="row"><button class="btn" data-t="open">Details</button></div></div>`;return}
+  if(s){box.innerHTML=`${spoolPic(s,106)}<div><div class="k">Tag ${esc(st.uid)}${st.booked?' · gebucht':''}</div><h2>${esc(nameOf(s))}</h2><div class="big">Gespeichert: ${fmt(s.remaining)} g</div><div class="k" id="tagLive"></div><div class="row"><button class="btn" data-t="open">Details</button></div></div>`;return}
   box.innerHTML=`<div style="flex:1"><div class="k">Unbekannter Tag ${esc(st.uid)}${st.payload?' · ID '+esc(st.payload):''}</div><h2>Welche Spule ist das?</h2>
    <div class="row"><select class="f" id="assignSel" style="max-width:280px">${spools.filter(x=>x.remaining>0).sort((a,b)=>nameOf(a).localeCompare(nameOf(b))).map(x=>`<option value="${esc(x.id)}">${esc(nameOf(x))}${x.nfc?' (hat Tag)':''}</option>`).join('')||'<option value="">Noch keine Spulen</option>'}</select>
    <button class="btn" data-t="assign">Zuweisen</button><button class="btn pri" data-t="new">Neue Spule</button></div></div>`;
@@ -831,7 +831,7 @@ function render(){
   $('#dlBrand').innerHTML=[...new Set(['Bambu Lab','Prusament','Polymaker','eSun','Sunlu','Elegoo','Extrudr','Das Filament','Recycling Fabrik',...spools.map(s=>s.brand)])].filter(Boolean).map(b=>`<option value="${esc(b)}">`).join('');
   const v=visible();
   $('#shelf').innerHTML=v.length?v.map(s=>`<button class="spool ${s.remaining<=0?'empty':''} ${s.id===st.spool?'onscale':''}" data-id="${esc(s.id)}">
-    ${spoolPic(s,48)}<div style="flex:1;min-width:0"><div class="t">${esc(s.brand)} · ${esc(s.material)} · ${esc(s.diameter)} mm</div>
+    ${spoolPic(s,60)}<div style="flex:1;min-width:0"><div class="t">${esc(s.brand)} · ${esc(s.material)} · ${esc(s.diameter)} mm</div>
     <div class="n"><span class="nm">${esc(colorLabel(s))}</span>${pct(s)<=0.15&&s.remaining>0?'<span class="badge">fast leer</span>':''}${s.nfc?'<span class="badge nfc">NFC</span>':''}${slotOf(s.id)?`<span class="badge inslot">${esc(slotOf(s.id))}</span>`:''}${s.weighPending?'<span class="badge weigh">bitte wiegen</span>':''}</div>
     <div class="w">${fmt(s.remaining)} g <small>${fmt(pct(s)*100)} % · ${fmt(metres(s))} m</small></div>
     <div class="loc">${esc(s.location||'Kein Lagerort')}</div></div></button>`).join('')
@@ -1079,7 +1079,7 @@ function openDetail(id){
   if(sheetMode==='detail'&&curId===id&&$('#sheet').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   curId=id;sheetMode='detail';
   const log=[...(s.log||[])].sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,8);
-  openOv(`<div class="shHead">${spoolPic(s,96)}<div><div class="sub">${esc(s.brand)} · ${esc(s.material)} · ${esc(s.diameter)} mm</div><h2>${esc(colorLabel(s))}</h2><div class="sub">${esc(s.location||'Kein Lagerort')}</div></div><button class="x" data-a="close" aria-label="Schließen">×</button></div>
+  openOv(`<div class="shHead">${spoolPic(s,116)}<div><div class="sub">${esc(s.brand)} · ${esc(s.material)} · ${esc(s.diameter)} mm</div><h2>${esc(colorLabel(s))}</h2><div class="sub">${esc(s.location||'Kein Lagerort')}</div></div><button class="x" data-a="close" aria-label="Schließen">×</button></div>
   <div class="facts"><div><b>${fmt(s.remaining)} g</b><span>Rest von ${fmt(s.net)} g</span></div><div><b>${fmt(metres(s))} m</b><span>Restlänge</span></div><div><b>${fmt(pct(s)*100)} %</b><span>Füllstand</span></div></div>
   <div class="btns" style="margin-bottom:14px"><button class="btn pri" data-a="scalebook">Gewicht von Waage buchen</button><button class="btn" data-a="assign">Aufgelegten Tag zuweisen</button><button class="btn" data-a="write">Auf NFC-Tag schreiben</button></div>
   <div class="act">
