@@ -383,6 +383,7 @@ html[data-skin=hud] .msg{color:var(--warn)!important}
 
 /* Protokoll */
 #rdChip{display:table;margin-top:5px;cursor:pointer}.conn.warn{color:var(--warn)!important;border-color:var(--warn)!important}.rdConn{gap:6px}
+.spool .n .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rdPanel{margin:0 0 16px;cursor:pointer;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;transition:border-color .15s}
 .rdPanel:hover{border-color:var(--acc)}
 .rdIco{width:30px;height:30px;flex:none;color:var(--acc)}
@@ -624,7 +625,7 @@ function renderTag(s){
   if(!st.nfc){box.innerHTML='<div><div class="k">NFC</div><h2>Kein NFC-Leser gefunden</h2><div class="k">Verkabelung und I2C-Modus des PN532 prüfen, dann neu starten.</div></div>';return}
   if(st.pending){const p=spools.find(x=>x.id===st.pending);box.innerHTML=`<div><div class="k">Tag beschreiben</div><h2>Jetzt Tag auflegen</h2><div class="k">${esc(p?nameOf(p):'')}</div><div class="row"><button class="btn" data-t="cancel">Abbrechen</button></div></div>`;return}
   if(!st.uid){box.innerHTML='<div><div class="k">NFC</div><h2>Kein Tag erkannt</h2><div class="k">Spule mit dem NFC-Tag kurz ans NFC-Feld rechts vorne halten, dann auflegen. Bekannte Spulen werden automatisch gebucht, sobald das Gewicht stabil ist.</div></div>';return}
-  if(s){box.innerHTML=`${ring(s,88)}<div><div class="k">Tag ${esc(st.uid)}${st.booked?' · gebucht':''}</div><h2>${esc(nameOf(s))}</h2><div class="big">Gespeichert: ${fmt(s.remaining)} g</div><div class="k" id="tagLive"></div><div class="row"><button class="btn" data-t="open">Details</button></div></div>`;return}
+  if(s){box.innerHTML=`${spoolPic(s,88)}<div><div class="k">Tag ${esc(st.uid)}${st.booked?' · gebucht':''}</div><h2>${esc(nameOf(s))}</h2><div class="big">Gespeichert: ${fmt(s.remaining)} g</div><div class="k" id="tagLive"></div><div class="row"><button class="btn" data-t="open">Details</button></div></div>`;return}
   box.innerHTML=`<div style="flex:1"><div class="k">Unbekannter Tag ${esc(st.uid)}${st.payload?' · ID '+esc(st.payload):''}</div><h2>Welche Spule ist das?</h2>
    <div class="row"><select class="f" id="assignSel" style="max-width:280px">${spools.filter(x=>x.remaining>0).sort((a,b)=>nameOf(a).localeCompare(nameOf(b))).map(x=>`<option value="${esc(x.id)}">${esc(nameOf(x))}${x.nfc?' (hat Tag)':''}</option>`).join('')||'<option value="">Noch keine Spulen</option>'}</select>
    <button class="btn" data-t="assign">Zuweisen</button><button class="btn pri" data-t="new">Neue Spule</button></div></div>`;
@@ -781,6 +782,22 @@ $('#sheet').addEventListener('click',async e=>{
 });
 
 /* ---------- Regal ---------- */
+/* Spulenbild: geschlossene Scheibe mit Punkten, Wicklung in der Filamentfarbe, Füllhöhe nach Restmenge */
+function spoolPic(s,size){
+  const c=hexOk(s.hex),p=Math.max(0,Math.min(1,pct(s))),k=size<60?.55:1,N='vector-effect="non-scaling-stroke"';
+  const T=(dx,dy)=>`transform="translate(${58+dx} ${52+dy}) rotate(28) scale(.6 1)"`;
+  const h=c.replace('#',''),lum=(.3*parseInt(h.slice(0,2),16)+.59*parseInt(h.slice(2,4),16)+.11*parseInt(h.slice(4,6),16))/255;
+  const wd=lum<.18?'#ffffff30':'#0006',R=s.remaining>0?15+14*p:13;
+  let body='';for(let i=0;i<=6;i++){const t=i/6;body+=`<circle r="${R}" ${T(-13+13*t,-7+7*t)} fill="${s.remaining>0?c:'#3a4148'}" stroke="${wd}" stroke-width="${1.2*k}" ${N}/>`}
+  const dots=[[8,17,3.2,.2],[14,25.5,2.6,0]].map(([n,Rr,r,o])=>[...Array(n)].map((_,i)=>{const a=i*2*Math.PI/n+o;return `<circle cx="${(Rr*Math.cos(a)).toFixed(1)}" cy="${(Rr*Math.sin(a)).toFixed(1)}" r="${r}" fill="${c}" stroke="#ffffffb0" stroke-width="${k}" ${N}/>`}).join('')).join('');
+  const tail='M46 66 C44 88 32 92 18 95',W='#fff';
+  return `<svg class="spoolPic" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+  ${s.remaining>0?`<path d="${tail}" fill="none" stroke="${W}" stroke-width="7" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`:''}
+  <circle r="34" ${T(-13,-7)} fill="#101418" stroke="${W}" stroke-width="${2.6*k}" ${N}/>${body}
+  <circle r="34" ${T(0,0)} fill="#101418" stroke="${W}" stroke-width="${2.6*k}" ${N}/>
+  <g ${T(0,0)}><circle r="31" fill="none" stroke="#3a444c" stroke-width="${1.2*k}" ${N}/>${dots}
+  <circle r="12.5" fill="#101418" stroke="${W}" stroke-width="${2.2*k}" ${N}/><circle r="7" fill="#f2f4f5" stroke="#101418" stroke-width="${1.5*k}" ${N}/></g></svg>`;
+}
 function ring(s,size){
   const r=size*0.4,c=2*Math.PI*r,p=pct(s),h=hexOk(s.hex),sw=size*0.17,m=size/2;
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
@@ -814,12 +831,13 @@ function render(){
   $('#dlBrand').innerHTML=[...new Set(['Bambu Lab','Prusament','Polymaker','eSun','Sunlu','Elegoo','Extrudr','Das Filament','Recycling Fabrik',...spools.map(s=>s.brand)])].filter(Boolean).map(b=>`<option value="${esc(b)}">`).join('');
   const v=visible();
   $('#shelf').innerHTML=v.length?v.map(s=>`<button class="spool ${s.remaining<=0?'empty':''} ${s.id===st.spool?'onscale':''}" data-id="${esc(s.id)}">
-    ${ring(s,38)}<div style="flex:1"><div class="t">${esc(s.brand)} · ${esc(s.material)} · ${esc(s.diameter)} mm</div>
-    <div class="n">${esc(colorLabel(s))}${pct(s)<=0.15&&s.remaining>0?'<span class="badge">fast leer</span>':''}${s.nfc?'<span class="badge nfc">NFC</span>':''}${slotOf(s.id)?`<span class="badge inslot">${esc(slotOf(s.id))}</span>`:''}${s.weighPending?'<span class="badge weigh">bitte wiegen</span>':''}</div>
+    ${spoolPic(s,48)}<div style="flex:1;min-width:0"><div class="t">${esc(s.brand)} · ${esc(s.material)} · ${esc(s.diameter)} mm</div>
+    <div class="n"><span class="nm">${esc(colorLabel(s))}</span>${pct(s)<=0.15&&s.remaining>0?'<span class="badge">fast leer</span>':''}${s.nfc?'<span class="badge nfc">NFC</span>':''}${slotOf(s.id)?`<span class="badge inslot">${esc(slotOf(s.id))}</span>`:''}${s.weighPending?'<span class="badge weigh">bitte wiegen</span>':''}</div>
     <div class="w">${fmt(s.remaining)} g <small>${fmt(pct(s)*100)} % · ${fmt(metres(s))} m</small></div>
     <div class="loc">${esc(s.location||'Kein Lagerort')}</div></div></button>`).join('')
    :spools.length?'<div class="emptyState"><h2>Nichts gefunden</h2><p>Kein Treffer für diese Filter.</p></div>'
    :'<div class="emptyState"><h2>Dein Regal ist leer</h2><p>Leg eine Spule mit NFC-Tag auf die Waage und tippe oben auf „Neue Spule“ – oder lege sie hier ohne Tag an.</p><button class="btn pri" data-a="add">+ Erste Spule</button></div>';
+  requestAnimationFrame(()=>document.querySelectorAll('#shelf .nm').forEach(el=>{let f=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&f>13){f--;el.style.fontSize=f+'px'}}));
   if(!$('#vStats').hidden)renderStats();
   tagKey='';
 }
@@ -1061,7 +1079,7 @@ function openDetail(id){
   if(sheetMode==='detail'&&curId===id&&$('#sheet').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   curId=id;sheetMode='detail';
   const log=[...(s.log||[])].sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,8);
-  openOv(`<div class="shHead">${ring(s,96)}<div><div class="sub">${esc(s.brand)} · ${esc(s.material)} · ${esc(s.diameter)} mm</div><h2>${esc(colorLabel(s))}</h2><div class="sub">${esc(s.location||'Kein Lagerort')}</div></div><button class="x" data-a="close" aria-label="Schließen">×</button></div>
+  openOv(`<div class="shHead">${spoolPic(s,96)}<div><div class="sub">${esc(s.brand)} · ${esc(s.material)} · ${esc(s.diameter)} mm</div><h2>${esc(colorLabel(s))}</h2><div class="sub">${esc(s.location||'Kein Lagerort')}</div></div><button class="x" data-a="close" aria-label="Schließen">×</button></div>
   <div class="facts"><div><b>${fmt(s.remaining)} g</b><span>Rest von ${fmt(s.net)} g</span></div><div><b>${fmt(metres(s))} m</b><span>Restlänge</span></div><div><b>${fmt(pct(s)*100)} %</b><span>Füllstand</span></div></div>
   <div class="btns" style="margin-bottom:14px"><button class="btn pri" data-a="scalebook">Gewicht von Waage buchen</button><button class="btn" data-a="assign">Aufgelegten Tag zuweisen</button><button class="btn" data-a="write">Auf NFC-Tag schreiben</button></div>
   <div class="act">
