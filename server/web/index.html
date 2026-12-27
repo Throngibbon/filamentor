@@ -1216,9 +1216,9 @@ function renderPrinters(){
     <div class="pstat ${!st.connected?'off':run?(st.state==='PAUSE'?'pause':'run'):st.state==='FINISH'?'done':st.state==='FAILED'?'off':'idle'}"><b>${st.connected?esc(stTxt[st.state]||st.state||'verbunden'):'Nicht verbunden'}${run&&st.progress!=null?' · '+esc(Math.round(st.progress))+' %':''}</b><span>${!st.connected?esc(st.error||''):run?[st.job,st.left>0?'noch '+leftTxt(st.left):''].filter(Boolean).map(esc).join(' · '):''}</span></div>
     <button class="btn" data-p="edit" data-id="${esc(p.id)}">Bearbeiten</button></div>
     ${run&&st.progress!=null?`<div class="pbar"><i style="width:${Math.max(0,Math.min(100,+st.progress||0))}%"></i></div>`:''}
-    <div class="slots">${(st.slots||[]).length?(st.slots||[]).map(sl=>`<div class="slot ${(st.active||[]).includes(sl.key)?'on':''}">
-      <div class="sw"><i style="background:${esc(sl.color||'transparent')}"></i><div><b>${esc(sl.label)}</b><div class="note">${esc(sl.loaded?[sl.type,sl.brand].filter(Boolean).join(' · '):'leer')}${sl.remain!=null?' · '+esc(sl.remain)+' %':''}${sl.tag?' · RFID':''}</div></div></div>
-      <select class="f" data-slot="${esc(sl.key)}" data-printer="${esc(p.id)}" aria-label="Spule für ${esc(sl.label)}">${opts((p.assign||{})[sl.key])}</select>${nzSel(p,sl)}</div>`).join(''):`<p class="note">${st.connected?'Warte auf Slot-Daten vom Drucker …':'Slots erscheinen, sobald der Drucker verbunden ist.'}</p>`}</div></div>`}).join('');
+    <div class="slots">${(st.slots||[]).length?(st.slots||[]).map(sl=>{const asg=spools.find(s=>s.id===(p.assign||{})[sl.key]);return `<div class="slot ${(st.active||[]).includes(sl.key)?'on':''}">
+      <div class="sw"><i style="background:${esc(asg?hexOk(asg.hex):(sl.color||'transparent'))}" title="${esc(asg?'Farbe der zugeordneten Spule':'Farbe laut Drucker')}"></i><div><b>${esc(sl.label)}</b><div class="note">${esc(sl.loaded?[sl.type,sl.brand].filter(Boolean).join(' · '):'leer')}${sl.remain!=null?' · '+esc(sl.remain)+' %':''}${sl.tag?' · RFID':''}</div></div></div>
+      <select class="f" data-slot="${esc(sl.key)}" data-printer="${esc(p.id)}" aria-label="Spule für ${esc(sl.label)}">${opts((p.assign||{})[sl.key])}</select>${nzSel(p,sl)}</div>`}).join(''):`<p class="note">${st.connected?'Warte auf Slot-Daten vom Drucker …':'Slots erscheinen, sobald der Drucker verbunden ist.'}</p>`}</div></div>`}).join('');
 }
 function jobOpts(u){
   const mk=m=>String(m||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/BASIC|MATTE|SILK|HYPER|TOUGH/g,'');
@@ -1238,7 +1238,7 @@ $('#jobList').addEventListener('click',async e=>{const b=e.target.closest('[data
   const [ji,i]=b.dataset.jbook.split(':').map(Number),j=jobs[ji],sel=$(`select[data-jb="${ji}:${i}"]`);if(!sel||!sel.value)return toast('Bitte zuerst eine Spule wählen');
   b.disabled=true;try{const r=await api('/api/jobs/book',{printer:j.printer,start:j.start,idx:i,spool:sel.value});toast(`${fmt(r.g,1)} g gebucht – Rest ${fmt(r.remaining)} g`);await load();loadJobs();try{printers=await api('/api/printers');renderPrinters()}catch(_){}}catch(err){toast(err.message);b.disabled=false}});
 $('#printerList').addEventListener('change',async e=>{const s=e.target.closest('select[data-slot]');if(!s)return;
-  try{await api('/api/printers/assign',{printer:s.dataset.printer,slot:s.dataset.slot,spool:s.value});const p=printers.find(x=>x.id===s.dataset.printer);if(p){p.assign=p.assign||{};if(s.value)p.assign[s.dataset.slot]=s.value;else delete p.assign[s.dataset.slot]}toast('Zuordnung gespeichert');render()}catch(err){toast(err.message)}});
+  try{await api('/api/printers/assign',{printer:s.dataset.printer,slot:s.dataset.slot,spool:s.value});const p=printers.find(x=>x.id===s.dataset.printer);if(p){p.assign=p.assign||{};if(s.value)p.assign[s.dataset.slot]=s.value;else delete p.assign[s.dataset.slot]}toast('Zuordnung gespeichert');render();renderPrinters()}catch(err){toast(err.message)}});
 /* 1.7.4: Düsen */
 const nzTxt=n=>`${n.name} · ${String(n.diameter).replace('.',',')} mm${n.material?' · '+n.material:''}`;
 function nzSel(p,sl){const l=p.nozzles||[];if(l.length<2)return '';const cur=(p.nozzleOf||{})[sl.key]||'';
