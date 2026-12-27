@@ -16,7 +16,7 @@ from flask import Flask, Response, jsonify, request, send_from_directory
 
 from filamentor import Filamentor, FilamentorError
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BASE = Path(__file__).resolve().parent.parent
 CFG = yaml.safe_load((BASE / "config.yaml").read_text("utf-8"))
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")

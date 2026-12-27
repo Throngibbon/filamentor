@@ -203,7 +203,8 @@ header{gap:8px}
 #scan .spool p{font-size:19px!important;margin:0 0 4px}
 #scan .spool h2{font-size:30px!important;line-height:1.15;overflow-wrap:normal!important}
 #scan .spool h2 .cn{display:block;font-size:23px;margin-top:2px;white-space:nowrap}
-#scan .spool svg{width:clamp(64px,20%,88px)}
+#scan .spool{gap:18px}
+#scan .spool svg{width:clamp(110px,36%,140px)}
 #scan .spool .tags span{font-size:15px!important;padding:3px 9px}
 #scan .spool .meta{font-size:17px!important;margin-top:8px}
 #scan .spool .bar{height:10px}
@@ -239,7 +240,18 @@ function demoPrinters(){
 }
 
 /* ---------- Anzeige ---------- */
-const spoolSvg=c=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="${c}" stroke="#0003" stroke-width="2"/><circle cx="50" cy="50" r="36" fill="none" stroke="#0002" stroke-width="1.5"/><circle cx="50" cy="50" r="26" fill="none" stroke="#0002" stroke-width="1.5"/><circle cx="50" cy="50" r="17" fill="#d9dbde" stroke="#0004" stroke-width="2"/><circle cx="50" cy="50" r="7" fill="#7b7f86"/></svg>`;
+const spoolSvg=c=>{const T=(dx,dy)=>`transform="translate(${58+dx} ${52+dy}) rotate(28) scale(.6 1)"`,N='vector-effect="non-scaling-stroke"';
+ const h=(c||'').replace('#',''),lum=h.length==6?(.3*parseInt(h.slice(0,2),16)+.59*parseInt(h.slice(2,4),16)+.11*parseInt(h.slice(4,6),16))/255:.5;
+ const ln=lum<.18?'#59656e':'#101418',wd=lum<.18?'#ffffff30':'#0006';
+ let body='';for(let i=0;i<=6;i++){const t=i/6;body+=`<circle r="29" ${T(-13+13*t,-7+7*t)} fill="${c}" stroke="${wd}" stroke-width="1.2" ${N}/>`}
+ const sp=[...Array(8)].map((_,k)=>{const a=k*Math.PI/4+.2;return `<line x1="${(12*Math.cos(a)).toFixed(1)}" y1="${(12*Math.sin(a)).toFixed(1)}" x2="${(27*Math.cos(a)).toFixed(1)}" y2="${(27*Math.sin(a)).toFixed(1)}" stroke="${ln}" stroke-width="3.4" ${N}/>`}).join('');
+ const tail='M46 66 C44 88 32 92 18 95';
+ return `<svg viewBox="0 0 100 100" aria-hidden="true">
+ <path d="${tail}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>
+ <circle r="34" ${T(-13,-7)} fill="#101418" stroke="#fff" stroke-width="2.6" ${N}/>${body}
+ <circle r="34" ${T(0,0)} fill="#101418" stroke="#fff" stroke-width="2.6" ${N}/>
+ <g ${T(0,0)}><circle r="31" fill="none" stroke="#3a444c" stroke-width="1.2" ${N}/>${[[8,17,3.2,.2],[14,25.5,2.6,0]].map(([n,R,r,o])=>[...Array(n)].map((_,k)=>{const a=k*2*Math.PI/n+o;return `<circle cx="${(R*Math.cos(a)).toFixed(1)}" cy="${(R*Math.sin(a)).toFixed(1)}" r="${r}" fill="${c}" stroke="#ffffffb0" stroke-width="1" ${N}/>`}).join('')).join('')}
+ <circle r="12.5" fill="#101418" stroke="#fff" stroke-width="2.2" ${N}/><circle r="7" fill="#f2f4f5" stroke="#101418" stroke-width="1.5" ${N}/></g></svg>`};
 function fitText(el,min){if(!el)return;let f=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&f>min){f-=1;el.style.fontSize=f+'px'}if(el.scrollWidth>el.clientWidth+1)el.style.whiteSpace='normal'}
 function renderScan(){
  const el=$('scan');
