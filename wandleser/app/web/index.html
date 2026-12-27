@@ -93,7 +93,7 @@ body.land main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-r
 </style>
 <section id="asg">
 <button class="pick" id="pPrinter" data-k="printer"><span><small>Drucker</small><b id="lPrinter">auswählen</b></span><i class="chev"></i></button>
-<button class="pick" id="pSlot" data-k="slot"><span><small>Slot</small><b id="lSlot">zuerst Drucker wählen</b></span><i class="chev"></i></button>
+<button class="pick" id="pSlot" data-k="slot"><span><small id="sSlot">Slot</small><b id="lSlot">zuerst Drucker wählen</b></span><i class="chev"></i></button>
 <button class="pick" id="pNozzle" data-k="nozzle"><span><small>Düse</small><b id="lNozzle">zuerst Drucker wählen</b></span><i class="chev"></i></button>
 <div id="warn"></div>
 <button id="go" disabled>Spule scannen</button>
@@ -199,6 +199,14 @@ header{gap:8px}
 @keyframes arc{0%,15%{opacity:.25}30%,60%{opacity:1}85%,100%{opacity:.25}}
 .brand{margin-top:14px;padding:6px 14px;font:700 15px/1 var(--disp);letter-spacing:.32em;text-indent:.32em;color:var(--cy);border:1px solid var(--cyd);background:rgba(0,140,149,.08);text-shadow:0 0 10px rgba(0,140,149,.6)}
 @media (prefers-reduced-motion:reduce){.waves .nfcsym path{opacity:1!important}}
+/* erkannte Spule: größere Schrift (Wunsch 27.12.) */
+#scan .spool p{font-size:19px!important;margin:0 0 4px}
+#scan .spool h2{font-size:30px!important;line-height:1.15;overflow-wrap:normal!important}
+#scan .spool h2 .cn{display:block;font-size:23px;margin-top:2px;white-space:nowrap}
+#scan .spool svg{width:clamp(64px,20%,88px)}
+#scan .spool .tags span{font-size:15px!important;padding:3px 9px}
+#scan .spool .meta{font-size:17px!important;margin-top:8px}
+#scan .spool .bar{height:10px}
 </style>
 <script>
 {
@@ -224,21 +232,23 @@ function demoPrinters(){
  ['Bambu Lab P1S',['AMS · Slot 1','AMS · Slot 2','AMS · Slot 3','AMS · Slot 4'],[['N1','Düse',.4,'Edelstahl']]],
  ['Voron 2.4',['Spulenhalter'],[['N1','Düse',.6,'gehärtet']]]];
  const H=['Halle A','Halle B','Halle C'];
- return Array.from({length:54},(_,k)=>{const n=k+1,[m,sl,nz]=M[k%6];return{id:'D'+String(n).padStart(2,'0'),name:'Drucker '+String(n).padStart(2,'0'),group:H[Math.floor(k/18)],model:m,
+ const lager={id:'lager',name:'Lager',group:'Lager',model:'Spule zurück ins Lager',online:true,lager:true,nozzles:[],slots:['Regal 1','Regal 2','Trockenbox'].map(l=>({id:l,name:l,spool:null}))};
+ return [lager].concat(Array.from({length:54},(_,k)=>{const n=k+1,[m,sl,nz]=M[k%6];return{id:'D'+String(n).padStart(2,'0'),name:'Drucker '+String(n).padStart(2,'0'),group:H[Math.floor(k/18)],model:m,
   slots:n%17==0?[]:sl.map((s,i)=>({id:'S'+(i+1),name:s,spool:(n*7+i*3)%5==0?DEMO_SPOOLS[(n+i)%7]:null})),
-  nozzles:nz.map(([id,name,diameter,material])=>({id,name,diameter,material}))}});
+  nozzles:nz.map(([id,name,diameter,material])=>({id,name,diameter,material}))}}));
 }
 
 /* ---------- Anzeige ---------- */
 const spoolSvg=c=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="${c}" stroke="#0003" stroke-width="2"/><circle cx="50" cy="50" r="36" fill="none" stroke="#0002" stroke-width="1.5"/><circle cx="50" cy="50" r="26" fill="none" stroke="#0002" stroke-width="1.5"/><circle cx="50" cy="50" r="17" fill="#d9dbde" stroke="#0004" stroke-width="2"/><circle cx="50" cy="50" r="7" fill="#7b7f86"/></svg>`;
+function fitText(el,min){if(!el)return;let f=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&f>min){f-=1;el.style.fontSize=f+'px'}if(el.scrollWidth>el.clientWidth+1)el.style.whiteSpace='normal'}
 function renderScan(){
  const el=$('scan');
  if(S.spool){const s=S.spool,pct=s.total_g?Math.round(100*s.remaining_g/s.total_g):null;
-  el.innerHTML=`<button class="x" id="xS">Abbrechen</button><div class="spool">${spoolSvg(hex(s.color_hex))}<div><p>${esc(s.brand)}</p><h2>${esc(s.material)} · ${esc(s.color_name)}</h2>
+  el.innerHTML=`<button class="x" id="xS">Abbrechen</button><div class="spool">${spoolSvg(hex(s.color_hex))}<div><p>${esc(s.brand)}</p><h2>${esc(s.material)}${s.color_name?`<span class="cn">${esc(s.color_name)}</span>`:''}</h2>
   <div class="tags"><span>ID ${esc(s.id)}</span>${s.diameter?`<span>${esc(s.diameter)} mm</span>`:''}</div>
   ${pct!=null?`<div class="meta">${esc(s.remaining_g)} g von ${esc(s.total_g)} g übrig</div><div class="bar"><i style="width:${pct}%"></i></div>`:''}
   ${s.location?`<div class="meta">Aktuell: ${esc(s.location)}</div>`:''}</div></div>`;
-  $('xS').onclick=reset;
+  $('xS').onclick=reset;requestAnimationFrame(()=>fitText(el.querySelector('.cn'),15));
  }else if(S.unknown){const u=S.unknown;
   el.innerHTML=`<button class="x" id="xS">Abbrechen</button><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="var(--warn)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg>
   <h2 class="unk">Spule nicht in Filamentor</h2><p>Tag-UID ${esc(u.uid)}</p>${u.tag&&u.tag.material?`<p>Auf dem Tag: ${esc(u.tag.brand||'')} ${esc(u.tag.material)} ${esc(u.tag.color_hex||'')}</p>`:''}<p style="margin-top:8px">Bitte die Spule zuerst in Filamentor anlegen und den Tag verknüpfen.</p>`;
@@ -249,15 +259,16 @@ function renderScan(){
  }
 }
 function renderPicks(){
- const p=S.printer,has=!!S.spool;
+ const p=S.printer,has=!!S.spool,L=!!(p&&p.lager);
  $('lPrinter').textContent=p?`${p.name} · ${p.model}`:'auswählen';
+ $('sSlot').textContent=L?'Lagerort':'Slot';$('pNozzle').style.display=L?'none':'';
  $('lSlot').textContent=p?(S.slot?S.slot.name:'auswählen'):'zuerst Drucker wählen';
  $('lNozzle').textContent=p?(S.nozzle?`${S.nozzle.name} · ${S.nozzle.diameter} mm`:'auswählen'):'zuerst Drucker wählen';
  $('pPrinter').classList.toggle('set',!!p);$('pSlot').classList.toggle('set',!!S.slot);$('pNozzle').classList.toggle('set',!!S.nozzle);
  $('pSlot').disabled=$('pNozzle').disabled=!p;
- const ready=has&&p&&S.slot&&S.nozzle;
+ const ready=has&&p&&S.slot&&(L||S.nozzle);
  $('go').disabled=!ready;
- $('go').textContent=!has?'Spule scannen':ready?'Zuweisen':'Drucker, Slot und Düse wählen';
+ $('go').textContent=!has?'Spule scannen':ready?(L?'Ins Lager':'Zuweisen'):(L?'Lagerort wählen':'Drucker, Slot und Düse wählen');
  const w=$('warn'),m=(S.spool&&S.spool.material||'').toUpperCase();
  let t='';
  if(S.nozzle&&/CF|GF|GLOW/.test(m)&&/messing|brass/i.test(S.nozzle.material||''))t='Achtung: abrasives Filament auf Messingdüse.';
@@ -266,7 +277,7 @@ function renderPicks(){
 }
 const freeSlots=p=>p.slots.filter(s=>!s.spool).length;
 function choosePrinter(p){
- S.printer=p;S.slot=p.slots.find(s=>!s.spool)||(p.slots.length==1?p.slots[0]:null);
+ S.printer=p;S.slot=p.lager?(p.slots.find(s=>S.spool&&s.name==S.spool.location)||(p.slots.length==1?p.slots[0]:null)):(p.slots.find(s=>!s.spool)||(p.slots.length==1?p.slots[0]:null));
  S.nozzle=p.nozzles.length==1?p.nozzles[0]:(S.slot&&S.slot.nozzle&&p.nozzles.find(n=>n.id==S.slot.nozzle))||null;
  try{localStorage.setItem('fs-printer',p.id)}catch(e){}
  renderPicks();
@@ -276,7 +287,7 @@ function choosePrinter(p){
 function openSheet(k){
  if(k!='printer'&&!S.printer)return;
  touch();
- $('shT').textContent={printer:'Drucker wählen',slot:'Slot an '+(S.printer&&S.printer.name),nozzle:'Düse an '+(S.printer&&S.printer.name)}[k];
+ $('shT').textContent={printer:'Drucker wählen',slot:S.printer&&S.printer.lager?'Lagerort wählen':'Slot an '+(S.printer&&S.printer.name),nozzle:'Düse an '+(S.printer&&S.printer.name)}[k];
  const chips=$('chips');
  if(k=='printer'){const g=['Alle',...new Set(S.printers.map(p=>p.group).filter(Boolean))];
   chips.style.display=g.length>2?'flex':'none';
@@ -284,8 +295,8 @@ function openSheet(k){
   chips.onclick=e=>{const b=e.target.closest('button');if(b){S.group=b.dataset.g;openSheet('printer')}};
  }else chips.style.display='none';
  let rows=[];
- if(k=='printer')rows=S.printers.filter(p=>S.group=='Alle'||p.group==S.group).map(p=>`<button class="row${S.printer&&S.printer.id==p.id?' sel':''}" data-id="${esc(p.id)}"><span class="num">${esc(p.id)}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(p.model)}${p.group?' · '+esc(p.group):''}</small></span><span class="r">${p.slots.length?`${freeSlots(p)}/${p.slots.length} frei${p.online?'':' · <span class="off">offline</span>'}`:'<span class="off">nicht verbunden</span>'}<br>${p.nozzles.length} Düse${p.nozzles.length>1?'n':''}</span></button>`);
- if(k=='slot')rows=S.printer.slots.map(s=>`<button class="row${S.slot&&S.slot.id==s.id?' sel':''}" data-id="${esc(s.id)}"><span class="sw${s.spool?'':' empty'}" style="${s.spool?'background:'+hex(s.spool.color_hex):''}"></span><span class="t"><b>${esc(s.name)}</b><small>${s.spool?esc(s.spool.material+' · '+s.spool.color_name):'leer'}</small></span></button>`);
+ if(k=='printer')rows=S.printers.filter(p=>S.group=='Alle'||p.group==S.group).map(p=>`<button class="row${S.printer&&S.printer.id==p.id?' sel':''}" data-id="${esc(p.id)}"><span class="num">${p.lager?'LGR':esc(p.id)}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(p.model)}${p.group&&!p.lager?' · '+esc(p.group):''}</small></span><span class="r">${p.lager?`${p.slots.length} Lagerort${p.slots.length>1?'e':''}`:p.slots.length?`${freeSlots(p)}/${p.slots.length} frei${p.online===false?' · <span class="off">offline</span>':''}`:'<span class="off">nicht verbunden</span>'}${p.lager?'':`<br>${p.nozzles.length} Düse${p.nozzles.length>1?'n':''}`}</span></button>`);
+ if(k=='slot')rows=S.printer.slots.map(s=>`<button class="row${S.slot&&S.slot.id==s.id?' sel':''}" data-id="${esc(s.id)}"><span class="sw${s.spool?'':' empty'}" style="${s.spool?'background:'+hex(s.spool.color_hex):''}"></span><span class="t"><b>${esc(s.name)}</b><small>${S.printer.lager?'Lagerort':s.spool?esc(s.spool.material+' · '+s.spool.color_name):'leer'}</small></span></button>`);
  if(k=='nozzle')rows=S.printer.nozzles.map(n=>`<button class="row${S.nozzle&&S.nozzle.id==n.id?' sel':''}" data-id="${esc(n.id)}"><span class="t"><b>${esc(n.name)}</b><small>${esc(n.diameter)} mm${n.material?' · '+esc(n.material):''}</small></span></button>`);
  if(k=='slot'&&!rows.length)rows=['<p class="empty-note">Filamentor kennt die Slots dieses Druckers erst, wenn er verbunden ist. Drucker einschalten und kurz warten.</p>'];
  const list=$('list');list.innerHTML=rows.join('');
@@ -294,7 +305,7 @@ function openSheet(k){
   if(k=='slot'){S.slot=S.printer.slots.find(s=>s.id==id);const nz=S.slot&&S.slot.nozzle&&S.printer.nozzles.find(n=>n.id==S.slot.nozzle);if(nz)S.nozzle=nz}
   if(k=='nozzle')S.nozzle=S.printer.nozzles.find(n=>n.id==id);
   closeSheet();renderPicks();
-  if(k=='printer'&&!S.slot)openSheet('slot');else if(k!='nozzle'&&S.slot&&!S.nozzle)openSheet('nozzle');};
+  if(k=='printer'&&!S.slot)openSheet('slot');else if(k!='nozzle'&&S.slot&&!S.nozzle&&!S.printer.lager)openSheet('nozzle');};
  $('sheet').classList.add('open');
  const sel=list.querySelector('.sel');if(sel)sel.scrollIntoView({block:'center'});
 }
@@ -312,22 +323,22 @@ function onScan(ev){
 function showDone(ok,msg){
  const s=S.spool,d=$('done');
  d.className='open'+(ok?'':' err');
- d.innerHTML=ok?`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7 12.5 3.2 3.2L17 9"/></svg><h2>Zugewiesen</h2><p>${esc(s.material)} · ${esc(s.color_name)}</p><p><b>${esc(S.printer.name)}</b> · ${esc(S.slot.name)} · ${esc(S.nozzle.name)} ${esc(S.nozzle.diameter)} mm</p><button id="dOk">Nächste Spule</button>`
+ d.innerHTML=ok?`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7 12.5 3.2 3.2L17 9"/></svg><h2>${S.printer.lager?'Im Lager':'Zugewiesen'}</h2><p>${esc(s.material)} · ${esc(s.color_name)}</p><p><b>${esc(S.printer.name)}</b> · ${esc(S.slot.name)}${S.printer.lager?'':` · ${esc(S.nozzle.name)} ${esc(S.nozzle.diameter)} mm`}</p><button id="dOk">Nächste Spule</button>`
  :`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9 9l6 6M15 9l-6 6"/></svg><h2>Nicht gespeichert</h2><p>${esc(msg)}</p><button id="dOk">Zurück</button>`;
  $('dOk').onclick=()=>{d.className='';clearTimeout(S.doneT);if(ok)reset()};
  if(ok)S.doneT=setTimeout(()=>{d.className='';reset()},6000);
 }
 async function assign(){
- const body={spool_id:S.spool.id,tag_uid:S.spool.tag_uid||null,printer_id:S.printer.id,slot_id:S.slot.id,nozzle_id:S.nozzle.id};
+ const body={spool_id:S.spool.id,tag_uid:S.spool.tag_uid||null,printer_id:S.printer.id,slot_id:S.slot.id,nozzle_id:S.nozzle?S.nozzle.id:null};
  $('go').disabled=true;$('go').textContent='Speichere …';
  try{
   if(!S.demo){const r=await fetch('/api/assign',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
    const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false)throw new Error(j.error||('HTTP '+r.status));
    if(j.printers)S.printers=j.printers,S.printer=S.printers.find(p=>p.id==S.printer.id)||S.printer;}
   S.printers.forEach(p=>p.slots.forEach(s=>{if(s.spool&&s.spool.id==S.spool.id)s.spool=null}));
-  S.slot.spool=Object.assign({},S.spool);
+  if(!S.printer.lager)S.slot.spool=Object.assign({},S.spool);else S.spool.location=S.slot.name;
   showDone(true);
-  const keep=S.printer;S.slot=keep.slots.find(s=>!s.spool)||null;
+  const keep=S.printer;if(!keep.lager)S.slot=keep.slots.find(s=>!s.spool)||null;
  }catch(e){showDone(false,e.message||'Verbindung zu Filamentor fehlgeschlagen');}
  renderPicks();
 }

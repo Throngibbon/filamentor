@@ -153,7 +153,34 @@ class Filamentor:
                 "online": bool(st.get("connected")),
                 "slots": slots, "nozzles": self._nozzles(p),
             })
-        return sorted(out, key=lambda x: x["name"].lower())
+        return [self._lager()] + sorted(out, key=lambda x: x["name"].lower())
+
+    # ---------------- Lager als Ziel ----------------
+    LAGER = "lager"
+
+    def _lager(self, spools=None):
+        """Eintrag „Lager“ ganz oben in der Druckerliste: Spule aus dem Drucker nehmen und einen Lagerort setzen.
+        Die Lagerorte sind die, die in Filamentor schon an Spulen vergeben sind."""
+        locs = sorted({str(s.get("location") or "").strip() for s in (spools if spools is not None else self.spools())}
+                      - {"", "Bestellt"}, key=str.lower) or ["Lager"]
+        return {"id": self.LAGER, "name": "Lager", "group": "Lager", "model": "Spule zurück ins Lager",
+                "online": True, "lager": True, "nozzles": [],
+                "slots": [{"id": l, "name": l, "spool": None, "nozzle": None} for l in locs]}
+
+    def to_lager(self, spool_id, location):
+        """Spule aus jedem Drucker-Slot nehmen und den Lagerort in Filamentor setzen."""
+        for p in self._req("GET", "/api/printers"):
+            for key, sid in (p.get("assign") or {}).items():
+                if sid == spool_id:
+                    self._req("POST", "/api/printers/assign",
+                              {"printer": p["id"], "slot": key, "spool": "", "reader": self.reader_id})
+        raw = next((s for s in self.spools(0) if str(s.get("id")) == str(spool_id)), None)
+        if raw is None:
+            raise FilamentorError("Spule nicht gefunden")
+        if location and raw.get("location") != location:
+            self._req("POST", "/api/spools", dict(raw, location=location))
+        self._spools_t = 0
+        return {"ok": True}
 
     # ---------------- Slots auch ohne Verbindung ----------------
     def _slot_list(self, p):
@@ -189,6 +216,8 @@ class Filamentor:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
         if self.mode == "mock":
             return {"ok": True}
+        if b["printer_id"] == self.LAGER:
+            return self.to_lager(b["spool_id"], b["slot_id"])
         res = self._req("POST", "/api/printers/assign",
                         {"printer": b["printer_id"], "slot": b["slot_id"], "spool": b["spool_id"],
                          "nozzle": b.get("nozzle_id"), "reader": self.reader_id})

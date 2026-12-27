@@ -16,7 +16,7 @@ from flask import Flask, Response, jsonify, request, send_from_directory
 
 from filamentor import Filamentor, FilamentorError
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BASE = Path(__file__).resolve().parent.parent
 CFG = yaml.safe_load((BASE / "config.yaml").read_text("utf-8"))
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -98,7 +98,8 @@ def printers():
 @app.post("/api/assign")
 def assign():
     b = request.get_json(force=True) or {}
-    missing = [k for k in ("spool_id", "printer_id", "slot_id", "nozzle_id") if not b.get(k)]
+    need = ("spool_id", "printer_id", "slot_id") + (() if b.get("printer_id") == fil.LAGER else ("nozzle_id",))
+    missing = [k for k in need if not b.get(k)]
     if missing:
         return jsonify(ok=False, error="Fehlt: " + ", ".join(missing)), 400
     try:
@@ -107,7 +108,7 @@ def assign():
         return jsonify(ok=False, error=str(e)), 502
     pr = load_printers(force=True)
     broadcast({"type": "printers", "printers": pr})
-    log.info("Spule %s -> %s/%s/%s", b["spool_id"], b["printer_id"], b["slot_id"], b["nozzle_id"])
+    log.info("Spule %s -> %s/%s/%s", b["spool_id"], b["printer_id"], b["slot_id"], b.get("nozzle_id") or "-")
     return jsonify(ok=True, result=res, printers=pr)
 
 
