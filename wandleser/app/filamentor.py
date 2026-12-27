@@ -140,7 +140,7 @@ class Filamentor:
             assign = p.get("assign") or {}
             noz_of = p.get("nozzleOf") or {}
             slots = []
-            for sl in st.get("slots") or []:
+            for sl in self._slot_list(p):
                 sp = by_id.get(assign.get(sl.get("key")))
                 slots.append({"id": sl.get("key"), "name": sl.get("label") or sl.get("key"),
                               "spool": self._conv_spool(sp) if sp else None,
@@ -154,6 +154,33 @@ class Filamentor:
                 "slots": slots, "nozzles": self._nozzles(p),
             })
         return sorted(out, key=lambda x: x["name"].lower())
+
+    # ---------------- Slots auch ohne Verbindung ----------------
+    def _slot_list(self, p):
+        """Slots eines Druckers. Ist er gerade nicht verbunden, gelten die zuletzt gesehenen Slots
+        (slots_cache.json), sonst die belegten Slots und der externe Spulenhalter."""
+        pid, live = str(p.get("id")), [{"key": x.get("key"), "label": x.get("label") or x.get("key")}
+                                        for x in (p.get("status") or {}).get("slots") or [] if x.get("key")]
+        path = self.base / "slots_cache.json"
+        try:
+            cache = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            cache = {}
+        if live:
+            if cache.get(pid) != live:
+                cache[pid] = live
+                try:
+                    path.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+                except OSError:
+                    pass
+            return live
+        if cache.get(pid):
+            return cache[pid]
+        keys = list((p.get("assign") or {}).keys())
+        if p.get("type") in ("creality", "bambu") and "ext" not in keys:
+            keys.append("ext")
+        names = {"ext": "Extern", "ext2": "Extern 2"}
+        return [{"key": k, "label": names.get(k, k)} for k in keys]
 
     # ---------------- Zuweisen ----------------
     def assign(self, b: dict):
