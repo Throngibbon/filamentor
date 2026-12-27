@@ -1,5 +1,7 @@
 # Filamentor-Waage – Gehäuse mit 2,8″-Farbdisplay
 
+> Neu: schmale Bauform **M** mit hochkant stehender Spule → [README_M.md](README_M.md)
+
 Druckfertige 3MF-Dateien für die Filamentor-Waage: großes Farbdisplay vorne, Wiegeteller hinten. So bleibt das Display auch mit aufgelegter 1-kg-Spule frei. Links neben dem Display sitzt das Filamentor-Logo, rechts das **NFC-Feld mit Funkwellen-Symbol – der NFC-Leser liegt direkt darunter**: Spule kurz mit dem Tag ans NFC-Feld halten, dann auflegen. Schriftzug, Display-Rahmen, Logo, NFC-Symbol und der Ring am Teller sind **bündige Einleger in Akzentfarbe**. Mit AMS, CFS oder X2D-Doppeldüse druckst du sie automatisch farbig, mit einer Farbe druckst du alles einfarbig.
 
 Von außen sind keine Schrauben zu sehen: Der Deckel hält mit Magneten, die Wägezelle ist von oben verschraubt, der Boden ist geschlossen. Nur hinten halten zwei kleine Schrauben die USB-C-Buchse, an der das Kabel jederzeit tauschbar steckt.
