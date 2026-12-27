@@ -15,7 +15,7 @@ part = "all";
 /* ---------- Maße der Bauteile ---------- */
 disp_w = 106.0;   disp_h = 68.0;    disp_t = 14.05;  // Display außen (Berrybase), Dicke laut Waveshare-FAQ
 act_w  = 95;      act_h  = 54;                        // sichtbare Fläche (angenommen, nachmessen!)
-win_dx = 0;       win_dy = 0;                         // Versatz Fenster ggü. Mitte
+win_dx = 0;       win_dy = 4;                         // Bildfläche sitzt 4 mm über der Displaymitte (gemessen am Wandleser)
 nfc_w  = 42.7;    nfc_h  = 40.4;    nfc_t = 1.6;      // PN532-Platine
 pi_l   = 85;      pi_w   = 56;                        // Pi 5 / Pi 4B
 pi_quer = true;   // Pi quer einbauen (für Display im Querformat)
@@ -181,7 +181,7 @@ else if(part=="back") backplate();
 else if(part=="preview"){                         // nur Ansicht: zusammengebaut mit Display und NFC
   color("#8a8f96") shell();
   color("#111418") translate([wall+cx-disp_w/2, wall+d_cy-disp_h/2, front]) cube([disp_w,disp_h,disp_t]);
-  color("#0d2a33") translate([wall+cx-act_w/2, wall+d_cy-act_h/2, front-0.4]) cube([act_w,act_h,0.5]);
+  color("#0d2a33") translate([wall+cx+win_dx-act_w/2, wall+d_cy+win_dy-act_h/2, front-0.4]) cube([act_w,act_h,0.5]);
   color("#1f5fbf") translate([wall+cx-nfc_w/2, wall+n_cy-nfc_h/2, front]) cube([nfc_w,nfc_h,nfc_t]);
   color("#008c95") inlay();
   color("#008c95") translate([0,0,D]) mirror([0,0,1]) backplate();
