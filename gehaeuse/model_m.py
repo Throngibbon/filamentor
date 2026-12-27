@@ -250,15 +250,14 @@ def wordmark_on_front(text, x0, x1, zc, h, yface, depth=0.8):
 
 
 def mulde_akzent(top):
+    """(Schriftzug, Logo) vorne an der Mulde – getrennt, damit beide eine eigene Farbe bekommen können."""
     fz = (BH + 2 + top) / 2
-    m = geo.Mesh()
-    m.add(wordmark_on_front("FILAMENTOR", X0 + 30, X1 - 6, fz, 8.0, Y0))
+    txt = wordmark_on_front("FILAMENTOR", X0 + 30, X1 - 6, fz, 8.0, Y0)
     lx = X0 + 15
     def band(r0, r1, a0, a1):
         return swap(extrude(geo.ccw(arc_band(lx, fz, r0, r1, a0, a1, 40)), [], Y0 - 0.8, Y0 + 0.01), 'y')
-    m.add(band(5.4, 8.2, -180, 90))
-    m.add(swap(cyl(lx, fz, 3.3, Y0 - 0.8, Y0 + 0.01, 32), 'y'))
-    return m
+    logo = M(band(5.4, 8.2, -180, 90), swap(cyl(lx, fz, 3.3, Y0 - 0.8, Y0 + 0.01, 32), 'y'))
+    return txt, logo
 
 
 def distanzstueck():
@@ -393,7 +392,8 @@ def lie_on_back(m):
 def main():
     os.makedirs(OUT, exist_ok=True)
     mul, top = mulde()
-    akz = mulde_akzent(top)
+    txt, logo = mulde_akzent(top)
+    akz = M(txt, logo)
     parts = {
         "Bodenplatte": bodenplatte(),
         "Gehaeuse": gehaeuse(),
@@ -420,7 +420,7 @@ def main():
     geo.write_3mf(os.path.join(OUT, "Filamentor_M_Bodenplatte.3mf"), [("Bodenplatte", [("Bodenplatte", pr["Bodenplatte"])])], "Filamentor M – Bodenplatte")
     geo.write_3mf(os.path.join(OUT, "Filamentor_M_Gehaeuse.3mf"), [("Gehäuse", [("Gehäuse", pr["Gehaeuse"])])], "Filamentor M – Gehäuse (auf der Rückwand liegend)")
     geo.write_3mf(os.path.join(OUT, "Filamentor_M_Mulde.3mf"),
-                  [("Mulde", [("Mulde (Makita-Blau)", mul.moved(dx, dy, dz)), ("Schrift + Logo (Akzentfarbe)", akz.moved(dx, dy, dz))])], "Filamentor M – Mulde")
+                  [("Mulde", [("Mulde (Makita-Blau)", mul.moved(dx, dy, dz)), ("Schriftzug (grau)", txt.moved(dx, dy, dz)), ("Logo (weiß)", logo.moved(dx, dy, dz))])], "Filamentor M – Mulde")
     small = [("Arm", [("Arm", pr["Arm"].moved(-45, 0, 0))]), ("Distanzstück", [("Distanzstück", pr["Distanzstueck"].moved(0, 0, 0))]),
              ("Display-Rahmen", [("Display-Rahmen (Makita-Blau)", pr["Display-Rahmen"].moved(0, 90, 0))])]
     geo.write_3mf(os.path.join(OUT, "Filamentor_M_Kleinteile.3mf"), small, "Filamentor M – Arm, Distanzstück, Display-Rahmen")

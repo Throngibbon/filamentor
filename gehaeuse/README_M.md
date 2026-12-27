@@ -12,10 +12,10 @@ Das Modell erzeugt `python3 model_m.py`, die Bilder `python3 vorschau_m.py`.
 |---|---|---|---|
 | `3mf_m/Filamentor_M_Gehaeuse.3mf` | Gehäuse | 118 × 53 × **250 hoch** | **auf der Rückwand liegend**, ohne Stützen |
 | `3mf_m/Filamentor_M_Bodenplatte.3mf` | Bodenplatte mit Zellensockel und Domen | 118 × 250 × 12 | flach, Senkungen unten |
-| `3mf_m/Filamentor_M_Mulde.3mf` | Mulde + Schrift/Logo (zweite Farbe) | 92 × 127 × 43 | Boden unten |
+| `3mf_m/Filamentor_M_Mulde.3mf` | Mulde + Schriftzug + Logo (eigene Farben) | 92 × 127 × 43 | Boden unten |
 | `3mf_m/Filamentor_M_Kleinteile.3mf` | NFC-Arm, Distanzstück, Display-Rahmen | – | Arm kopfüber, Rahmen mit der Sichtseite unten |
 
-Das Gehäuse braucht 250 mm Bauhöhe: passt auf X1C/P1S, X2D und K2 Plus, auf der K1 nur knapp. Vorschlag: PLA oder PETG, 3 Wände, 15 % Füllung. Mulde und Display-Rahmen in Makita-Blau, Schrift/Logo weiß (mit AMS/CFS oder als Farbwechsel).
+Das Gehäuse braucht 250 mm Bauhöhe: passt auf X1C/P1S, X2D und K2 Plus, auf der K1 nur knapp. Vorschlag: PLA oder PETG, 3 Wände, 15 % Füllung. Mulde und Display-Rahmen in Makita-Blau, Schriftzug grau, Logo weiß (mit AMS/CFS oder als Farbwechsel).
 
 ## Schrauben und Einsätze
 
