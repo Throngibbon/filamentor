@@ -95,7 +95,9 @@ def refresh_printers():
 # ---------------- HTTP ----------------
 @app.get("/")
 def index():
-    return send_from_directory(WEB, "index.html")
+    r = send_from_directory(WEB, "index.html")
+    r.headers["Cache-Control"] = "no-store"     # Kiosk-Browser soll nach einem Update nie eine alte Seite zeigen
+    return r
 
 
 @app.get("/api/status")
