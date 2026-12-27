@@ -21,6 +21,7 @@ import imaplib
 import socket
 import ssl
 import json
+import math
 import os
 import re
 import secrets
@@ -33,7 +34,7 @@ from urllib.parse import parse_qs, urlparse
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-VERSION = "1.11.4"
+VERSION = "1.12.0"
 import maintenance  # noqa: E402
 from maintenance import MaintError  # noqa: E402
 
@@ -163,6 +164,76 @@ def mark_restock(old, s):
         s["restock"] = now_ms()
     if not s["restock"]:
         s.pop("restock", None)
+
+
+ORDERED = "Bestellt"
+
+
+def on_list(s):
+    """Steht die Spule auf der Nachkaufliste? (fast leer ≤ 15 % oder leer geworden, noch nicht nachbestellt)"""
+    if s.get("reordered") or s.get("location") == ORDERED:
+        return False
+    rem, net = num(s.get("remaining")), num(s.get("net"), 1000) or 1000
+    return rem / net <= 0.15 if round(rem) > 0 else bool(num(s.get("restock")))
+
+
+def _hex_rgb(h):
+    h = str(h or "#888888").lstrip("#")
+    try:
+        return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+    except ValueError:
+        return [136, 136, 136]
+
+
+def reorder_match(new):
+    """Sucht zur neu bestellten Spule die passende Spule auf der Nachkaufliste (Marke, Material, Farbe)."""
+    def key(v):
+        return re.sub(r"[^A-Z0-9]", "", str(v or "").upper())
+    best, bd = None, 1e9
+    for c in all_spools():
+        if c.get("id") == new.get("id") or not on_list(c):
+            continue
+        if key(c.get("brand")) != key(new.get("brand")) or key(c.get("material")) != key(new.get("material")):
+            continue
+        same_name = key(color_label(c)) and key(color_label(c)) == key(color_label(new))
+        d = math.dist(_hex_rgb(c.get("hex")), _hex_rgb(new.get("hex")))
+        if not same_name and d > 60:
+            continue
+        score = (0 if same_name else d) + num(c.get("remaining")) / 100
+        if score < bd:
+            best, bd = c, score
+    return best
+
+
+def link_reorder(new, old=None):
+    """Verknüpft eine Nachbestellung mit der Spule auf der Liste: die alte fliegt von der Liste."""
+    old = old or reorder_match(new)
+    if not old:
+        return None
+    new["replaces"] = old["id"]
+    new["prevLoc"] = "" if old.get("location") in (ORDERED, "Storniert") else str(old.get("location") or "")
+    old["reordered"] = new["id"]
+    put_spool(old)
+    return old
+
+
+def arrived(s):
+    """Nachbestellung ist angekommen: ins normale Lager (an den Ort der alten Spule)."""
+    s["location"] = s.pop("prevLoc", "") or ""
+    s.pop("ordered", None)
+    s["arrived"] = now_ms()
+    put_spool(s)
+    return s
+
+
+def cancel_order(s):
+    s["location"] = "Storniert"
+    s.pop("ordered", None)
+    old = get_spool(str(s.get("replaces") or ""))
+    if old and old.get("reordered") == s.get("id"):
+        old.pop("reordered", None)
+        put_spool(old)
+    put_spool(s)
 
 
 def put_spool(s, bump=True, ev=None):
@@ -631,6 +702,30 @@ class Handler(BaseHTTPRequestHandler):
             s["updated"] = now_ms()
             put_spool(s)
             return self.send(200, s)
+        if path == "/api/spools/reorder":
+            old = get_spool(str(b.get("id", "")))
+            if not old:
+                raise ApiError(404, "Nicht gefunden")
+            n = {k: v for k, v in old.items() if k not in ("log", "nfc", "restock", "reordered", "printerTag", "weighPending", "order",
+                                                            "replaces", "prevLoc", "arrived", "updated", "ofd")}
+            n.update(id=secrets.token_hex(6), remaining=round(num(old.get("net"), 1000)), location=ORDERED, ordered=now_ms(),
+                     bought=time.strftime("%Y-%m-%d"), notes="Nachbestellung" + (f" · {old['notes']}" if old.get("notes") else ""))
+            n = sanitize(n)
+            link_reorder(n, old)
+            n["updated"] = now_ms()
+            put_spool(n, ev={"k": "neu", "src": "App", "note": "Nachbestellt"})
+            return self.send(200, n)
+        if path == "/api/spools/arrived":
+            sp = get_spool(str(b.get("id", "")))
+            if not sp:
+                raise ApiError(404, "Nicht gefunden")
+            return self.send(200, arrived(sp))
+        if path == "/api/spools/cancelorder":
+            sp = get_spool(str(b.get("id", "")))
+            if not sp:
+                raise ApiError(404, "Nicht gefunden")
+            cancel_order(sp)
+            return self.send(200, sp)
         if path == "/api/spools/restock":
             sp = get_spool(str(b.get("id", "")))
             if not sp:
@@ -1173,17 +1268,17 @@ def mail_apply(found):
             n = 0
             for sp in mailorders.spools_from(o, tare, 250):
                 s = sanitize(sp)
+                s["ordered"] = now_ms()
+                link_reorder(s)
                 put_spool(s, ev={"k": "neu", "src": "Bestellung", "ref": o["order"], "note": f"Bambu Lab Bestellung {o['order']}"})
                 n += 1
             orders[o["order"]] = {"date": str(o.get("date") or "")[:19], "spools": n}
             res["added"].append({"order": o["order"], "spools": n})
         elif o["kind"] in ("delivered", "cancelled"):
-            loc = "" if o["kind"] == "delivered" else "Storniert"
             n = 0
             for s in all_spools():
-                if s.get("order") == o["order"] and s.get("location") == "Bestellt":
-                    s["location"] = loc
-                    put_spool(s)
+                if s.get("order") == o["order"] and s.get("location") == ORDERED:
+                    arrived(s) if o["kind"] == "delivered" else cancel_order(s)
                     n += 1
             if n:
                 res[o["kind"]].append({"order": o["order"], "spools": n})

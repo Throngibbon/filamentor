@@ -60,10 +60,18 @@ M.fetch = lambda cfg, days, seen: (mails, ["<a@x>", "<b@x>"])
 app.set_mail_cfg({"host": "imap.example.org", "user": "a@b.de", "password": "abcd efgh ijkl mnop", "since": "2026-12-01"})
 check("App-Passwort ohne Leerzeichen gespeichert, nicht ausgegeben",
       app.mail_cfg()["password"] == "abcdefghijklmnop" and "password" not in app.mail_cfg(public=True))
+leer = app.sanitize({"brand": "Bambu Lab", "material": "PLA", "colorName": "Basic Sonnenblumen-Gelb", "hex": "#FEC600", "net": 1000,
+                     "remaining": 0, "restock": 1, "location": "Regal 1"})
+app.put_spool(leer)
 r = app.mail_check()
 spools = [s for s in app.all_spools() if s.get("order") == "EN812407910989639680"]
+gelb = app.get_spool(leer["id"])
+check("Nachkaufliste: leere gelbe PLA-Spule wird durch die Bestellung als nachbestellt markiert",
+      gelb.get("reordered") in [s["id"] for s in spools] and not app.on_list(gelb))
+check("die passende neue Spule kommt bei Zustellung an den alten Lagerort",
+      any(s.get("replaces") == leer["id"] and s.get("location") == "Regal 1" for s in spools))
 check("6 Spulen angelegt", len(spools) == 6 and r["added"][0]["spools"] == 6)
-check("Zustellung: Lagerort geleert", all(s.get("location") == "" for s in spools))
+check("Zustellung: Lagerort geleert", all(s.get("location") == "" for s in spools if not s.get("replaces")))
 r2 = app.mail_check()
 check("Bestellung nicht doppelt angelegt", len([s for s in app.all_spools() if s.get("order") == "EN812407910989639680"]) == 6
       and not r2["added"])

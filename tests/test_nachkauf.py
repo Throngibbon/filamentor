@@ -54,6 +54,25 @@ try:
     s["remaining"] = 1000; s = api("/api/spools", s)
     check(not s.get("restock"), "wieder befüllt → fliegt von der Liste")
     check(api("/api/spools/restock", {"id": "gibtsnicht", "on": True}).get("error") is not None, "unbekannte Spule → Fehler")
+
+    # Nachbestellen → Lieferung
+    leer = api("/api/spools", {"brand": "Bambu Lab", "material": "PLA", "colorName": "Violett", "hex": "#8040c0", "net": 1000, "remaining": 50,
+                               "location": "Regal 2", "nfc": "04AABB", "log": [{"t": now, "d": 50, "k": "neu"}]})
+    leer["remaining"] = 0; leer = api("/api/spools", leer)
+    n = api("/api/spools/reorder", {"id": leer["id"]})
+    check(n.get("location") == "Bestellt" and n.get("remaining") == 1000 and not n.get("nfc") and n.get("replaces") == leer["id"],
+          "Nachbestellt: neue volle Spule mit Lagerort „Bestellt“, ohne NFC-Tag")
+    old = get(leer["id"])
+    check(old.get("reordered") == n["id"], "alte Spule ist von der Nachkaufliste (nachbestellt)")
+    a = api("/api/spools/arrived", {"id": n["id"]})
+    check(a.get("location") == "Regal 2" and not a.get("ordered"), "Angekommen: Spule liegt jetzt im Lager am alten Ort")
+    # Storno → alte Spule wieder auf der Liste
+    leer2 = api("/api/spools", {"brand": "Sunlu", "material": "PETG", "colorName": "Rot", "net": 1000, "remaining": 100, "log": []})
+    leer2["remaining"] = 0; leer2 = api("/api/spools", leer2)
+    n2 = api("/api/spools/reorder", {"id": leer2["id"]})
+    api("/api/spools/cancelorder", {"id": n2["id"]})
+    check(get(n2["id"]).get("location") == "Storniert" and not get(leer2["id"]).get("reordered") and get(leer2["id"]).get("restock"),
+          "Storniert: alte Spule steht wieder auf der Nachkaufliste")
 finally:
     srv.terminate(); srv.wait(); shutil.rmtree(tmp, ignore_errors=True)
 print(f"\nErgebnis: {ok} ok, {err} Fehler")

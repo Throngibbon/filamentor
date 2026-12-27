@@ -304,7 +304,7 @@ dd .sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-righ
 @media(max-width:600px){.tRow{grid-template-columns:minmax(0,1fr) 70px auto auto}.tRow .tU{display:none}}
 
 /* 1.4.2 */
-@media(min-width:1200px){.kpis{grid-template-columns:repeat(7,minmax(0,1fr))}.kpis .kpi b{font-size:clamp(24px,2.3vw,34px);white-space:nowrap}}
+@media(min-width:1200px){.kpis{grid-template-columns:repeat(8,minmax(0,1fr))}.kpis .kpi b{font-size:clamp(20px,1.9vw,30px);white-space:nowrap}}
 @media(max-width:600px){.kpis>:last-child{grid-column:1/-1}}
 .nfcBar{background:#0f2230;border-color:#1d4560;color:#9fd3f5}.nfcBar b{color:#5ec8ff}
 #nfcKpi[aria-pressed=true]{background:#0f2230;box-shadow:inset 0 -3px 0 #5ec8ff}
@@ -490,6 +490,7 @@ html[data-skin=hud] .msg{color:var(--warn)!important}
     </div>
     <div class="chips" id="matChips"></div>
     <div class="lowBar" id="lowBar" hidden></div>
+    <div class="lowBar" id="ordBar" hidden></div>
     <div class="lowBar nfcBar" id="nfcBar" hidden></div>
     <div class="shelf" id="shelf"></div>
   </section>
@@ -807,23 +808,25 @@ function ring(s,size){
   <circle cx="${m}" cy="${m}" r="${r+sw/2}" fill="none" stroke="#8887" stroke-width="1"/><circle cx="${m}" cy="${m}" r="${r-sw/2}" fill="none" stroke="#8885" stroke-width="1"/>
   <circle cx="${m}" cy="${m}" r="${size*0.13}" fill="var(--card)" stroke="#8886"/><circle cx="${m}" cy="${m}" r="${size*0.05}" fill="${h}"/></svg>`;
 }
-let lowOnly=false,nfcOnly=false;
-const onList=s=>s.remaining>0?pct(s)<=0.15:!!num(s.restock);   // Nachkaufliste: fast leer oder leer geworden
+let lowOnly=false,nfcOnly=false,ordOnly=false;
+const isOrd=s=>s.location==='Bestellt';
+const onList=s=>!s.reordered&&!isOrd(s)&&(s.remaining>0?pct(s)<=0.15:!!num(s.restock));   // Nachkaufliste: fast leer oder leer geworden, noch nicht nachbestellt
 function visible(){
   const q=$('#q').value.trim().toLowerCase(),loc=$('#fLoc').value,he=$('#hideEmpty').checked;
-  const l=spools.filter(s=>(!lowOnly||onList(s))&&(!nfcOnly||(s.remaining>0&&!s.nfc))&&(!filterMat||s.material===filterMat)&&(!loc||s.location===loc)&&(!he||s.remaining>0||(lowOnly&&onList(s)))&&
+  const l=spools.filter(s=>(ordOnly?isOrd(s):!isOrd(s))&&(!lowOnly||onList(s))&&(!nfcOnly||(s.remaining>0&&!s.nfc))&&(!filterMat||s.material===filterMat)&&(!loc||s.location===loc)&&(!he||s.remaining>0||(lowOnly&&onList(s)))&&
     (!q||[s.brand,s.material,s.colorName,colorLabel(s),s.location,s.nfc,s.notes].join(' ').toLowerCase().includes(q)));
   const cmp={rest:(a,b)=>pct(a)-pct(b),restd:(a,b)=>pct(b)-pct(a),upd:(a,b)=>(b.updated||0)-(a.updated||0),
     brand:(a,b)=>(a.brand||'').localeCompare(b.brand||''),mat:(a,b)=>(a.material||'').localeCompare(b.material||'')}[$('#sort').value];
   return l.sort(cmp);
 }
 function render(){
-  const act=spools.filter(s=>s.remaining>0),kg=act.reduce((a,s)=>a+s.remaining,0)/1000;
+  const ord=spools.filter(isOrd).length,act=spools.filter(s=>s.remaining>0&&!isOrd(s)),kg=act.reduce((a,s)=>a+s.remaining,0)/1000;
   const val=act.reduce((a,s)=>a+(s.net>0?num(s.price)*s.remaining/s.net:0),0),low=spools.filter(onList).length;
   const all=spools.length,total=spools.reduce((a,s)=>a+num(s.price),0),noPrice=spools.filter(s=>!(num(s.price)>0)).length;
   const noNfc=spools.filter(s=>s.remaining>0&&!s.nfc).length;
-  $('#kpis').innerHTML=`<div class="kpi"><b>${all}</b><span>Spulen gesamt</span></div><div class="kpi"><b>${act.length}</b><span>Spulen mit Rest</span></div><div class="kpi"><b>${fmt(kg,2)} kg</b><span>auf Lager</span></div><div class="kpi"><b>${fmt(total,2)} €</b><span>Gesamtwert (Einkauf)${noPrice?` · ${noPrice} ohne Preis`:''}</span></div><div class="kpi"><b>${fmt(val,2)} €</b><span>Restwert</span></div><button class="kpi kpiBtn ${low?'alert':''}" id="lowKpi" aria-pressed="${lowOnly}" title="Spulen mit 15 % oder weniger Rest und leer gewordene Spulen anzeigen"><b>${low}</b><span>nachkaufen${lowOnly?' · angezeigt':' · anzeigen'}</span></button><button class="kpi kpiBtn" id="nfcKpi" aria-pressed="${nfcOnly}" title="Spulen ohne NFC-Tag anzeigen"><b>${noNfc}</b><span>ohne NFC-Tag${nfcOnly?' · angezeigt':' · anzeigen'}</span></button>`;
+  $('#kpis').innerHTML=`<div class="kpi"><b>${all}</b><span>Spulen gesamt</span></div><div class="kpi"><b>${act.length}</b><span>Spulen mit Rest</span></div><div class="kpi"><b>${fmt(kg,2)} kg</b><span>auf Lager</span></div><div class="kpi"><b>${fmt(total,2)} €</b><span>Gesamtwert (Einkauf)${noPrice?` · ${noPrice} ohne Preis`:''}</span></div><div class="kpi"><b>${fmt(val,2)} €</b><span>Restwert</span></div><button class="kpi kpiBtn ${low?'alert':''}" id="lowKpi" aria-pressed="${lowOnly}" title="Spulen mit 15 % oder weniger Rest und leer gewordene Spulen anzeigen"><b>${low}</b><span>nachkaufen${lowOnly?' · angezeigt':' · anzeigen'}</span></button><button class="kpi kpiBtn" id="ordKpi" aria-pressed="${ordOnly}" title="Nachbestellte Spulen, die noch nicht angekommen sind"><b>${ord}</b><span>bestellt${ordOnly?' · angezeigt':' · anzeigen'}</span></button><button class="kpi kpiBtn" id="nfcKpi" aria-pressed="${nfcOnly}" title="Spulen ohne NFC-Tag anzeigen"><b>${noNfc}</b><span>ohne NFC-Tag${nfcOnly?' · angezeigt':' · anzeigen'}</span></button>`;
   $('#nfcBar').hidden=!nfcOnly;if(nfcOnly)$('#nfcBar').innerHTML=`<span><b>Ohne NFC-Tag</b> – ${noNfc} ${noNfc===1?'Spule':'Spulen'} noch ohne Tag. Spule öffnen → „Auf NFC-Tag schreiben“ und Tag ans NFC-Feld der Waage halten.</span><span class="lowBtns"><button class="btn sm pri" id="nfcPdf">Liste als PDF</button><button class="btn sm" id="nfcOff">Alle Spulen zeigen</button></span>`;
+  $('#ordBar').hidden=!ordOnly;if(ordOnly)$('#ordBar').innerHTML=`<span><b>Nachbestellungen</b> – ${ord} ${ord===1?'Spule ist':'Spulen sind'} bestellt und noch nicht angekommen. Spule öffnen → „Angekommen“, dann kommt sie ins Lager. Bambu-Lab-Bestellungen erledigt die Zustellmail von selbst.</span><span class="lowBtns"><button class="btn sm" id="ordOff">Alle Spulen zeigen</button></span>`;
   $('#lowBar').hidden=!lowOnly;if(lowOnly)$('#lowBar').innerHTML=`<span><b>Nachkaufliste</b> – ${low} ${low===1?'Spule':'Spulen'} fast leer (15 % oder weniger) oder leer</span><span class="lowBtns"><button class="btn sm pri" id="lowPdf">Materialliste als PDF</button><button class="btn sm" id="lowOff">Alle Spulen zeigen</button></span>`;
   const mats=[...new Set(spools.map(s=>s.material))].sort();
   $('#matChips').innerHTML=['',...mats].map(m=>`<button class="chip" data-m="${esc(m)}" aria-pressed="${filterMat===m}">${m?esc(m):'Alle'}</button>`).join('');
@@ -834,7 +837,7 @@ function render(){
   const v=visible();
   $('#shelf').innerHTML=v.length?v.map(s=>`<button class="spool ${s.remaining<=0?'empty':''} ${s.id===st.spool?'onscale':''}" data-id="${esc(s.id)}">
     ${spoolPic(s,60)}<div style="flex:1;min-width:0"><div class="t">${esc(s.brand)} · ${esc(s.material)} · ${esc(s.diameter)} mm</div>
-    <div class="n"><span class="nm">${esc(colorLabel(s))}</span>${pct(s)<=0.15&&s.remaining>0?'<span class="badge">fast leer</span>':s.remaining<=0&&num(s.restock)?'<span class="badge">leer · nachkaufen</span>':''}${s.nfc?'<span class="badge nfc">NFC</span>':''}${slotOf(s.id)?`<span class="badge inslot">${esc(slotOf(s.id))}</span>`:''}${s.weighPending?'<span class="badge weigh">bitte wiegen</span>':''}</div>
+    <div class="n"><span class="nm">${esc(colorLabel(s))}</span>${pct(s)<=0.15&&s.remaining>0?'<span class="badge">fast leer</span>':s.remaining<=0&&num(s.restock)&&!s.reordered?'<span class="badge">leer · nachkaufen</span>':''}${isOrd(s)?'<span class="badge inslot">bestellt</span>':s.reordered?'<span class="badge inslot">nachbestellt</span>':''}${s.nfc?'<span class="badge nfc">NFC</span>':''}${slotOf(s.id)?`<span class="badge inslot">${esc(slotOf(s.id))}</span>`:''}${s.weighPending?'<span class="badge weigh">bitte wiegen</span>':''}</div>
     <div class="w">${fmt(s.remaining)} g <small>${fmt(pct(s)*100)} % · ${fmt(metres(s))} m</small></div>
     <div class="loc">${esc(s.location||'Kein Lagerort')}</div></div></button>`).join('')
    :spools.length?'<div class="emptyState"><h2>Nichts gefunden</h2><p>Kein Treffer für diese Filter.</p></div>'
@@ -1076,6 +1079,12 @@ async function printLabel(id){
   document.body.appendChild(f);
   f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Drucken nicht möglich: '+e.message)}setTimeout(()=>f.remove(),60000)},150)};
   f.srcdoc=html}
+function ordNote(s){
+  const d=t=>new Date(t).toLocaleDateString('de-DE'),rep=spools.find(x=>x.id===s.reordered),old=spools.find(x=>x.id===s.replaces);
+  const t=isOrd(s)?`Bestellt${num(s.ordered)?' am '+d(s.ordered):''}${old?' · ersetzt '+esc(nameOf(old)):''}. Kommt nach „Angekommen“ ${s.prevLoc?'an den Lagerort „'+esc(s.prevLoc)+'“':'ins Lager'}.`
+   :s.reordered?`Nachbestellt${rep&&num(rep.ordered)?' am '+d(rep.ordered):''}${rep?(isOrd(rep)?' – noch unterwegs':' – angekommen'):''}.`
+   :onList(s)?'Steht auf der Nachkaufliste.':s.remaining<=0?'Steht nicht auf der Nachkaufliste.':'';
+  return t?`<p class="note" style="margin:0 0 10px">${t}</p>`:''}
 function openDetail(id){
   const s=spools.find(x=>x.id===id);if(!s)return closeOv();
   if(sheetMode==='detail'&&curId===id&&$('#sheet').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
@@ -1093,8 +1102,8 @@ function openDetail(id){
    ${s.bought?`<dt>Gekauft</dt><dd>${esc(new Date(s.bought).toLocaleDateString('de-DE'))}</dd>`:''}
    ${slotOf(s.id)?`<dt>Steckt in</dt><dd>${esc(slotOf(s.id,true))}</dd>`:''}${s.weighPending?'<dt>Hinweis</dt><dd>Verbrauch des letzten Drucks unbekannt – bitte wiegen</dd>':''}<dt>NFC-Tag</dt><dd>${esc(s.nfc||'keiner')}</dd><dt>Katalog</dt><dd>${ofdLine(s)}</dd>${s.notes?`<dt>Notizen</dt><dd>${esc(s.notes)}</dd>`:''}<dt>Farbe</dt><dd><span class="sw" style="background:${esc(hexOk(s.hex))}"></span>${esc(colorWord(s.hex))}</dd></dl>
   ${log.length?`<h3>Verlauf</h3><ul class="log">${log.map(e=>`<li><span>${esc(kinds[e.k]||e.k)} · ${e.t?esc(new Date(e.t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})):'ohne Zeit'}</span><span>${e.d>0?'+':''}${fmt(e.d)} g</span></li>`).join('')}</ul>`:''}
-  ${s.remaining<=0?`<p class="note" style="margin:0 0 10px">${num(s.restock)?'Steht auf der Nachkaufliste.':'Steht nicht auf der Nachkaufliste.'}</p>`:''}
-  <div class="btns">${s.remaining<=0?`<button class="btn" data-a="restock" data-on="${num(s.restock)?'':'1'}">${num(s.restock)?'Von der Nachkaufliste nehmen':'Auf die Nachkaufliste'}</button>`:''}<button class="btn" data-a="edit">Bearbeiten</button><button class="btn" data-a="label">Etikett drucken</button><button class="btn" data-a="dup">Duplizieren</button><button class="btn ghost danger" data-a="del">Löschen</button></div>`);
+  ${ordNote(s)}
+  <div class="btns">${isOrd(s)?`<button class="btn pri" data-a="arrived">Angekommen – ins Lager</button><button class="btn ghost" data-a="cancelorder">Bestellung storniert</button>`:onList(s)?`<button class="btn pri" data-a="reorder">Nachbestellt</button>`:''}${s.remaining<=0&&!isOrd(s)&&!s.reordered?`<button class="btn" data-a="restock" data-on="${num(s.restock)?'':'1'}">${num(s.restock)?'Von der Nachkaufliste nehmen':'Auf die Nachkaufliste'}</button>`:''}<button class="btn" data-a="edit">Bearbeiten</button><button class="btn" data-a="label">Etikett drucken</button><button class="btn" data-a="dup">Duplizieren</button><button class="btn ghost danger" data-a="del">Löschen</button></div>`);
 }
 function openForm(s,isNew,fromScale){
   sheetMode='form';curId=s.id;s={...s,price:num(s.price)>0?String(num(s.price)):''};
@@ -1140,6 +1149,9 @@ $('#sheet').addEventListener('click',async e=>{
     case 'close':closeOv();break;
     case 'back':openDetail(curId);break;
     case 'tare':await api('/api/tare'+dq(),{});toast('Tara gesetzt');break;
+    case 'reorder':{const n=await api('/api/spools/reorder',{id:s.id});await load();openDetail(n.id);toast('Als Nachbestellung eingetragen – von der Nachkaufliste genommen');break}
+    case 'arrived':{await api('/api/spools/arrived',{id:s.id});await load();openDetail(s.id);toast('Angekommen – Spule ist jetzt im Lager');break}
+    case 'cancelorder':{await api('/api/spools/cancelorder',{id:s.id});await load();openDetail(s.id);toast('Storniert – die alte Spule steht wieder auf der Nachkaufliste');break}
     case 'restock':{await api('/api/spools/restock',{id:s.id,on:!!a.dataset.on});await load();openDetail(s.id);toast(a.dataset.on?'Auf die Nachkaufliste gesetzt':'Von der Nachkaufliste genommen');break}
     case 'edit':openForm({...s},false,false);break;
     case 'label':openLabel(s.id);break;
@@ -1213,7 +1225,7 @@ const stTxt={IDLE:'Bereit',PREPARE:'Vorbereitung',RUNNING:'Druckt',PAUSE:'Pausie
 function renderPrinters(){
   const el=$('#printerList');
   if(!printers.length){el.innerHTML='<div class="emptyState"><h2>Noch kein Drucker</h2><p>Füge deinen Bambu Lab, Creality K1/K2 oder Snapmaker U1 hinzu. Filamentor verbindet sich im Heimnetz und zieht den Verbrauch nach jedem Druck automatisch ab.</p><button class="btn pri" data-p="add">+ Drucker hinzufügen</button></div>';return}
-  const opts=sel=>'<option value="">– keine Spule –</option>'+spools.filter(s=>s.remaining>0||s.id===sel).sort((a,b)=>nameOf(a).localeCompare(nameOf(b))).map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(nameOf(s))} · ${fmt(s.remaining)} g</option>`).join('');
+  const opts=sel=>'<option value="">– keine Spule –</option>'+spools.filter(s=>(s.remaining>0&&!isOrd(s))||s.id===sel).sort((a,b)=>nameOf(a).localeCompare(nameOf(b))).map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(nameOf(s))} · ${fmt(s.remaining)} g</option>`).join('');
   el.innerHTML=printers.map(p=>{const st=p.status||{};const run=['RUNNING','PREPARE','PAUSE','Druckt','Pausiert'].includes(st.state);
     return `<div class="printer"><div class="ptop"><h3><span class="dotc ${st.connected?'on':''}"></span>${esc(p.name)}</h3>
     <span class="note">${esc({bambu:'Bambu Lab',creality:'Creality',snapmaker:'Snapmaker U1'}[p.type]||p.type)}${st.note&&p.type==='creality'?' '+esc(st.note):''} · ${esc(p.host)}</span>
@@ -1227,7 +1239,7 @@ function renderPrinters(){
 function jobOpts(u){
   const mk=m=>String(m||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/BASIC|MATTE|SILK|HYPER|TOUGH/g,'');
   const rgb=h=>[1,3,5].map(i=>parseInt(hexOk(h).slice(i,i+2),16)),cd=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
-  const l=spools.filter(s=>s.remaining>0).map(s=>({s,m:u.type&&mk(s.material)===mk(u.type)?0:1,c:u.color?cd(u.color,s.hex):0})).sort((a,b)=>a.m-b.m||a.c-b.c);
+  const l=spools.filter(s=>s.remaining>0&&!isOrd(s)).map(s=>({s,m:u.type&&mk(s.material)===mk(u.type)?0:1,c:u.color?cd(u.color,s.hex):0})).sort((a,b)=>a.m-b.m||a.c-b.c);
   return l.map(({s,m},i)=>`<option value="${esc(s.id)}" ${i===0&&m===0?'selected':''}>${esc(s.brand)} ${esc(s.material)} ${esc(colorLabel(s))} · ${fmt(s.remaining)} g</option>`).join('');
 }
 function renderJobs(){
@@ -1292,10 +1304,12 @@ if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.
 
 /* ---- 1.3.0: fast leer, Materialliste, Waagen einbinden ---- */
 $('#kpis').addEventListener('click',e=>{
-  if(e.target.closest('#lowKpi')){lowOnly=!lowOnly;nfcOnly=false;render();if(lowOnly)$('#lowBar').scrollIntoView({behavior:'smooth',block:'start'})}
-  if(e.target.closest('#nfcKpi')){nfcOnly=!nfcOnly;lowOnly=false;render();if(nfcOnly)$('#nfcBar').scrollIntoView({behavior:'smooth',block:'start'})}});
+  if(e.target.closest('#ordKpi')){ordOnly=!ordOnly;lowOnly=nfcOnly=false;render();if(ordOnly)$('#ordBar').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(e.target.closest('#lowKpi')){lowOnly=!lowOnly;nfcOnly=ordOnly=false;render();if(lowOnly)$('#lowBar').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(e.target.closest('#nfcKpi')){nfcOnly=!nfcOnly;lowOnly=ordOnly=false;render();if(nfcOnly)$('#nfcBar').scrollIntoView({behavior:'smooth',block:'start'})}});
 document.addEventListener('click',async e=>{
   if(e.target.closest('#lowOff')){lowOnly=false;render()}
+  if(e.target.closest('#ordOff')){ordOnly=false;render()}
   if(e.target.closest('#lowPdf'))lowPdf();
   if(e.target.closest('#nfcOff')){nfcOnly=false;render()}
   if(e.target.closest('#nfcPdf'))nfcPdf();
