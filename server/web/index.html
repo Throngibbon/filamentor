@@ -136,6 +136,7 @@ input.f,select.f,textarea.f,.in input{border:1px solid var(--line);background:va
 .mbox{margin:0 0 22px}.mbox .log li{align-items:center}.mbox .log li span:last-child{display:flex;gap:6px}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:13px}
 .filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.rd .rdLog{display:block;border-bottom:1px solid var(--line);padding:0 0 6px 18px}.rd .rdLog .log{margin:0;font-size:13px}.rd .rdLog .log li{padding:4px 0;border-bottom:0}.rd .rdItem{border-bottom:0}.rdSw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;box-shadow:0 0 0 1px var(--line)}
 .mstate{font-size:13px;margin:8px 0 0;color:var(--mute)}.mstate.ok{color:var(--ok,#3ddc84)}.mstate.err{color:var(--warn)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:16px}
 [hidden]{display:none!important}
@@ -381,6 +382,13 @@ html[data-skin=hud] .facts b{font-family:'Orbitron',sans-serif!important;color:v
 html[data-skin=hud] .msg{color:var(--warn)!important}
 
 /* Protokoll */
+#rdChip{display:table;margin-top:5px;cursor:pointer}.conn.warn{color:var(--warn)!important;border-color:var(--warn)!important}.rdConn{gap:6px}
+.rdPanel{margin:0 0 16px;cursor:pointer;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;transition:border-color .15s}
+.rdPanel:hover{border-color:var(--acc)}
+.rdIco{width:30px;height:30px;flex:none;color:var(--acc)}
+.rdOne{display:flex;align-items:center;gap:10px;min-width:0}
+.rdOne b{font-size:15px}.rdOne .note{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch}
+.rdOne .dotc{flex:none}
 .evPanel{margin:0 0 16px;cursor:pointer;padding:14px 18px;transition:border-color .15s}
 .evPanel:hover{border-color:var(--acc)}
 .evHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
@@ -432,7 +440,7 @@ html[data-skin=hud] .msg{color:var(--warn)!important}
   <div class="wrap top">
     <div class="brand">
       <svg width="40" height="40" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="#24262b" stroke-width="7"/><circle cx="22" cy="22" r="18" fill="none" stroke="var(--acc)" stroke-width="7" stroke-dasharray="90 113" transform="rotate(-90 22 22)"/><circle cx="22" cy="22" r="7" fill="var(--ink)"/></svg>
-      <div><h1>Filamentor</h1><small id="dev">Verbinde …</small></div>
+      <div><h1>Filamentor</h1><small id="dev">Verbinde …</small><small id="rdChip" hidden role="button" tabindex="0" title="NFC-Wandleser"></small></div>
     </div>
     <div class="tabs" role="tablist">
       <button role="tab" id="tabShelf" aria-selected="true">Lager</button>
@@ -467,6 +475,7 @@ html[data-skin=hud] .msg{color:var(--warn)!important}
 
 <main class="wrap">
   <section id="vShelf">
+    <div class="panel rdPanel" id="rdPanel" role="button" tabindex="0" aria-label="NFC-Wandleser – Einstellungen öffnen" hidden></div>
     <div class="panel evPanel" id="evPanel" role="button" tabindex="0" aria-label="Protokoll öffnen"><div class="evHead"><h3>Protokoll</h3><span class="note" id="evCount">Alle Ereignisse anzeigen →</span></div><ul class="evList" id="evList"><li><span class="note">Wird geladen …</span></li></ul></div>
     <div class="bar">
       <input type="search" id="q" placeholder="Suchen: Hersteller, Farbe, Ort, NFC …" aria-label="Suchen">
@@ -648,6 +657,7 @@ $('#setBtn').addEventListener('click',async()=>{
    <label>Mindeständerung zum Buchen (g)<input class="f" type="number" name="minDelta" min="0" max="100" value="${esc(s.minDelta)}"></label>
   </div><div class="btns" style="margin-bottom:22px"><button class="btn pri">Speichern</button></div></form>
   <h3>Waagen</h3><div class="mbox" id="scBox">${scalesHtml(s)}</div>
+  <h3>NFC-Wandleser</h3><div class="mbox" id="rdBox"><p class="note">Lade …</p></div>
   <h3>Bestellungen per E-Mail</h3><div class="mbox" id="mailBox">${mailBox(s.mail||{})}</div>
   <h3>Etikettendrucker</h3><div class="mbox" id="lpBox">
    <div class="grid2"><label class="full">Brother QL-800 hängt an<select class="f" id="lpMode"><option value="bridge" ${s.labelMode!=='nas'?'selected':''}>meinem PC (Druck-Brücke)</option><option value="nas" ${s.labelMode==='nas'?'selected':''}>dem NAS (USB)</option></select></label></div>
@@ -668,8 +678,36 @@ $('#setBtn').addEventListener('click',async()=>{
   <h3>App-Update</h3><div class="mbox" id="upBox"><p class="note">Lade …</p></div>
   <h3>Server</h3><dl class="meta"><dt>Version</dt><dd>${esc(s.version||'–')}</dd><dt>Spulen</dt><dd>${esc(s.spools)}</dd><dt>Geräte-Token</dt><dd>${s.token?'gesetzt':'nicht gesetzt – jedes Gerät im Netz darf Waagendaten senden'}</dd>
   <dt>Passwort</dt><dd>${s.password?'aktiv':'aus (APP_PASSWORD in docker-compose.yml)'}</dd></dl>`);
-  loadBackups();loadFw();loadUpd();loadOfd();
+  loadBackups();loadFw();loadUpd();loadOfd();loadReaders();
 });
+
+/* ---------- NFC-Wandleser ---------- */
+const tShort=t=>new Date(t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});
+async function loadReaders(){const b=$('#rdBox');if(!b)return;try{b.innerHTML=readersHtml(await api('/api/readers'))}catch(e){b.innerHTML=`<p class="note">${esc(e.message)}</p>`}}
+function rdEntry(e){
+  const sw=e.hex?`<i class="rdSw" style="background:${esc(e.hex)}"></i>`:'';
+  if(e.k==='scan')return e.spool?`Gescannt: ${sw}${esc(e.name)}`:`<span style="color:var(--warn)">Unbekannter Tag</span> <code>${esc(e.uid)}</code>`;
+  return `Zugewiesen: ${sw}${esc(e.name||'Slot geleert')} → <b>${esc(e.printer)}</b> · ${esc(e.slot)}${e.nozzle?' · '+esc(e.nozzle):''}`;
+}
+function readersHtml(list){
+  const items=list.map(r=>`<li class="rdItem"><span><span class="conn ${r.online?'on':'off'}"><i aria-hidden="true"></i>${r.online?'verbunden':'nicht verbunden'}</span> <b>${esc(r.name)}</b> · ${esc(r.ip||'–')}<br><span class="note">${r.online?(r.nfc?'NFC bereit':'<b style="color:var(--warn)">NFC-Leser antwortet nicht</b>'):'zuletzt gemeldet '+esc(tShort(r.last||0))}${r.version?' · Software '+esc(r.version):''}</span></span>
+    <span><button class="btn sm" type="button" data-a="rddel" data-id="${esc(r.id)}">Entfernen</button></span></li>
+    ${(r.log||[]).length?`<li class="rdLog"><ul class="log">${r.log.slice(0,8).map(e=>`<li><span>${rdEntry(e)}</span><span>${esc(tShort(e.t))}</span></li>`).join('')}</ul></li>`:'<li class="rdLog"><span class="note">Noch keine Scans</span></li>'}`).join('');
+  return (list.length?`<ul class="log scl rd">${items}</ul>`:'<p class="note">Noch kein Wandleser hat sich gemeldet.</p>')+
+   `<div class="scAdd"><h4>Wandleser hinzufügen</h4><p class="note">In der <code>config.yaml</code> auf dem Wandleser eintragen, dann meldet er sich von selbst (ab Wandleser-Software 1.1):</p>
+   <dl class="meta"><dt>base_url</dt><dd><code>${esc(location.origin)}</code></dd><dt>basic_password</dt><dd>das App-Passwort (<code>APP_PASSWORD</code>)</dd></dl></div>`;
+}
+
+const nfcIco='<svg class="rdIco" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="16" r="2.6" fill="currentColor" stroke="none"/><path d="M14 11.5a6.5 6.5 0 0 1 0 9"/><path d="M18.5 8a11.5 11.5 0 0 1 0 16"/><path d="M23 4.5a16.5 16.5 0 0 1 0 23"/></svg>';
+async function loadRdPanel(){const el=$('#rdPanel');let l=[];try{l=await api('/api/readers')}catch(e){return}
+  el.hidden=!l.length;const ch=$('#rdChip');ch.hidden=!l.length;if(!l.length)return;
+  {const on=l.filter(r=>r.online),good=on.length===l.length&&on.every(r=>r.nfc);
+   ch.innerHTML=`<span class="conn ${good?'on':on.length===l.length?'warn':on.length?'off':'none'} rdConn"><svg viewBox="0 0 32 32" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="16" r="3" fill="currentColor" stroke="none"/><path d="M14 11.5a6.5 6.5 0 0 1 0 9"/><path d="M18.5 8a11.5 11.5 0 0 1 0 16"/><path d="M23 4.5a16.5 16.5 0 0 1 0 23"/></svg>${l.length>1?on.length+'/'+l.length+' ':''}Wandleser</span>`}
+  el.innerHTML=nfcIco+l.map(r=>{const e=(r.log||[])[0];const last=e?(e.k==='assign'?`${e.name||'Slot geleert'} → ${e.printer} · ${e.slot}`:e.spool?'Gescannt: '+e.name:'Unbekannter Tag')+' · '+new Date(e.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'Noch keine Scans';
+    const bad=r.online&&!r.nfc;return `<div class="rdOne"><span class="dotc ${r.online?'on':''}" ${bad?'style="background:var(--warn);box-shadow:0 0 8px var(--warn)"':''}></span><span><b>${esc(r.name)}</b> <span class="note" style="display:inline">${r.online?(r.nfc?'bereit':'<span style="color:var(--warn)">NFC gestört</span>'):'nicht verbunden'}</span><span class="note">${esc(last)}</span></span></div>`}).join('')}
+function openReaders(){$('#setBtn').click();const t=setInterval(()=>{const b=$('#rdBox');if(b&&b.querySelector('.rd,.scAdd')){clearInterval(t);b.previousElementSibling.scrollIntoView({behavior:'smooth',block:'start'})}},100);setTimeout(()=>clearInterval(t),5000)}
+$('#rdPanel').addEventListener('click',openReaders);$('#rdChip').addEventListener('click',openReaders);$('#rdPanel').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openReaders()}});
+loadRdPanel();setInterval(()=>{if(!document.hidden)loadRdPanel()},30000);
 
 /* ---------- Wartung: Backups, Waagen-Firmware, App-Update ---------- */
 let bkAll=false,fwPoll=null;
@@ -1088,6 +1126,8 @@ $('#sheet').addEventListener('click',async e=>{
       if(a.dataset.a==='mailsave'){toast('Postfach gespeichert');break}
       $('#mailSt').classList.remove('bad');$('#mailSt').textContent='Rufe Mails ab …';
       try{const r=await api('/api/mail/check',{});$('#mailSt').textContent=r.msg;if(r.added&&r.added.length)load()}catch(e){$('#mailSt').classList.add('bad');$('#mailSt').textContent=e.message}break}
+    case 'rddel':{if(a.dataset.sure!=='1'){a.dataset.sure='1';a.textContent='Wirklich entfernen?';setTimeout(()=>{if(a.isConnected){a.dataset.sure='';a.textContent='Entfernen'}},4000);break}
+      await api('/api/readers/delete',{id:a.dataset.id});toast('Wandleser entfernt');loadReaders();break}
     case 'logout':{await fetch('/api/logout',{method:'POST',headers:{'X-Filamentor':'1'}});location.replace('/');break}
     case 'lpzip':{const v=$('#lpSrv').value.trim();if(!/^https?:\/\/\S+$/.test(v))return toast('Bitte die Adresse eintragen, z. B. http://192.168.178.92:8077');const a2=document.createElement('a');a2.href='/api/labels/bridge.zip?server='+encodeURIComponent(v.replace(/\/+$/,''));a2.download='Filamentor-Druckbruecke.zip';document.body.appendChild(a2);a2.click();a2.remove();break}
     case 'lpsave':{await api('/api/settings',{labelMode:$('#lpMode').value,labelDevice:$('#lpDev').value});$('#lpSt').textContent='Prüfe …';const r=await api('/api/labels/printer');$('#lpSt').textContent=(r.ok?'✓ ':'✗ ')+r.msg;break}

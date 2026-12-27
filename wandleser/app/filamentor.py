@@ -13,6 +13,7 @@ mode: filamentor | mock   (mock = Testdaten aus printers.json/mock_spools.json)
 """
 import base64
 import json
+import socket
 import threading
 import time
 from pathlib import Path
@@ -43,6 +44,7 @@ class Filamentor:
         self._spools, self._spools_t = [], 0.0
         self._raw_printers = []
         self._lock = threading.Lock()
+        self.reader_id = str(cfg.get("station_id") or socket.gethostname())
 
     # ---------------- HTTP ----------------
     def _req(self, method, path, body=None):
@@ -162,9 +164,27 @@ class Filamentor:
             return {"ok": True}
         res = self._req("POST", "/api/printers/assign",
                         {"printer": b["printer_id"], "slot": b["slot_id"], "spool": b["spool_id"],
-                         "nozzle": b.get("nozzle_id")})
+                         "nozzle": b.get("nozzle_id"), "reader": self.reader_id})
         self._spools_t = 0
         return res
+
+    # ---------------- In der App sichtbar (ab Filamentor 1.11) ----------------
+    def report(self, name, version, nfc_ok):
+        """Lebenszeichen: Filamentor zeigt den Wandleser unter Einstellungen → NFC-Wandleser."""
+        if self.mode == "mock":
+            return
+        try:
+            self._req("POST", "/api/readers/report", {"id": self.reader_id, "name": name, "version": version, "nfc": nfc_ok})
+        except FilamentorError:
+            pass                        # ältere App kennt das noch nicht, oder NAS gerade weg
+
+    def scan(self, uid, spool_id):
+        if self.mode == "mock":
+            return
+        try:
+            self._req("POST", "/api/readers/scan", {"reader": self.reader_id, "uid": uid, "spool": spool_id or ""})
+        except FilamentorError:
+            pass
 
     def ping(self):
         if self.mode == "mock":

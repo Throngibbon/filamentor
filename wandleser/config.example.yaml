@@ -17,7 +17,7 @@ nfc:
 
 filamentor:
   mode: filamentor       # filamentor | mock  (mock = Testdaten ohne Server)
-  station_name: wandleser-1
+  station_name: Wandleser        # so heißt er in Filamentor (Einstellungen → NFC-Wandleser)
   base_url: http://192.168.178.92:8077
   timeout: 5
   # Anmeldung: Filamentor nutzt HTTP-Basic mit dem APP_PASSWORD aus der docker-compose.yml.

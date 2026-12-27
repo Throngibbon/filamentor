@@ -16,6 +16,7 @@ from flask import Flask, Response, jsonify, request, send_from_directory
 
 from filamentor import Filamentor, FilamentorError
 
+VERSION = "1.1.0"
 BASE = Path(__file__).resolve().parent.parent
 CFG = yaml.safe_load((BASE / "config.yaml").read_text("utf-8"))
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -63,7 +64,16 @@ def handle_tag(uid: str, info: dict):
     if spool is not None:
         spool.setdefault("tag_uid", uid)
     broadcast({"type": "scan", "uid": uid, "spool": spool, "tag": info.get("tag") or {}})
+    threading.Thread(target=fil.scan, args=(uid, (spool or {}).get("id")), daemon=True).start()
 
+
+
+def heartbeat():
+    """Meldet den Wandleser alle 30 s bei Filamentor (Status in der App)."""
+    name = CFG.get("filamentor", {}).get("station_name") or CFG.get("station_name") or "Wandleser"
+    while True:
+        fil.report(name, VERSION, bool(reader and reader.ok))
+        time.sleep(30)
 
 # ---------------- HTTP ----------------
 @app.get("/")
@@ -133,5 +143,6 @@ if __name__ == "__main__":
         from nfc_reader import NfcReader
         reader = NfcReader(handle_tag, CFG.get("nfc", {}))
         reader.start()
+    threading.Thread(target=heartbeat, daemon=True).start()
     load_printers(force=True)
     app.run(host=CFG.get("listen", "127.0.0.1"), port=int(CFG.get("port", 8080)), threaded=True)

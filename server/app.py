@@ -33,7 +33,7 @@ from urllib.parse import parse_qs, urlparse
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-VERSION = "1.10.1"
+VERSION = "1.11.0"
 import maintenance  # noqa: E402
 from maintenance import MaintError  # noqa: E402
 
@@ -45,6 +45,7 @@ import labelprint  # noqa: E402
 import mailorders  # noqa: E402
 from colors import color_label  # noqa: E402
 from events import EventLog  # noqa: E402
+from readers import Readers  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
 
 PORT = int(os.environ.get("PORT", "8077"))
@@ -186,6 +187,11 @@ def set_setting(k, v):
 
 
 evlog = EventLog(os.path.join(DATA_DIR, "protokoll.db"), num(os.environ.get("EVENTS_MAX_GB"), 100) * 1024 ** 3)
+readers = Readers(os.path.join(DATA_DIR, "wandleser.json"))
+
+
+def spool_label(s):
+    return f"{s.get('brand') or ''} {s.get('material') or ''} {color_label(s)}".strip() or "Spule"
 
 
 def sanitize(o):
@@ -513,6 +519,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, scale_status(dev))
             if path == "/api/printers":
                 return self.send(200, hub.overview())
+            if path == "/api/readers":
+                return self.send(200, readers.list())
             if path.startswith("/api/ofd/"):
                 a = lambda k: (qs.get(k) or [""])[0]
                 try:
@@ -652,6 +660,24 @@ class Handler(BaseHTTPRequestHandler):
                 raise ApiError(404, e.args[0])
             except ValueError as e:
                 raise ApiError(409, str(e))
+        if path == "/api/readers/report":
+            try:
+                return self.send(200, {"id": readers.report(b, self.client_address[0])})
+            except ValueError as e:
+                raise ApiError(400, str(e))
+        if path == "/api/readers/scan":
+            uid, sid = str(b.get("uid") or "")[:40], str(b.get("spool") or "")
+            s = get_spool(sid) if sid else None
+            readers.add(b.get("reader"), {"k": "scan", "uid": uid, "spool": s["id"] if s else "",
+                                          "name": spool_label(s) if s else "", "hex": (s or {}).get("hex") or ""},
+                        self.client_address[0])
+            return self.send(200, {"known": bool(s)})
+        if path == "/api/readers/delete":
+            try:
+                readers.delete(b.get("id"))
+            except KeyError as e:
+                raise ApiError(404, e.args[0])
+            return self.send(200, {})
         if path == "/api/printers/assign":
             pid, key, sid = str(b.get("printer", "")), str(b.get("slot", ""))[:20], str(b.get("spool") or "")
             if pid not in {p["id"] for p in hub.configs()}:
@@ -667,6 +693,14 @@ class Handler(BaseHTTPRequestHandler):
             hub.assign(pid, key, sid, tag or None)
             if b.get("nozzle") is not None:
                 hub.set_nozzle(pid, key, str(b["nozzle"]))
+            if b.get("reader"):                  # Zuweisung vom NFC-Wandleser: im Verlauf des Geräts vermerken
+                cfg = next(p for p in hub.configs() if p["id"] == pid)
+                slot = next((x["label"] for x in (conn.status.get("slots") if conn else []) or [] if x["key"] == key), key)
+                nz = next((f"{n.get('name') or n['id']} · {n.get('diameter')} mm" for n in hub.nozzles(cfg) if n["id"] == str(b.get("nozzle") or "")), "")
+                s = get_spool(sid) if sid else None
+                readers.add(b["reader"], {"k": "assign", "printer": cfg.get("name") or "Drucker", "slot": slot, "nozzle": nz,
+                                          "spool": sid, "name": spool_label(s) if s else "", "hex": (s or {}).get("hex") or ""},
+                            self.client_address[0])
             return self.send(200, {})
         if path == "/api/printers/nozzle":
             try:
