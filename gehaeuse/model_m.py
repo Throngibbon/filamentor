@@ -55,8 +55,8 @@ WELL_Z = 50.0                                  # Schraubenkopf M4 sitzt auf dies
 BOSS_R, INSERT_R, INSERT_D, BOSS_H = 4.4, 2.0, 6.5, 12.0
 CASE = [(6.8, 6.8), (BW - 6.8, 6.8), (6.8, 120.0), (BW - 6.8, 150.0), (6.8, BL - 6.8), (BW - 6.8, BL - 6.8)]
 
-# ESP32-Terminal-Adapter 78 x 63 (quer, USB zeigt nach rechts), Lochabstand 71 x 56 – nachmessen!
-AD_C, AD_S, AD_P, AD_POST = (70.0, 102.0), (78.0, 63.0), (71.0, 56.0), 6.0
+# ESP32-Terminal-Adapter ca. 81 x 66 (quer, USB zeigt nach rechts)
+AD_C, AD_S, AD_P, AD_POST = (70.0, 100.0), (81.0, 66.0), (74.0, 59.0), 6.0   # Lochabstand 74 x 59 gemessen
 ESP_H = [(AD_C[0] + sx * AD_P[0] / 2, AD_C[1] + sy * AD_P[1] / 2) for sx in (-1, 1) for sy in (-1, 1)]
 USB_Y, USB_Z, USB_W, USB_HH = AD_C[1], BP + AD_POST + 1.6 + 3.2, 13.0, 8.0
 # HX711 (21 x 34, 2 Löcher M2 im Abstand 26 – nachmessen!)
