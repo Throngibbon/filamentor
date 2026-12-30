@@ -44,7 +44,7 @@ Der PN532 braucht keine Schrauben: Er steckt senkrecht im Arm, steht auf zwei F�
 
 ## Maße, die du nachmessen solltest
 
-Angenommen sind: Lochabstand ESP32-Adapter 71 × 56, Display-Platine 79,4 × 43,4, HX711 26 mm, Wägezelle M5 (fest) / M4 (frei) mit 15 mm Lochabstand. Abweichungen in `model_m.py` oben eintragen und neu erzeugen.
+Angenommen sind: Lochabstand ESP32-Adapter 71 × 56, Display-Platine 77 × 44 (gemessen), HX711 26 mm, Wägezelle M5 (fest) / M4 (frei) mit 15 mm Lochabstand. Abweichungen in `model_m.py` oben eintragen und neu erzeugen.
 
 ## NFC
 

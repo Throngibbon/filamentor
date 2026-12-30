@@ -79,10 +79,15 @@ SNY, SNZ = -SDZ, SDY
 LCD_U = (24.0, 94.0)            # Öffnung für das LCD-Glas (u = x)
 LCD_V = (18.0, 70.0)
 DISP_C = (59.0, 44.0)
-DISP_P = (79.4, 43.4)           # Lochabstand der Display-Platine (86 x 50) – nachmessen!
+DISP_P = (77.0, 44.0)           # Lochabstand der Display-Platine (86 x 50), gemessen
 DISP_H = [(DISP_C[0] + sx * DISP_P[0] / 2, DISP_C[1] + sv * DISP_P[1] / 2) for sx in (-1, 1) for sv in (-1, 1)]
 BEZ_U, BEZ_V = (8.0, 110.0), (5.0, 94.0)
-BEZ_WIN_U, BEZ_WIN_V = (28.0, 90.0), (20.5, 67.5)
+# Sichtfenster = Bildbereich des LCD (57,6 x 43,2). Der Bildbereich sitzt nicht mittig auf der
+# Platine, sondern ~2,2 mm zur linken Seite (von vorne gesehen; aus dem Foto vom 30.12. ausgemessen).
+ACT_W, ACT_H, ACT_DU, ACT_DV = 57.2, 42.8, -2.2, 0.0
+BEZ_WIN_U = (DISP_C[0] + ACT_DU - ACT_W / 2, DISP_C[0] + ACT_DU + ACT_W / 2)
+BEZ_WIN_V = (DISP_C[1] + ACT_DV - ACT_H / 2, DISP_C[1] + ACT_DV + ACT_H / 2)
+BOSS_RO, BOSS_RI, SLOPE_HOLE_R = 2.6, 1.25, 2.8
 BEZ_T, BOSS_L = 1.8, 5.0
 SL_VA, SL_VB = 10.0, 88.0       # Bereich der Schräge mit Öffnungen
 
@@ -314,7 +319,7 @@ def gehaeuse():
     for i, j in ((0, va), (vb, d0), (d1, len(oc) - 1)):
         b.append(prof(piece(i, j), WALL - 0.01, BW - WALL + 0.01))
     # Schrägplatte mit Display-Öffnung und Löchern für die Rahmen-Dome
-    holes = [rect(LCD_U[0], LCD_V[0], LCD_U[1], LCD_V[1])] + [circle(u, v, 3.3, 28) for u, v in DISP_H]
+    holes = [rect(LCD_U[0], LCD_V[0], LCD_U[1], LCD_V[1])] + [circle(u, v, SLOPE_HOLE_R, 28) for u, v in DISP_H]
     b.append(onslope(extrude(rect(WALL - 0.01, SL_VA, BW - WALL + 0.01, SL_VB), holes, -WALL, 0)))
     # Deckplatte mit Mulden-Öffnung, Arm-Schrauben und Kabelschlitz
     dh = [rect(X0 - GAP, Y0 - GAP, X1 + GAP, Y1 + GAP)]
@@ -357,7 +362,7 @@ def arm(local=False):
 def rahmen(local=False):
     b = [extrude(rrect(BEZ_U[0], BEZ_V[0], BEZ_U[1], BEZ_V[1], 9), [rrect(BEZ_WIN_U[0], BEZ_WIN_V[0], BEZ_WIN_U[1], BEZ_WIN_V[1], 1.5)], 0, BEZ_T)]
     for u, v in DISP_H:
-        b.append(tube(u, v, 3.0, 1.3, -BOSS_L, 0.01, 28))
+        b.append(tube(u, v, BOSS_RO, BOSS_RI, -BOSS_L, 0.01, 28))
     m = M(*b)
     return m if local else onslope(m)
 
@@ -424,6 +429,8 @@ def main():
     small = [("Arm", [("Arm", pr["Arm"].moved(-45, 0, 0))]), ("Distanzstück", [("Distanzstück", pr["Distanzstueck"].moved(0, 0, 0))]),
              ("Display-Rahmen", [("Display-Rahmen (Makita-Blau)", pr["Display-Rahmen"].moved(0, 90, 0))])]
     geo.write_3mf(os.path.join(OUT, "Filamentor_M_Kleinteile.3mf"), small, "Filamentor M – Arm, Distanzstück, Display-Rahmen")
+    geo.write_3mf(os.path.join(OUT, "Filamentor_M_Display-Rahmen.3mf"), [("Display-Rahmen", [("Display-Rahmen (Makita-Blau)", pr["Display-Rahmen"])])],
+                  "Filamentor M – Display-Rahmen einzeln")
     print("Druckmaße:")
     for k, v in pr.items():
         report(k, v)
