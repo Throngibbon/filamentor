@@ -1,6 +1,6 @@
 # Filamentor-Waage M – schmale Bauform, Spule hochkant
 
-Die Spule steht hochkant in der blauen Mulde. **Nur die Mulde wiegt**: Sie liegt über ein Distanzstück auf dem freien Ende der Wägezelle. Gehäuse und NFC-Arm stehen fest, rundum bleiben 3 mm Luft. Eine Anschlagleiste an der Mulde hält die Spule vom Arm weg. Das 2,8″-Display sitzt vorne auf der Schräge im blauen Rahmen.
+Die Spule steht hochkant in der blauen Mulde. **Nur die Mulde wiegt**: Sie liegt über ein Distanzstück auf dem freien Ende der Wägezelle. Gehäuse und NFC-Arm stehen fest, rundum bleiben 3 mm Luft. Strom kommt über eine USB-C-Einbaubuchse in der Rückwand (wie beim ersten Gehäuse: Flansch 25 × 8,1 mm, 2 Schrauben im Abstand 17 mm, von innen eingesetzt). Eine Anschlagleiste an der Mulde hält die Spule vom Arm weg. Das 2,8″-Display sitzt vorne auf der Schräge im blauen Rahmen.
 
 ![Übersicht](vorschau_m/uebersicht.png)
 
@@ -38,7 +38,7 @@ Der PN532 braucht keine Schrauben: Er steckt senkrecht im Arm, steht auf zwei F�
 2. PN532 von unten in den Arm stecken, Kabel durch den Schlitz führen, Arm mit 2× M3 × 8 von innen festschrauben.
 3. Display mit dem LCD nach oben von innen in die Schräge setzen, Rahmen von außen aufsetzen, 4× M3 × 6 von innen durch die Display-Platine in die Rahmen-Dome.
 4. Wägezelle mit 2× M5 von unten auf den Sockel der Bodenplatte schrauben (festes Ende vorne, Pfeil nach unten).
-5. ESP32-Adapter (USB zeigt nach rechts zur Öffnung) und HX711 auf die Dome, verdrahten.
+5. ESP32-Adapter und HX711 auf die Dome, verdrahten. USB-C-Einbaubuchse von innen in die Tasche der Rückwand setzen, mit den 2 beiliegenden Schrauben von außen festschrauben, Kabel zum ESP32 stecken.
 6. Gehäuse aufsetzen, 6× M3 × 10 von unten.
 7. Distanzstück aufs freie Ende, Mulde drauf, 2× M4 × 35 von oben. Die Mulde darf nirgends anliegen.
 

@@ -58,7 +58,10 @@ CASE = [(6.8, 6.8), (BW - 6.8, 6.8), (6.8, 120.0), (BW - 6.8, 150.0), (6.8, BL -
 # ESP32-Terminal-Adapter ca. 81 x 66 (quer, USB zeigt nach rechts)
 AD_C, AD_S, AD_P, AD_POST = (70.0, 100.0), (81.0, 66.0), (74.0, 59.0), 6.0   # Lochabstand 74 x 59 gemessen
 ESP_H = [(AD_C[0] + sx * AD_P[0] / 2, AD_C[1] + sy * AD_P[1] / 2) for sx in (-1, 1) for sy in (-1, 1)]
-USB_Y, USB_Z, USB_W, USB_HH = AD_C[1], BP + AD_POST + 1.6 + 3.2, 13.0, 8.0
+# USB-C-Einbaubuchse hinten wie beim ersten Gehäuse: von innen montiert, Flansch 25 x 8,1 mm in einer Tasche,
+# Buchse steht 1,2 mm vor (= Wandstärke an der Buchse), Ausschnitt 9,4 x 3,7 mm, 2 Löcher Ø 3,3 im Abstand 17 mm
+USB_X, USB_Z = BW / 2, BP + 10.0
+USB_FLANGE, USB_FRONT, USB_SLOT, USB_HOLE_PITCH, USB_HOLE = (25.0, 8.1), 1.2, (9.4, 3.7), 17.0, 3.3
 # HX711 (21 x 34, 2 Löcher M2 im Abstand 26 – nachmessen!)
 HX_C = (92.0, 160.0)
 HX_H = [(HX_C[0], HX_C[1] - 13), (HX_C[0], HX_C[1] + 13)]
@@ -288,16 +291,41 @@ def bodenplatte():
 
 
 # ------------------------------------------------------------------ Gehäuse
+def rueckwand(z0, z1):
+    """Gerader Teil der Rückwand mit USB-C-Einbaubuchse: innen Tasche für den Flansch, außen bündig."""
+    out = []
+    x0w, x1w = WALL - 0.01, BW - WALL + 0.01
+    fx0, fx1 = USB_X - USB_FLANGE[0] / 2 - 0.3, USB_X + USB_FLANGE[0] / 2 + 0.3
+    fz0, fz1 = USB_Z - USB_FLANGE[1] / 2 - 0.3, USB_Z + USB_FLANGE[1] / 2 + 0.3
+    sx0, sx1 = USB_X - USB_SLOT[0] / 2, USB_X + USB_SLOT[0] / 2
+    sz0, sz1 = USB_Z - USB_SLOT[1] / 2, USB_Z + USB_SLOT[1] / 2
+    hx = [USB_X - USB_HOLE_PITCH / 2, USB_X + USB_HOLE_PITCH / 2]
+    hr = USB_HOLE / 2
+    yi, ym, yo = BL - WALL, BL - USB_FRONT, BL
+    out.append(box(x0w, yi, fx0, yo, z0, z1))
+    out.append(box(fx1, yi, x1w, yo, z0, z1))
+    out.append(box(fx0, yi, fx1, yo, z0, fz0))
+    out.append(box(fx0, yi, fx1, yo, fz1, z1))
+    xs = sorted({fx0, fx1, sx0, sx1} | {h + d for h in hx for d in (-hr, hr)})
+    zs = sorted({fz0, fz1, sz0, sz1, USB_Z - hr, USB_Z + hr})
+    for i in range(len(xs) - 1):
+        for j in range(len(zs) - 1):
+            cx, cz = (xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2
+            in_slot = sx0 < cx < sx1 and sz0 < cz < sz1
+            in_hole = any(abs(cx - h) < hr for h in hx) and abs(cz - USB_Z) < hr
+            if not (in_slot or in_hole):
+                out.append(box(xs[i], ym, xs[i + 1], yo, zs[j], zs[j + 1]))
+    return out
+
+
 def gehaeuse():
     b = []
     oc = outer_chain()
     closed = oc + [(BL, BP)]          # Seitenwand = volles Profil
     # linke Seitenwand
     b.append(prof(oc, 0, WALL))
-    # rechte Seitenwand mit USB-C-Öffnung
-    usb = [(USB_Y - USB_W / 2, USB_Z - USB_HH / 2), (USB_Y + USB_W / 2, USB_Z - USB_HH / 2),
-           (USB_Y + USB_W / 2, USB_Z + USB_HH / 2), (USB_Y - USB_W / 2, USB_Z + USB_HH / 2)]
-    b.append(prof(oc, BW - WALL, BW, [usb]))
+    # rechte Seitenwand
+    b.append(prof(oc, BW - WALL, BW))
     # Schale zwischen den Seitenwänden, in Abschnitten
     ic = offset_chain(oc, WALL)
     def piece(i, j):
@@ -316,8 +344,10 @@ def gehaeuse():
     vb = chain_index(oc, lambda p: abs(p[0] - (SLOPE_Y0 + SL_VB * SDY)) < 1e-6)
     d0 = chain_index(oc, lambda p: abs(p[0] - ydeck0) < 1e-6 and abs(p[1] - BH) < 1e-6)
     d1 = chain_index(oc, lambda p: abs(p[0] - ydeck1) < 1e-6 and abs(p[1] - BH) < 1e-6)
-    for i, j in ((0, va), (vb, d0), (d1, len(oc) - 1)):
+    b52 = chain_index(oc, lambda p: abs(p[0] - BL) < 1e-6 and abs(p[1] - (BH - FIL)) < 1e-6)
+    for i, j in ((0, va), (vb, d0), (d1, b52)):
         b.append(prof(piece(i, j), WALL - 0.01, BW - WALL + 0.01))
+    b += rueckwand(BP, BH - FIL + 0.01)
     # Schrägplatte mit Display-Öffnung und Löchern für die Rahmen-Dome
     holes = [rect(LCD_U[0], LCD_V[0], LCD_U[1], LCD_V[1])] + [circle(u, v, SLOPE_HOLE_R, 28) for u, v in DISP_H]
     b.append(onslope(extrude(rect(WALL - 0.01, SL_VA, BW - WALL + 0.01, SL_VB), holes, -WALL, 0)))
