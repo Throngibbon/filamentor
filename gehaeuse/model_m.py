@@ -93,6 +93,8 @@ BEZ_WIN_V = (DISP_C[1] + ACT_DV - ACT_H / 2, DISP_C[1] + ACT_DV + ACT_H / 2)
 BOSS_RO, BOSS_RI, SLOPE_HOLE_R = 2.6, 1.25, 2.8
 BEZ_T, BOSS_L = 1.8, 5.0
 SL_VA, SL_VB = 10.0, 88.0       # Bereich der Schräge mit Öffnungen
+OPFER_MULDE = (46.0, 82.0)      # Opferstege in der Mulden-Öffnung (x)
+OPFER_LCD = (47.0, 71.0)        # Opferstege in der Display-Öffnung (u)
 
 
 # ------------------------------------------------------------------ Helfer
@@ -358,13 +360,38 @@ def gehaeuse():
     dh += [rect(ax - 3.5, CYS - 9, ax + 3.5, CYS + 9)]
     b.append(extrude(rect(WALL - 0.01, ydeck0, BW - WALL + 0.01, ydeck1), dh, BH - WALL, BH))
     # seitliche Schürzen an der Mulden-Öffnung (verdecken das Innenleben)
-    b.append(box(X0 - GAP - 1.6, Y0 - GAP, X0 - GAP, Y1 + GAP, 35, BH - WALL + 0.01))
-    b.append(box(X1 + GAP, Y0 - GAP, X1 + GAP + 1.6, Y1 + GAP, 35, BH - WALL + 0.01))
+    b.append(box(X0 - GAP - 1.6, Y0 - GAP, X0 - GAP, BL - WALL + 0.01, 35, BH - WALL + 0.01))
+    b.append(box(X1 + GAP, Y0 - GAP, X1 + GAP + 1.6, BL - WALL + 0.01, 35, BH - WALL + 0.01))
     # Schraubdome für M3-Gewindeeinsätze (von unten durch die Bodenplatte)
+    # Opferstege (nach dem Druck mit dem Seitenschneider entfernen): Sie stützen beim Druck auf der Rückwand die
+    # Oberkanten der Mulden-Öffnung und der Display-Öffnung, die sonst 98 bzw. 70 mm frei überbrücken müssten
+    for cx in OPFER_MULDE:
+        b.append(box(cx - 1.5, Y0 - GAP - 0.1, cx + 1.5, Y1 + GAP + 0.1, BH - WALL, BH))
+    for cu in OPFER_LCD:
+        b.append(onslope(box(cu - 0.6, LCD_V[0] - 0.1, cu + 0.6, LCD_V[1] + 0.1, -WALL, 0)))
+    # Schraubdome als Blöcke an der Seitenwand, mit 45°-Stütze zur Rückseite hin – druckt liegend ohne Stützmaterial
     for x, y in CASE:
-        b.append(tube(x, y, BOSS_R, INSERT_R, BP, BP + INSERT_D, 32))
-        b.append(cyl(x, y, BOSS_R, BP + INSERT_D, BP + BOSS_H, 32))
+        b += dom_block(x, y)
+    # Rippen hinter der Vorderwand: Beim Druck auf der Rückwand ist die Vorderwand die letzte Schicht und
+    # überbrückt so nur noch ~25 mm statt der ganzen Breite
+    for rx in (24.0, 47.0, 71.0, 94.0):
+        b.append(prof([(WALL - 0.01, BP), (WALL - 0.01, FRONT_H - WALL + 0.1), (13.0, FRONT_H - WALL + 0.1)], rx - 0.8, rx + 0.8))
     return M(*b)
+
+
+def dom_block(x, y):
+    """Block mit Loch für den M3-Gewindeeinsatz, an der nächsten Seitenwand angesetzt. Zur +y-Seite läuft er
+    unter 45° in die Wand aus (beim Druck auf der Rückwand ist +y unten)."""
+    left = x < BW / 2
+    xw = WALL - 0.01 if left else BW - WALL + 0.01
+    xo = x + BOSS_R if left else x - BOSS_R
+    ya, yb = y - BOSS_R, y + BOSS_R
+    yg = min(yb + abs(xo - xw), BL - WALL + 0.01)
+    if y - BOSS_R < WALL:
+        ya = WALL - 0.01
+    poly = [(xw, ya), (xo, ya), (xo, yb), (xw, yg)]
+    poly = geo.ccw(poly)
+    return [extrude(poly, [circle(x, y, INSERT_R, 24)], BP, BP + INSERT_D), extrude(poly, [], BP + INSERT_D, BP + BOSS_H)]
 
 
 # ------------------------------------------------------------------ Arm
