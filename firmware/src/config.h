@@ -1,7 +1,7 @@
 #pragma once
 // ===== Filamentor-Waage – Einstellungen =====
 
-#define FW_VERSION    "1.6.0"
+#define FW_VERSION    "1.6.1"
 
 // Voreinstellungen. Leer lassen, wenn du über den Webinstaller flashst:
 // WLAN fragt der Installer direkt ab, Server und Token stellst du danach auf der
@@ -50,6 +50,7 @@
 
 // Stabilität: max. Schwankung (g) im Messfenster von ca. 1 s
 #define STABLE_RANGE_G 1.5f
+#define SPIKE_G        150.0f   // größere Sprünge müssen vom nächsten Messwert bestätigt werden
 
 // NFC-Lese-Feld: so lange wartet die Waage nach dem Scannen aufs Auflegen (ms)
 #define TAG_HOLD_MS   60000

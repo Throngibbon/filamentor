@@ -78,14 +78,46 @@ void addDone(const String &id, const char *type, bool ok, const String &msg) {
 
 // ---------- Waage ----------
 void resetWindow() { wN = 0; wI = 0; stable = false; }
-void doTare() { scale.tare(15); prefs.putLong("offset", scale.get_offset()); resetWindow(); }
+// Median aus n Rohwerten – robust gegen einzelne Lesefehler (statt read_average)
+long rawMedian(int n) {
+  long v[25]; int k = 0; uint32_t t0 = millis();
+  n = min(n, 25);
+  while (k < n && millis() - t0 < 4000) {
+    if (!scale.is_ready()) { delay(2); continue; }
+    long r = scale.read();
+    if (r >= 8388607L || r <= -8388608L || r == -1L) continue;
+    v[k++] = r;
+  }
+  if (!k) return scale.get_offset();
+  for (int i = 1; i < k; i++) { long t = v[i]; int j = i - 1; while (j >= 0 && v[j] > t) { v[j + 1] = v[j]; j--; } v[j + 1] = t; }
+  return v[k / 2];
+}
+void doTare() { scale.set_offset(rawMedian(15)); prefs.putLong("offset", scale.get_offset()); resetWindow(); }
+long lastRaw = 0; uint32_t badReads = 0;
 void readScale() {
   if (!scale.is_ready()) return;
-  float g = scale.get_units(1);
+  long r = scale.read();
+  // Lesefehler des HX711 (z. B. durch Störungen auf DT/SCK) liefern Sättigungswerte – verwerfen
+  if (r >= 8388607L || r <= -8388608L || r == -1L) { badReads++; return; }
+  lastRaw = r;
+  float sc = scale.get_scale(); if (sc == 0) sc = 1;
+  float g = (r - scale.get_offset()) / sc;
+  // Ausreißer: Ein großer Sprung wird erst übernommen, wenn der nächste Messwert ihn bestätigt
+  static float pend = NAN;
+  if (wN > 0) {
+    float last = wBuf[(wI + 9) % 10];
+    if (fabsf(g - last) > SPIKE_G) {
+      if (isnan(pend) || fabsf(g - pend) > SPIKE_G / 4) { pend = g; badReads++; return; }
+      resetWindow();                 // bestätigter Sprung (Spule aufgelegt/abgenommen): neu beginnen
+    }
+  }
+  pend = NAN;
   wBuf[wI] = g; wI = (wI + 1) % 10; if (wN < 10) wN++;
-  float mn = 1e9, mx = -1e9, sum = 0;
-  for (int i = 0; i < wN; i++) { mn = min(mn, wBuf[i]); mx = max(mx, wBuf[i]); sum += wBuf[i]; }
-  weight = sum / wN;
+  float v[10], mn = 1e9, mx = -1e9;
+  for (int i = 0; i < wN; i++) { v[i] = wBuf[i]; mn = min(mn, v[i]); mx = max(mx, v[i]); }
+  // Median statt Mittelwert: einzelne Ausreißer verschieben die Anzeige nicht
+  for (int i = 1; i < wN; i++) { float t = v[i]; int j = i - 1; while (j >= 0 && v[j] > t) { v[j + 1] = v[j]; j--; } v[j + 1] = t; }
+  weight = wN % 2 ? v[wN / 2] : (v[wN / 2 - 1] + v[wN / 2]) / 2;
   stable = wN == 10 && (mx - mn) < STABLE_RANGE_G;
 }
 
@@ -210,7 +242,7 @@ void runCommand(JsonObject c) {
     addDone(id, "tare", true, "Tara gesetzt");
   } else if (type == "calibrate") {
     float g = c["grams"] | 0.0f;
-    long raw = scale.read_average(15);
+    long raw = rawMedian(15);
     float f = g > 0 ? (raw - scale.get_offset()) / g : 0;
     if (fabsf(f) < 0.01f) { addDone(id, "calibrate", false, "Kein Gewicht erkannt – Verkabelung prüfen"); return; }
     scale.set_scale(f); calFactor = f; calibrated = true;
@@ -246,7 +278,7 @@ void report() {
   JsonDocument d;
   d["device"] = cfg.name;
   d["w"] = roundf(weight * 10) / 10; d["stable"] = stable; d["cal"] = calibrated;
-  d["uid"] = curUid; d["payload"] = tagPayloadId; d["nfc"] = nfcOk; d["fw"] = FW_VERSION;
+  d["uid"] = curUid; d["payload"] = tagPayloadId; d["nfc"] = nfcOk; d["fw"] = FW_VERSION; d["raw"] = lastRaw; d["bad"] = badReads;
   d["up"] = millis() / 1000; d["rst"] = resetReason();
   if (doneDoc.is<JsonArray>() && doneDoc.as<JsonArray>().size()) d["done"] = doneDoc.as<JsonArray>();
   String body; serializeJson(d, body);
@@ -387,7 +419,7 @@ void setup() {
   calFactor = prefs.getFloat("factor", 1.0f);
   long off = prefs.getLong("offset", 0);
   scale.set_scale(calFactor);
-  if (off) scale.set_offset(off); else { scale.tare(15); prefs.putLong("offset", scale.get_offset()); }
+  if (off) scale.set_offset(off); else doTare();
 
   nfc.begin();
   uint32_t ver = nfc.getFirmwareVersion();
