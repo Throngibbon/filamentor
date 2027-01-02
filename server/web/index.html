@@ -619,7 +619,9 @@ function renderScale(){
   $('#bookBtn').disabled=!(s&&st.cal&&st.w>30);
   $('#msg').textContent=st.msg||'';
   const key=[st.uid,st.spool,st.pending,st.nfc,s?s.remaining:'',st.booked].join('|');
-  if(key!==tagKey){tagKey=key;renderTag(s)}
+  // Nicht neu zeichnen, solange im Tag-Feld gerade ausgewählt oder getippt wird – sonst klappt die Auswahl zu
+  const busy=$('#tagBox').contains(document.activeElement)&&/^(SELECT|INPUT)$/.test(document.activeElement.tagName);
+  if(key!==tagKey&&!busy){const keep=$('#assignSel')?.value;tagKey=key;renderTag(s);if(keep&&$('#assignSel')&&[...$('#assignSel').options].some(o=>o.value===keep))$('#assignSel').value=keep}
   const live=$('#tagLive');if(live&&s)live.textContent=st.cal&&st.w>30?`Auf der Waage: ${fmt(Math.max(0,st.w-num(s.tare)))} g Filament`:'Spule auf die Waage legen';
   document.querySelectorAll('.spool').forEach(b=>b.classList.toggle('onscale',b.dataset.id===st.spool));
 }
